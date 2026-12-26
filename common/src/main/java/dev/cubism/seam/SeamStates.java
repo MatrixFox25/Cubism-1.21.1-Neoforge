@@ -122,7 +122,7 @@ public final class SeamStates {
 	}
 
 	/** The shape turned about the middle of its block. */
-	private static VoxelShape rotate(VoxelShape shape, int[] m) {
+	public static VoxelShape rotate(VoxelShape shape, int[] m) {
 		VoxelShape out = Shapes.empty();
 		Vec3 middle = new Vec3(0.5, 0.5, 0.5);
 		for (AABB box : shape.toAabbs()) {

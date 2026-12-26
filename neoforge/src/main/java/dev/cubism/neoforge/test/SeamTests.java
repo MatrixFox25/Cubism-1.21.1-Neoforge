@@ -1,5 +1,11 @@
 package dev.cubism.neoforge.test;
 
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamRails;
@@ -321,6 +327,94 @@ public final class SeamTests {
 				"the leg was left to vanilla");
 			helper.succeedWhen(() -> helper.assertTrue(level.getBlockState(landed).is(Blocks.NETHER_BRICKS),
 				"the leg did not reach the next face"));
+		});
+	}
+
+	/** A floor on the up face that ends at the edge, and a wall under it that is the ground of the east face. */
+	private static void corner(Edge e) {
+		for (int k = -1; k <= 1; k++) {
+			for (int i = -4; i <= 0; i++) {
+				e.set(e.at(i, -1).north(k), Blocks.STONE.defaultBlockState());
+			}
+			for (int j = 2; j <= 8; j++) {
+				e.set(e.at(0, -j).north(k), Blocks.STONE.defaultBlockState());
+			}
+		}
+	}
+
+	/** Walks the pig toward the edge until it leaves the up face. */
+	private static void push(GameTestHelper helper, Edge e, Pig pig) {
+		helper.runAfterDelay(1, () -> {
+			if (SeamInteraction.regionFace(e.layout, pig.getX(), pig.getZ()) == e.layout.faceIndexAt(e.last)) {
+				if (pig.onGround()) {
+					pig.setDeltaMovement(0.35, pig.getDeltaMovement().y, 0.0);
+				}
+				push(helper, e, pig);
+			}
+		});
+	}
+
+	private static void crosses(GameTestHelper helper, Edge e, Entity entity) {
+		int east = e.layout.faceIndexAt(e.real(e.at(1, -3)).getX());
+		helper.succeedWhen(() -> {
+			int face = SeamInteraction.regionFace(e.layout, entity.getX(), entity.getZ());
+			helper.assertTrue(entity.isAlive() && face == east, "still on face " + face + " at " + entity.position());
+		});
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void itemCrosses(GameTestHelper helper) {
+		onEdge(helper, 120, e -> {
+			corner(e);
+			ItemEntity item = new ItemEntity(e.level, e.last - 0.5, e.y + 0.5, e.z + 0.5, new ItemStack(Items.DIAMOND), 0.6, 0.1, 0.0);
+			e.level.addFreshEntity(item);
+			crosses(helper, e, item);
+		});
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void mobCrosses(GameTestHelper helper) {
+		onEdge(helper, 140, e -> {
+			corner(e);
+			Pig pig = EntityType.PIG.create(e.level);
+			pig.setNoAi(false);
+			pig.removeFreeWill();
+			pig.moveTo(e.last - 1.5, e.y, e.z + 0.5, -90.0F, 0.0F);
+			e.level.addFreshEntity(pig);
+			push(helper, e, pig);
+			crosses(helper, e, pig);
+		});
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void arrowCrosses(GameTestHelper helper) {
+		onEdge(helper, 160, e -> {
+			corner(e);
+			Arrow arrow = new Arrow(e.level, e.last - 3.5, e.y + 2.5, e.z + 0.5, new ItemStack(Items.ARROW), null);
+			arrow.shoot(1.0, 0.1, 0.0, 1.0F, 0.0F);
+			e.level.addFreshEntity(arrow);
+			crosses(helper, e, arrow);
+		});
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void minecartCrosses(GameTestHelper helper) {
+		onEdge(helper, 180, e -> {
+			corner(e);
+			for (int i = -4; i <= -1; i++) {
+				e.set(e.at(i, 0), Blocks.RAIL.defaultBlockState().setValue(net.minecraft.world.level.block.RailBlock.SHAPE, RailShape.EAST_WEST));
+			}
+			BlockPos far = e.real(e.at(1, -2));
+			Direction toEdge = SeamRails.towardEdge(e.layout, e.at(0, 0), far);
+			RailShape shape = toEdge.getAxis() == Direction.Axis.X ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH;
+			for (int i = 0; i < 4; i++) {
+				e.level.setBlock(far.relative(toEdge.getOpposite(), i), Blocks.RAIL.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.RailBlock.SHAPE, shape), 3);
+			}
+			Minecart cart = new Minecart(e.level, e.last - 3.5, e.y, e.z + 0.5);
+			e.level.addFreshEntity(cart);
+			cart.setDeltaMovement(0.4, 0.0, 0.0);
+			crosses(helper, e, cart);
 		});
 	}
 

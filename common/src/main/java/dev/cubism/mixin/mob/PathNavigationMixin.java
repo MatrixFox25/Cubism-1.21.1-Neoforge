@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -19,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * mob crosses the seam on the way, and its next path starts in the region of the target. Each override of
  * {@code createPath(Entity, int)} reads the target position itself.
  */
-@Mixin({PathNavigation.class, GroundPathNavigation.class, FlyingPathNavigation.class, WallClimberNavigation.class})
+@Mixin({PathNavigation.class, GroundPathNavigation.class, FlyingPathNavigation.class})
 public abstract class PathNavigationMixin {
 	@ModifyExpressionValue(
 		method = "createPath(Lnet/minecraft/world/entity/Entity;I)Lnet/minecraft/world/level/pathfinder/Path;",

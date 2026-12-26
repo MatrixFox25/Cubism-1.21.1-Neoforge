@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -143,7 +143,7 @@ public abstract class EntityMixin implements GravityEntityAccess {
 	 */
 	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
 	private float cubism$boatStepOnSea(float step) {
-		return (Object) this instanceof AbstractBoat && this.cubism$seaStepBeside() ? Math.max(step, 1.0F) : step;
+		return (Object) this instanceof Boat && this.cubism$seaStepBeside() ? Math.max(step, 1.0F) : step;
 	}
 
 	/**
@@ -249,7 +249,7 @@ public abstract class EntityMixin implements GravityEntityAccess {
 	 * for an entity faster than that margin per tick. The space region has walls at its own edges.
 	 */
 	@ModifyReturnValue(
-		method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+		method = "collectColliders(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
 		at = @At("RETURN")
 	)
 	private static List<VoxelShape> cubism$stripWalls(List<VoxelShape> colliders, @Local(argsOnly = true) @Nullable Entity source, @Local(argsOnly = true) Level level, @Local(argsOnly = true) AABB box) {

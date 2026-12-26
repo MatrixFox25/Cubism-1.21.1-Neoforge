@@ -2,38 +2,22 @@ package dev.cubism.gravity;
 
 import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-import java.util.Map;
 
 /**
  * Steadfast keeps an entity in the region of the face it stands on: it does not cross a diagonal, so its down stays
@@ -44,16 +28,6 @@ public final class GravityLock {
 	public static Holder<MobEffect> STEADFAST;
 	public static Holder<Potion> STEADFAST_POTION;
 	public static Holder<Potion> LONG_STEADFAST_POTION;
-
-	// Diamond values with the knockback resistance of netherite.
-	private static final ArmorMaterial HEAVY = new ArmorMaterial(
-		33, Map.of(ArmorType.BOOTS, 3), 10, SoundEvents.ARMOR_EQUIP_NETHERITE, 2.0F, 0.1F,
-		TagKey.create(Registries.ITEM, id("repairs_heavy_boots")), ResourceKey.create(EquipmentAssets.ROOT_ID, id("heavy_boots"))
-	);
-	public static Item HEAVY_BOOTS;
-	public static Item HEAVY_UPGRADE_TEMPLATE;
-
-	private static final int BOOTS_TICKS = 200;
 
 	private GravityLock() {}
 
@@ -68,28 +42,8 @@ public final class GravityLock {
 		);
 	}
 
-	public static void registerItems() {
-		HEAVY_BOOTS = Registry.register(
-			BuiltInRegistries.ITEM, id("heavy_boots"),
-			new Item(new Item.Properties().humanoidArmor(HEAVY, ArmorType.BOOTS).setId(ResourceKey.create(Registries.ITEM, id("heavy_boots"))))
-		);
-		HEAVY_UPGRADE_TEMPLATE = Registry.register(
-			BuiltInRegistries.ITEM, id("heavy_upgrade_smithing_template"),
-			new SmithingTemplateItem(
-				templateText("applies_to"), templateText("ingredients"), templateText("base_slot_description"), templateText("additions_slot_description"),
-				List.of(Identifier.withDefaultNamespace("container/slot/boots")), List.of(Identifier.withDefaultNamespace("container/slot/ingot")),
-				new Item.Properties().rarity(Rarity.UNCOMMON).setId(ResourceKey.create(Registries.ITEM, id("heavy_upgrade_smithing_template")))
-			)
-		);
-	}
-
-	private static Component templateText(String part) {
-		MutableComponent text = Component.translatable(Util.makeDescriptionId("item", id("smithing_template.heavy_upgrade." + part)));
-		return part.endsWith("slot_description") ? text : text.withStyle(ChatFormatting.BLUE);
-	}
-
-	private static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, path);
+	private static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(CubismMod.MOD_ID, path);
 	}
 
 	/** True while the down of the entity stays with its face region. Elytra flight ignores the lock. */
@@ -152,22 +106,5 @@ public final class GravityLock {
 		double cy = Math.abs(entity.getY() - layout.centerY - 0.5);
 		double cz = Math.abs(entity.getZ() - 0.5);
 		return Math.max(cx, Math.max(cy, cz)) > layout.innerBedrockRadius;
-	}
-
-	/**
-	 * Worn heavy boots give the effect as the turtle shell gives water breathing: on both sides, every tick, for 10 s, so the
-	 * icon has the normal frame and does not blink. Unlike the shell, the boots take their effect away on the tick that
-	 * they come off. Their effect has no particles, which a potion or a command effect has, so a running potion stays.
-	 */
-	public static void tickBoots(Player player) {
-		if (player.getItemBySlot(EquipmentSlot.FEET).is(HEAVY_BOOTS)) {
-			player.addEffect(new MobEffectInstance(STEADFAST, BOOTS_TICKS, 0, false, false, true));
-			return;
-		}
-		MobEffectInstance effect = player.getEffect(STEADFAST);
-		if (effect != null && effect.getAmplifier() == 0 && !effect.isVisible() && !effect.isInfiniteDuration()
-			&& effect.getDuration() <= BOOTS_TICKS) {
-			player.removeEffect(STEADFAST);
-		}
 	}
 }

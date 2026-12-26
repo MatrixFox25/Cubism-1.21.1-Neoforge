@@ -2,8 +2,8 @@ package dev.cubism.mixin.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.math.OctahedralGroup;
 import dev.cubism.seam.SeamInteraction;
+import dev.cubism.seam.SeamStates;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,7 +38,7 @@ public abstract class BlockCollisionsMixin {
 	@Unique private boolean layoutResolved;
 	@Unique private final int[] owner = new int[3];
 	/** The rotation from the owner face into this region for the last block read across the seam, else null. */
-	@Unique private @Nullable OctahedralGroup ownerRotation;
+	@Unique private int @Nullable [] ownerMotion;
 
 	@WrapOperation(
 		method = "computeNext",
@@ -50,7 +50,7 @@ public abstract class BlockCollisionsMixin {
 			this.layoutResolved = true;
 		}
 		SeamLayout layout = this.layout;
-		this.ownerRotation = null;
+		this.ownerMotion = null;
 		if (layout == null || layout.insideWedge(pos.getX(), pos.getY(), pos.getZ())) {
 			return original.call(chunk, pos);
 		}
@@ -75,21 +75,21 @@ public abstract class BlockCollisionsMixin {
 		if (ownerChunk == null) {
 			return original.call(chunk, pos);
 		}
-		this.ownerRotation = layout.blockRotation(layout.faceIndexAt(this.owner[0]), region);
+		this.ownerMotion = layout.motion(layout.faceIndexAt(this.owner[0]), region);
 		return ownerChunk.getBlockState(new BlockPos(this.owner[0], this.owner[1], this.owner[2]));
 	}
 
 	@WrapOperation(
 		method = "computeNext",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/shapes/CollisionContext;getCollisionShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/CollisionGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;")
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;")
 	)
 	private VoxelShape cubism$ownerShape(
-		CollisionContext context, BlockState state, CollisionGetter getter, BlockPos pos, Operation<VoxelShape> original
+		BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context, Operation<VoxelShape> original
 	) {
-		if (this.ownerRotation == null) {
-			return original.call(context, state, getter, pos);
+		if (this.ownerMotion == null) {
+			return original.call(state, getter, pos, context);
 		}
-		VoxelShape shape = original.call(context, state, getter, new BlockPos(this.owner[0], this.owner[1], this.owner[2]));
-		return shape == Shapes.block() || shape.isEmpty() ? shape : Shapes.rotate(shape, this.ownerRotation);
+		VoxelShape shape = original.call(state, getter, new BlockPos(this.owner[0], this.owner[1], this.owner[2]), context);
+		return shape == Shapes.block() || shape.isEmpty() ? shape : SeamStates.rotate(shape, this.ownerMotion);
 	}
 }

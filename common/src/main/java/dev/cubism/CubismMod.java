@@ -1,5 +1,6 @@
 package dev.cubism;
 
+import dev.cubism.gravity.GravityLock;
 import dev.cubism.core.CoreBlocks;
 import dev.cubism.core.CoreCavern;
 import dev.cubism.cube.CubePlanetMath;
@@ -62,6 +63,10 @@ public final class CubismMod {
 	public static void register(ResourceKey<? extends Registry<?>> registry) {
 		if (registry.equals(BuiltInRegistries.FEATURE.key())) {
 			Registry.register(BuiltInRegistries.FEATURE, ResourceLocation.fromNamespaceAndPath(MOD_ID, "core_cavern"), CoreCavern.INSTANCE);
+		} else if (registry.equals(BuiltInRegistries.MOB_EFFECT.key())) {
+			GravityLock.registerEffects();
+		} else if (registry.equals(BuiltInRegistries.POTION.key())) {
+			GravityLock.registerPotions();
 		} else if (registry.equals(BuiltInRegistries.BLOCK.key())) {
 			CoreBlocks.registerBlocks();
 		} else if (registry.equals(BuiltInRegistries.ITEM.key())) {

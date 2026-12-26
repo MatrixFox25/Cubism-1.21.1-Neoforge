@@ -600,8 +600,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/gravity/GravityLock.java` | B | todo | (6 compile errors) |
-| `common/src/main/java/dev/cubism/gravity/GravityEntityAccess.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/gravity/GravityLock.java` | B | partial | Effect and potions. Heavy boots return with Phase 9. |
+| `common/src/main/java/dev/cubism/gravity/GravityEntityAccess.java` | A | ported |  |
 
 ### main: loot
 
@@ -652,32 +652,32 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/entity/AbstractBoatMixin.java` | C | todo | Target Boat. (target gone: AbstractBoat; 11 compile errors; missing: status, floatBoat, isUnderwater) |
-| `common/src/main/java/dev/cubism/mixin/entity/EntityFluidInteractionMixin.java` | C | todo | Hook Entity fluid pushing methods. (target gone: EntityFluidInteraction; 2 compile errors; missing: update*, hasFluidAndLoaded) |
-| `common/src/main/java/dev/cubism/mixin/entity/ExperienceOrbMixin.java` | C | todo | Re-find the follow-player logic in ExperienceOrb.tick. (missing: followNearbyPlayer) |
-| `common/src/main/java/dev/cubism/mixin/entity/LivingEntityMixin.java` | C | todo | Map travelInAir to travel; re-find knockback hooks. (2 compile errors; missing: travelInAir, getBlockState, hasLineOfSight, dealDefaultKnockback …) |
-| `common/src/main/java/dev/cubism/mixin/entity/OldMinecartBehaviorMixin.java` | C | todo | Target AbstractMinecart.moveAlongTrack. (target gone: OldMinecartBehavior; 10 compile errors; missing: moveAlongTrack) |
-| `common/src/main/java/dev/cubism/mixin/entity/PlayerMixin.java` | C | todo | Re-find reach, knockback and sweep checks. (2 compile errors; missing: isWithinBlockInteractionRange, isWithinEntityInteractionRange, isWithinAttackRange, causeExtraKnockback …) |
-| `common/src/main/java/dev/cubism/mixin/entity/AbstractMinecartMixin.java` | B | todo | (2 compile errors; missing: tick) |
-| `common/src/main/java/dev/cubism/mixin/entity/BlockCollisionsMixin.java` | B | todo | (1 compile errors; missing: getCollisionShape) |
-| `common/src/main/java/dev/cubism/mixin/entity/EntityContactMixin.java` | B | todo | (missing: doCheckFallDamage, getBlockState, applyMovementEmissionAndPlaySound, applyEffectsFromBlocks …) |
-| `common/src/main/java/dev/cubism/mixin/entity/EntityMixin.java` | B | todo | (2 compile errors; missing: collectCollidersIgnoringWorldBorder) |
+| `common/src/main/java/dev/cubism/mixin/entity/AbstractBoatMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/EntityFluidInteractionMixin.java` | C | dropped | The class it hooks does not exist in 1.21.1. |
+| `common/src/main/java/dev/cubism/mixin/entity/ExperienceOrbMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/LivingEntityMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/OldMinecartBehaviorMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/PlayerMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/AbstractMinecartMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/BlockCollisionsMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/EntityContactMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/EntityMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/entity/EntityAccessor.java` | A | ported |  |
-| `common/src/main/java/dev/cubism/mixin/entity/EntityTickHoldMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/entity/FallingBlockMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/entity/ThrownTridentMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/entity/NewMinecartBehaviorMixin.java` | D | dropped | DROP: 1.21.1 has no new minecart physics. (target gone: NewMinecartBehavior; 6 compile errors; missing: calculateSlopeSpeed, moveAlongTrack, comeOffTrack) |
+| `common/src/main/java/dev/cubism/mixin/entity/EntityTickHoldMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/FallingBlockMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/ThrownTridentMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/entity/NewMinecartBehaviorMixin.java` | D | dropped | The class it hooks does not exist in 1.21.1. |
 
 ### main: mixin/item
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/item/BlockItemMixin.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/item/BucketItemMixin.java` | B | todo | (signature changed: use) |
-| `common/src/main/java/dev/cubism/mixin/item/UseOnContextMixin.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/item/BlockPlaceContextMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/item/FireStarterItemMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/item/ItemMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/item/BlockItemMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/item/BucketItemMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/item/UseOnContextMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/item/BlockPlaceContextMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/item/FireStarterItemMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/item/ItemMixin.java` | A | ported |  |
 
 ### main: mixin/loot
 
@@ -691,20 +691,20 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/mob/GroundPathNavigationMixin.java` | B | todo | (missing: findSurfacePosition) |
-| `common/src/main/java/dev/cubism/mixin/mob/NaturalSpawnerMixin.java` | B | todo | (signature changed: spawnMobsForChunkGeneration) |
-| `common/src/main/java/dev/cubism/mixin/mob/RangedAttackMixin.java` | B | todo | (missing: performRangedAttack) |
-| `common/src/main/java/dev/cubism/mixin/mob/BlazeAttackGoalMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/BreezeShootMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/GhastShootFireballGoalMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/LookControlMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/MobMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/MoveToTargetSinkMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/NearestLivingEntitySensorMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationRegionMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/mob/TargetSearchMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/mob/GroundPathNavigationMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/NaturalSpawnerMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/RangedAttackMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/BlazeAttackGoalMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/BreezeShootMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/GhastShootFireballGoalMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/LookControlMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/MobMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/MoveToTargetSinkMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/NearestLivingEntitySensorMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationAccessor.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/PathNavigationRegionMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/mob/TargetSearchMixin.java` | A | ported |  |
 
 ### main: mixin/navigation
 
@@ -771,7 +771,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapMixin.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/mixin/tracking/ServerGamePacketListenerImplMixin.java` | B | todo | (4 compile errors; missing: handlePlayerPositionChange) |
+| `common/src/main/java/dev/cubism/mixin/tracking/ServerGamePacketListenerImplMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapAccessor.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapTrackedEntityMixin.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/tracking/PlayerListMixin.java` | A | ported |  |
@@ -822,14 +822,14 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/seam/SeamCrossing.java` | C | todo | Rewrite entity move and save calls; logic should carry over. (53 compile errors) |
+| `common/src/main/java/dev/cubism/seam/SeamCrossing.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamTrackingView.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamInteraction.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamLight.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamStates.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamUpdates.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/TurnedContainer.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/seam/ItemAim.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/seam/ItemAim.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamContact.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/seam/SpreadArea.java` | A | todo |  |
 

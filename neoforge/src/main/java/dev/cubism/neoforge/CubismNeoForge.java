@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import dev.cubism.seam.SeamTrackingView;
 import dev.cubism.worldgen.structure.LegLanding;
+import dev.cubism.seam.SeamCrossing;
 import dev.cubism.seam.SeamLight;
 import dev.cubism.network.CubeNetworking;
 import dev.cubism.cube.SeamLayout;
@@ -43,6 +44,7 @@ public final class CubismNeoForge {
 		});
 		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
 			if (event.getLevel() instanceof ServerLevel level) {
+				SeamCrossing.tick(level);
 				CubeNetworking.sendMovingBlocks(level);
 				if (level.getGameTime() % SeamTrackingView.REFRESH_TICKS == 0) {
 					SeamTrackingView.refreshTickets(level);
