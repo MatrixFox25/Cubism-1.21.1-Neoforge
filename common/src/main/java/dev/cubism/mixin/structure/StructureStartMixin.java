@@ -4,8 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.cubism.cube.SeamLayout;
-import dev.cubism.debug.StructureAudit;
-import net.minecraft.core.registries.Registries;
 import dev.cubism.worldgen.structure.StartClip;
 import dev.cubism.worldgen.structure.WholeRooms;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -78,16 +76,7 @@ public abstract class StructureStartMixin implements StartClip {
 		int maxX = Math.min(chunkBB.maxX(), clip.maxX());
 		int maxZ = Math.min(chunkBB.maxZ(), clip.maxZ());
 		BoundingBox inside = minX > maxX || minZ > maxZ ? NOTHING : new BoundingBox(minX, chunkBB.minY(), minZ, maxX, chunkBB.maxY(), maxZ);
-		if (!StructureAudit.ENABLED) {
-			original.call(level, structureManager, generator, random, inside, chunkPos);
-			return;
-		}
-		StructureAudit.clip(clip);
-		try {
-			original.call(level, structureManager, generator, random, inside, chunkPos);
-		} finally {
-			StructureAudit.clip(null);
-		}
+		original.call(level, structureManager, generator, random, inside, chunkPos);
 	}
 
 	/** A room of an underground structure is drawn only by the face that holds all of it (see {@link WholeRooms}). */
@@ -100,28 +89,11 @@ public abstract class StructureStartMixin implements StartClip {
 		BoundingBox chunkBB, ChunkPos chunkPos, BlockPos reference, Operation<Void> original
 	) {
 		SeamLayout layout = SeamLayout.of(level.getLevel());
-		String audited = null;
-		if (StructureAudit.ENABLED && layout != null) {
-			audited = String.valueOf(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(((StructureStart) (Object) this).getStructure()));
-			StructureAudit.visit(audited, piece, chunkPos);
-		}
 		if (layout != null && layout.hingeDepth(piece.getBoundingBox().getCenter().getY()) != 0 && WholeRooms.isRoom(piece)
 			&& !WholeRooms.inWedge(layout, piece.getBoundingBox())) {
-			if (audited != null) {
-				StructureAudit.skipped(audited, piece);
-			}
 			return;
 		}
-		if (audited == null) {
-			original.call(piece, level, structureManager, generator, random, chunkBB, chunkPos, reference);
-			return;
-		}
-		StructureAudit.begin(audited, piece);
-		try {
-			original.call(piece, level, structureManager, generator, random, chunkBB, chunkPos, reference);
-		} finally {
-			StructureAudit.end();
-		}
+		original.call(piece, level, structureManager, generator, random, chunkBB, chunkPos, reference);
 	}
 
 	@ModifyReturnValue(method = "createTag", at = @At("RETURN"))
@@ -138,8 +110,10 @@ public abstract class StructureStartMixin implements StartClip {
 		@Nullable StructureStart start, StructurePieceSerializationContext context, CompoundTag tag, long seed
 	) {
 		if (start != null) {
-			tag.getIntArray(CLIP_TAG).filter(box -> box.length == 6).ifPresent(box ->
-				((StartClip) (Object) start).cubism$setClip(new BoundingBox(box[0], box[1], box[2], box[3], box[4], box[5])));
+			int[] box = tag.getIntArray(CLIP_TAG);
+			if (box.length == 6) {
+				((StartClip) (Object) start).cubism$setClip(new BoundingBox(box[0], box[1], box[2], box[3], box[4], box[5]));
+			}
 		}
 		return start;
 	}

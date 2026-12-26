@@ -20,8 +20,8 @@ public abstract class RandomStateMixin implements SeamRandomState {
 	@Shadow @Final @Mutable private Climate.Sampler sampler;
 
 	@Override
-	public void cubism$enableSeams(SeamLayout layout, NoiseGeneratorSettings settings) {
-		this.router = CubeDensityFunctions.onCube(this.router, layout);
+	public void cubism$enableSeams(SeamLayout layout, NoiseGeneratorSettings settings, long seed) {
+		this.router = CubeDensityFunctions.onCube(this.router, layout, seed);
 		// As the constructor makes it: the climate sampler reads the router without the caches of a chunk.
 		DensityFunction.Visitor noCaches = function -> switch (function) {
 			case DensityFunctions.HolderHolder holder -> holder.function().value();

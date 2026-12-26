@@ -2,12 +2,15 @@ package dev.cubism.worldgen;
 
 import dev.cubism.cube.CubePlanetMath;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.core.CoreCavern;
 import net.minecraft.core.Direction;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseRouter;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 
@@ -27,7 +30,7 @@ import java.util.Map;
  * </ul>
  * The 2D caches of vanilla are dropped, because a value on the cube depends on all three coordinates.
  * <p>
- * Not ported from upstream yet: the patches that open the bedrock core to the caves, the land setting, the edge land
+ * Not ported from upstream yet: the land setting, the edge land
  * bias, the climate shift and the Tectonic noise.
  */
 public final class CubeDensityFunctions {
@@ -42,8 +45,8 @@ public final class CubeDensityFunctions {
 
 	private CubeDensityFunctions() {}
 
-	public static NoiseRouter onCube(NoiseRouter router, SeamLayout layout) {
-		return router.mapAll(new Rewrite(layout));
+	public static NoiseRouter onCube(NoiseRouter router, SeamLayout layout, long seed) {
+		return router.mapAll(new Rewrite(layout, seed));
 	}
 
 	/** {@code mapAll} visits the children of a node first, so each case here gets rewritten children. */
@@ -53,7 +56,11 @@ public final class CubeDensityFunctions {
 		private final int surfaceNoiseRadius;
 		private final Map<DensityFunction, DensityFunction> done = new HashMap<>();
 
-		Rewrite(SeamLayout layout) {
+		private final CoreFloor coreFloor;
+
+		Rewrite(SeamLayout layout, long seed) {
+			NormalNoise noise = NormalNoise.create(RandomSource.create(seed ^ 0x636F7265706174L), PATCH_OCTAVE, 1.0, 1.0, 1.0);
+			this.coreFloor = new CoreFloor(noise, 0.0, layout);
 			this.layout = layout;
 			this.surfaceNoiseRadius = layout.nether ? layout.radius + layout.openHeight / 2 : layout.radius;
 		}
@@ -95,8 +102,71 @@ public final class CubeDensityFunctions {
 					gradient.fromY(), gradient.toY(), gradient.fromValue(), gradient.toValue(), this.layout,
 					this.layout.nether && Math.max(gradient.fromY(), gradient.toY()) <= SQUARE_FLOOR_TOP
 				);
+				case DensityFunctions.MulOrAdd add when isBottomSlide(add) -> {
+					// The slide over the world bottom is floor + gradient * (terrain - floor). Over a patch the floor is air.
+					CoreFloor floor = this.coreFloor.over(add.argument());
+					DensityFunctions.TwoArgumentSimpleFunction product = (DensityFunctions.TwoArgumentSimpleFunction) add.input();
+					DensityFunction terrain = DensityFunctions.add(product.argument2(), DensityFunctions.constant(add.argument()));
+					yield DensityFunctions.add(floor, DensityFunctions.mul(
+						product.argument1(), DensityFunctions.add(terrain, DensityFunctions.mul(floor, DensityFunctions.constant(-1.0)))));
+				}
 				default -> function;
 			};
+		}
+	}
+
+	/** {@code NoiseRouterData.slide} over the bottom of the world, with its gradient already on the cube. */
+	private static boolean isBottomSlide(DensityFunctions.MulOrAdd add) {
+		return add.specificType() == DensityFunctions.MulOrAdd.Type.ADD && add.input() instanceof DensityFunctions.TwoArgumentSimpleFunction product
+			&& product.type() == DensityFunctions.TwoArgumentSimpleFunction.Type.MUL && product.argument1() instanceof RadialGradient gradient
+			&& gradient.fromY() == -64 && gradient.toY() == -40;
+	}
+
+	/** Where this noise is above the threshold, the bottom slide fades to air, and the bedrock cube is open to the caves. */
+	private static final double PATCH_THRESHOLD = 0.22;
+	private static final double PATCH_FADE = 0.1;
+	private static final int PATCH_OCTAVE = -7;
+	/** A bedrock face narrower than this gets finer patches, so that a small cube has some of each. */
+	private static final double PATCH_MIN_FACE_WIDTH = 256.0;
+	/** The density that the slide fades to in a patch. Positive is solid. */
+	private static final double PATCH_DENSITY = -0.4;
+
+	/**
+	 * The density that the bottom slide fades to. It is the solid constant of vanilla, and in the patches of a noise it
+	 * is {@link #PATCH_DENSITY}. The noise is read at the point of the bedrock cube under the position, so it is the same
+	 * on every face, whole across a diagonal, and does not change with the height.
+	 */
+	private record CoreFloor(NormalNoise noise, double solid, SeamLayout layout) implements CubeNode {
+		CoreFloor over(double solid) {
+			return new CoreFloor(this.noise, solid, this.layout);
+		}
+
+		@Override
+		public double compute(FunctionContext context) {
+			FunctionContext cube = onCube(this.layout, context);
+			int x = cube.blockX();
+			int y = cube.blockY() - this.layout.centerY;
+			int z = cube.blockZ();
+			double half = this.layout.innerBedrockRadius + CoreCavern.BEDROCK_TOP;
+			double scale = Math.max(1.0, PATCH_MIN_FACE_WIDTH / (2.0 * half));
+			double k = scale * half / Math.max(1, Math.max(Math.abs(x), Math.max(Math.abs(y), Math.abs(z))));
+			double patch = Mth.clamp((this.noise.getValue(x * k, y * k, z * k) - PATCH_THRESHOLD) / PATCH_FADE, 0.0, 1.0);
+			return this.solid + patch * (PATCH_DENSITY - this.solid);
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(this);
+		}
+
+		@Override
+		public double minValue() {
+			return Math.min(PATCH_DENSITY, this.solid);
+		}
+
+		@Override
+		public double maxValue() {
+			return Math.max(PATCH_DENSITY, this.solid);
 		}
 	}
 

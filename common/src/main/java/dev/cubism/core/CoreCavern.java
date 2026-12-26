@@ -1,6 +1,7 @@
 package dev.cubism.core;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import dev.cubism.cube.SeamLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +27,8 @@ import net.minecraft.world.level.levelgen.feature.Feature;
  * That core is not stored, so only the loose bedrock over the floor is cleared and the budding bedrock spots on its
  * edges and corners are placed.
  */
-public record CoreCavern() implements Feature {
-	public static final MapCodec<CoreCavern> CODEC = MapCodec.unit(CoreCavern::new);
+public final class CoreCavern extends Feature<NoneFeatureConfiguration> {
+	public static final CoreCavern INSTANCE = new CoreCavern();
 
 	/**
 	 * The cube face is the second block of the vanilla bedrock band, and the vanilla rule scatters the rest of the band
@@ -77,13 +78,14 @@ public record CoreCavern() implements Feature {
 	/** The bedrock floor of vanilla reaches this many blocks over the core, see AboveBottomAnchorMixin. */
 	private static final int LOOSE_BEDROCK = 5;
 
-	@Override
-	public MapCodec<CoreCavern> codec() {
-		return CODEC;
+	private CoreCavern() {
+		super(NoneFeatureConfiguration.CODEC);
 	}
 
 	@Override
-	public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+	public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+		WorldGenLevel level = context.level();
+		BlockPos origin = context.origin();
 		SeamLayout layout = SeamLayout.of(level.getLevel());
 		if (layout == null || !layout.inRegion(origin.getX(), origin.getZ())) {
 			return false;
@@ -287,7 +289,7 @@ public record CoreCavern() implements Feature {
 	/** The lowest storage Y of a column that belongs to the wedge of the face, or above the work area if it has none. */
 	private static int columnFrom(SeamLayout layout, WorldGenLevel level, int face, int sx, int sz) {
 		int lx = sx - layout.offsetX(face);
-		return Math.max(level.getMinY(), layout.centerY + Math.max(Math.abs(lx), Math.abs(sz)));
+		return Math.max(level.getMinBuildHeight(), layout.centerY + Math.max(Math.abs(lx), Math.abs(sz)));
 	}
 
 	private static double unit(long seed, int x, int y, int z) {

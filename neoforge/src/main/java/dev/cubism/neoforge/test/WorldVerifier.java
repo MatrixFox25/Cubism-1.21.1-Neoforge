@@ -1,5 +1,17 @@
 package dev.cubism.neoforge.test;
 
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Holder;
+import dev.cubism.worldgen.structure.StartClip;
+import dev.cubism.core.CoreBlocks;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.PrimaryLevelData;
@@ -47,6 +59,10 @@ public final class WorldVerifier {
 
 	private WorldVerifier() {}
 
+	/** Ticks between the end of the checks and the stop, in which the chunks of the checks unload as in play. */
+	private static final int SETTLE_TICKS = 600;
+	private static int ticksLeft = -1;
+
 	public static void register() {
 		NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
 			try {
@@ -54,7 +70,12 @@ public final class WorldVerifier {
 			} catch (Throwable t) {
 				LOGGER.error("VERIFY failed with an exception", t);
 			}
-			event.getServer().halt(false);
+			ticksLeft = SETTLE_TICKS;
+		});
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+			if (ticksLeft > 0 && --ticksLeft == 0) {
+				event.getServer().halt(false);
+			}
 		});
 	}
 
@@ -89,6 +110,16 @@ public final class WorldVerifier {
 		LOGGER.info("VERIFY seed {}, radius {}, centerY {}, spawn {} on face {}", level.getSeed(), layout.radius, layout.centerY, spawn,
 			SeamLayout.FACES[layout.faceIndexAt(spawn.getX())].getName());
 
+		if (Boolean.getBoolean("cubism.verify.locateOnly")) {
+			// Loads only the chunks that the searches find, so that a large cube takes seconds.
+			locateOverworld(level, layout);
+			ServerLevel cubeNether = server.getLevel(Level.NETHER);
+			if (cubeNether != null && SeamLayout.of(cubeNether) != null) {
+				locateNether(cubeNether, SeamLayout.of(cubeNether));
+			}
+			LOGGER.info("VERIFY done");
+			return;
+		}
 		agreement(level, layout);
 		List<String> hashes = new ArrayList<>();
 		long start = System.currentTimeMillis();
@@ -101,7 +132,9 @@ public final class WorldVerifier {
 		SeamLayout netherLayout = nether == null ? null : SeamLayout.of(nether);
 		if (netherLayout != null) {
 			generate(nether, netherLayout, netherLayout.radius, "nether", new ArrayList<>());
+			locateNether(nether, netherLayout);
 		}
+		locateOverworld(level, layout);
 		LOGGER.info("VERIFY done");
 	}
 
@@ -167,10 +200,19 @@ public final class WorldVerifier {
 			Set<String> biomes = new TreeSet<>();
 			Map<String, Integer> strays = new TreeMap<>();
 			ChunkPos ticket = new ChunkPos(centerChunk, 0);
+			Map<String, Integer> starts = new TreeMap<>();
+			Map<String, Integer> core = new TreeMap<>();
 			level.getChunkSource().addRegionTicket(TicketType.FORCED, ticket, reach + 1, ticket);
 			for (int cx = centerChunk - reach; cx < centerChunk + reach; cx++) {
 				for (int cz = -reach; cz < reach; cz++) {
 					LevelChunk chunk = level.getChunk(cx, cz);
+					var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+					chunk.getAllStarts().forEach((structure, structureStart) -> {
+						if (structureStart.isValid()) {
+							String copy = ((StartClip) (Object) structureStart).cubism$clip() == null ? "" : " (folded copy)";
+							starts.merge(structures.getKey(structure).getPath() + copy, 1, Integer::sum);
+						}
+					});
 					long hash = 1;
 					for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++) {
 						for (int z = 0; z < 16; z++) {
@@ -179,6 +221,11 @@ public final class WorldVerifier {
 								hash = hash * 31 + Block.getId(state);
 								if (!state.isAir()) {
 									blocks++;
+									if (state.is(Blocks.LAVA) && y <= layout.centerY + layout.innerBedrockRadius + 12) {
+										core.merge("lava by the core", 1, Integer::sum);
+									} else if (state.getBlock() == CoreBlocks.BUDDING_BEDROCK || state.is(Blocks.HEAVY_CORE)) {
+										core.merge(name(state), 1, Integer::sum);
+									}
 									if (!layout.insideWedge(cx * 16 + x, y, cz * 16 + z)) {
 										outside++;
 										strays.merge(name(state), 1, Integer::sum);
@@ -197,9 +244,48 @@ public final class WorldVerifier {
 			}
 			level.getChunkSource().removeRegionTicket(TicketType.FORCED, ticket, reach + 1, ticket);
 			LOGGER.info("VERIFY {} face {}: {} blocks, {} outside the wedge, biomes {}", name, SeamLayout.FACES[face].getName(), blocks, outside, biomes);
+			LOGGER.info("VERIFY {} face {} core: {}", name, SeamLayout.FACES[face].getName(), core);
+			LOGGER.info("VERIFY {} face {} structure starts: {}", name, SeamLayout.FACES[face].getName(), starts);
 			if (!strays.isEmpty()) {
 				LOGGER.info("VERIFY {} face {} outside the wedge: {}", name, SeamLayout.FACES[face].getName(), strays);
 			}
+		}
+	}
+
+	private static void locateNether(ServerLevel level, SeamLayout layout) {
+		locate(level, layout, "nether", BuiltinStructures.FORTRESS, BuiltinStructures.BASTION_REMNANT, BuiltinStructures.RUINED_PORTAL_NETHER);
+	}
+
+	private static void locateOverworld(ServerLevel level, SeamLayout layout) {
+		locate(level, layout, "overworld", BuiltinStructures.STRONGHOLD, BuiltinStructures.MINESHAFT, BuiltinStructures.VILLAGE_PLAINS,
+			BuiltinStructures.VILLAGE_TAIGA, BuiltinStructures.VILLAGE_SNOWY, BuiltinStructures.VILLAGE_SAVANNA, BuiltinStructures.VILLAGE_DESERT,
+			BuiltinStructures.PILLAGER_OUTPOST, BuiltinStructures.SHIPWRECK, BuiltinStructures.OCEAN_RUIN_COLD, BuiltinStructures.OCEAN_RUIN_WARM,
+			BuiltinStructures.RUINED_PORTAL_STANDARD, BuiltinStructures.OCEAN_MONUMENT, BuiltinStructures.TRIAL_CHAMBERS,
+			BuiltinStructures.ANCIENT_CITY, BuiltinStructures.DESERT_PYRAMID, BuiltinStructures.IGLOO, BuiltinStructures.SWAMP_HUT,
+			BuiltinStructures.JUNGLE_TEMPLE, BuiltinStructures.WOODLAND_MANSION);
+	}
+
+	/** Searches from spawn as {@code /locate} does, then loads the chunk found and reads the start that stands there. */
+	@SafeVarargs
+	private static void locate(ServerLevel level, SeamLayout layout, String name, ResourceKey<Structure>... wanted) {
+		var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+		BlockPos from = level.dimension() == Level.OVERWORLD ? level.getSharedSpawnPos() : new BlockPos(layout.offsetX(1), 64, 0);
+		for (ResourceKey<Structure> key : wanted) {
+			long began = System.currentTimeMillis();
+			Holder<Structure> holder = structures.getHolderOrThrow(key);
+			var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder), from, 100, false);
+			if (found == null) {
+				LOGGER.info("VERIFY {} locate {}: nothing", name, key.location().getPath());
+				continue;
+			}
+			BlockPos pos = found.getFirst();
+			ChunkAccess chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+			var start = level.structureManager().getStartForStructure(SectionPos.bottomOf(chunk), holder.value(), chunk);
+			String there = start == null || !start.isValid() ? "NO START"
+				: start.getPieces().size() + " pieces, first " + start.getPieces().getFirst().getBoundingBox();
+			LOGGER.info("VERIFY {} locate {}: face {} at {} {}, {} ({} ms)", name, key.location().getPath(),
+				SeamLayout.FACES[layout.faceIndexAt(pos.getX())].getName(), pos.getX() - layout.offsetX(layout.faceIndexAt(pos.getX())),
+				pos.getZ(), there, System.currentTimeMillis() - began);
 		}
 	}
 

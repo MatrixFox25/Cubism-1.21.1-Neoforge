@@ -38,6 +38,6 @@ public abstract class ChunkGeneratorMixin {
 				settings.diameterChunks(), settings.edgeRounding(), settings.spawnFace().getName());
 		}
 		((CubeSettings.Holder) (Object) generator).cubism$setLayout(layout);
-		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value());
+		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value(), seed);
 	}
 }

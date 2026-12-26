@@ -19,7 +19,18 @@
 		"worldgen.TrapezoidHeightAccessor",
 		"worldgen.UniformHeightAccessor",
 		"worldgen.WorldGenRegionMixin",
-		"worldgen.WorldGenerationContextMixin"
+		"worldgen.WorldGenerationContextMixin",
+		"navigation.ChunkGeneratorDistanceMixin",
+		"structure.ChunkGeneratorInvoker",
+		"structure.ChunkGeneratorMixin",
+		"structure.ChunkGeneratorStructureStateMixin",
+		"structure.JigsawPlacerMixin",
+		"structure.JigsawStructureAccessor",
+		"structure.JigsawStructureMixin",
+		"structure.PoolElementStructurePieceAccessor",
+		"structure.RandomSpreadStructurePlacementMixin",
+		"structure.StructureMixin",
+		"structure.StructureStartMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

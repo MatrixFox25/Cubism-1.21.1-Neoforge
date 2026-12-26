@@ -1,5 +1,6 @@
 package dev.cubism.core;
 
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +47,6 @@ public class BuddingBedrockBlock extends Block {
 
 	/** A heavy core in place of air, still water or stone, waterlogged in water. */
 	public static BlockState grown(BlockState replaced) {
-		return Blocks.HEAVY_CORE.defaultBlockState().setValue(HeavyCoreBlock.WATERLOGGED, replaced.getFluidState().is(Fluids.WATER));
+		return Blocks.HEAVY_CORE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, replaced.getFluidState().is(Fluids.WATER));
 	}
 }

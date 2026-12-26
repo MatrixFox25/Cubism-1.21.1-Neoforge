@@ -36,6 +36,7 @@ neoForge {
 			server()
 			gameDirectory = project.file('run-verify')
 			systemProperty 'cubism.verify', 'true'
+			systemProperty 'cubism.verify.locateOnly', providers.gradleProperty('locateOnly').getOrElse('false')
 		}
 		// Boots a real server with the mod and its data packs, runs the game tests and exits. No EULA file needed.
 		gameTestServer {
