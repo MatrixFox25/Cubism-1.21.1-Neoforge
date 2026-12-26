@@ -613,25 +613,25 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/block/ContainerOpenersMixin.java` | C | todo | Re-find the opener entity query. (missing: getEntitiesWithContainerOpen, getEntities) |
-| `common/src/main/java/dev/cubism/mixin/block/InstantNeighborUpdaterMixin.java` | C | todo | Adapt to 1.21.1 neighborChanged arguments. (2 compile errors; missing: neighborChanged, executeUpdate, executeShapeUpdate) |
-| `common/src/main/java/dev/cubism/mixin/block/RandomSpreadMixin.java` | C | todo | Target SpreadingSnowyDirtBlock. (target gone: SpreadingSnowyBlock; 2 compile errors; missing: randomTick, offset, performBonemeal; signature changed: performBonemeal) |
-| `common/src/main/java/dev/cubism/mixin/block/RedstoneWireEvaluatorMixin.java` | C | todo | No evaluator class; hook RedStoneWireBlock.calculateTargetStrength. (target gone: RedstoneWireEvaluator; 2 compile errors; missing: getIncomingWireSignal, getBlockState) |
-| `common/src/main/java/dev/cubism/mixin/block/RedstoneWireMixin.java` | C | todo | Re-hook RedStoneWireBlock methods. (target gone: RedstoneWireBlock; 2 compile errors; missing: getConnectingSide, getBlockState, shouldConnectTo, updateIndirectNeighbourShapes …) |
-| `common/src/main/java/dev/cubism/mixin/block/ServerExplosionMixin.java` | C | todo | Rewrite against Explosion. (target gone: ServerExplosion; 2 compile errors; missing: level, center, source, hurtEntities* …) |
-| `common/src/main/java/dev/cubism/mixin/block/BlockUpdateHoldMixin.java` | B | todo | (4 compile errors; signature changed: handleNeighborChanged, updateShape) |
-| `common/src/main/java/dev/cubism/mixin/block/CollectingNeighborUpdaterMixin.java` | B | todo | (2 compile errors; missing: executeUpdate) |
-| `common/src/main/java/dev/cubism/mixin/block/CollectingShapeUpdateMixin.java` | B | todo | (missing: executeShapeUpdate) |
-| `common/src/main/java/dev/cubism/mixin/block/ComparatorInputMixin.java` | B | todo | (missing: getAnalogOutputSignal) |
-| `common/src/main/java/dev/cubism/mixin/block/FlowingFluidMixin.java` | B | todo | (missing: canMaybePassThrough, getBlockState; signature changed: spread, spreadToSides, getNewLiquid, getSpread …) |
-| `common/src/main/java/dev/cubism/mixin/block/LevelMixin.java` | B | todo | (6 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/block/LightEngineSeamMixin.java` | B | todo | (missing: decreaseSkipOneDirection, increaseOnlyOneDirection, increaseSkipOneDirection, propagateFromEmptySections) |
-| `common/src/main/java/dev/cubism/mixin/block/PistonStructureResolverMixin.java` | B | todo | (1 compile errors; missing: isPushable, getBlockState) |
-| `common/src/main/java/dev/cubism/mixin/block/RailStateMixin.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/block/DiodeInputMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/block/GameEventMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/block/HopperContainerMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/block/PoweredRailMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/block/ContainerOpenersMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/InstantNeighborUpdaterMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/RandomSpreadMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/RedstoneWireEvaluatorMixin.java` | C | dropped | No evaluator class in 1.21.1; RedstoneWireMixin does it. |
+| `common/src/main/java/dev/cubism/mixin/block/RedstoneWireMixin.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/ServerExplosionMixin.java` | C | dropped | Replaced by mixin/block/ExplosionMixin. |
+| `common/src/main/java/dev/cubism/mixin/block/BlockUpdateHoldMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/CollectingNeighborUpdaterMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/CollectingShapeUpdateMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/ComparatorInputMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/FlowingFluidMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/LevelMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/LightEngineSeamMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/PistonStructureResolverMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/RailStateMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/DiodeInputMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/GameEventMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/HopperContainerMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/block/PoweredRailMixin.java` | A | ported |  |
 
 ### main: mixin/border
 
@@ -662,7 +662,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/entity/BlockCollisionsMixin.java` | B | todo | (1 compile errors; missing: getCollisionShape) |
 | `common/src/main/java/dev/cubism/mixin/entity/EntityContactMixin.java` | B | todo | (missing: doCheckFallDamage, getBlockState, applyMovementEmissionAndPlaySound, applyEffectsFromBlocks …) |
 | `common/src/main/java/dev/cubism/mixin/entity/EntityMixin.java` | B | todo | (2 compile errors; missing: collectCollidersIgnoringWorldBorder) |
-| `common/src/main/java/dev/cubism/mixin/entity/EntityAccessor.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/entity/EntityAccessor.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/entity/EntityTickHoldMixin.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/mixin/entity/FallingBlockMixin.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/mixin/entity/ThrownTridentMixin.java` | A | todo |  |
@@ -736,7 +736,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/network/PlayerListMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/network/PlayerListMixin.java` | A | ported |  |
 
 ### main: mixin/structure
 
@@ -753,7 +753,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/structure/JigsawPlacerMixin.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/structure/JigsawStructureAccessor.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/structure/PoolElementStructurePieceAccessor.java` | A | ported |  |
-| `common/src/main/java/dev/cubism/mixin/structure/StructurePieceMixin.java` | A | todo | Only for LegLanding (Phase 6). |
+| `common/src/main/java/dev/cubism/mixin/structure/StructurePieceMixin.java` | A | ported |  |
 
 ### main: mixin/time
 
@@ -770,11 +770,11 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapMixin.java` | B | todo | (5 compile errors; missing: anyPlayerCloseEnoughForSpawningInternal, copyOf, position, hasPlayersNearby …) |
+| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/tracking/ServerGamePacketListenerImplMixin.java` | B | todo | (4 compile errors; missing: handlePlayerPositionChange) |
-| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapTrackedEntityMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/tracking/PlayerListMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapAccessor.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/tracking/ChunkMapTrackedEntityMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/tracking/PlayerListMixin.java` | A | ported |  |
 
 ### main: mixin/worldgen
 
@@ -810,7 +810,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/network/CubeNetworking.java` | B | todo | (2 compile errors) |
+| `common/src/main/java/dev/cubism/network/CubeNetworking.java` | B | partial | Seam and moving block payloads. The others return with Phases 7 to 9. |
 
 ### main: platform
 
@@ -823,14 +823,14 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/seam/SeamCrossing.java` | C | todo | Rewrite entity move and save calls; logic should carry over. (53 compile errors) |
-| `common/src/main/java/dev/cubism/seam/SeamTrackingView.java` | C | todo | Implement the 1.21.1 ChunkTrackingView interface. (16 compile errors) |
-| `common/src/main/java/dev/cubism/seam/SeamInteraction.java` | B | todo | (7 compile errors) |
-| `common/src/main/java/dev/cubism/seam/SeamLight.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/seam/SeamStates.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/seam/SeamUpdates.java` | B | todo | (2 compile errors) |
-| `common/src/main/java/dev/cubism/seam/TurnedContainer.java` | B | todo | (6 compile errors) |
+| `common/src/main/java/dev/cubism/seam/SeamTrackingView.java` | C | ported |  |
+| `common/src/main/java/dev/cubism/seam/SeamInteraction.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/seam/SeamLight.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/seam/SeamStates.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/seam/SeamUpdates.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/seam/TurnedContainer.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/ItemAim.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/seam/SeamContact.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/seam/SeamContact.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/seam/SpreadArea.java` | A | todo |  |
 
 ### main: time
@@ -861,7 +861,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/worldgen/structure/FoldedStarts.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/structure/LegLanding.java` | C | todo | Needs seam/SeamStates (Phase 6). |
+| `common/src/main/java/dev/cubism/worldgen/structure/LegLanding.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/NetherComplexes.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureMap.java` | B | todo | Map screens (Phase 9). |
 | `common/src/main/java/dev/cubism/worldgen/structure/StructureMargins.java` | B | ported |  |

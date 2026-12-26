@@ -12,15 +12,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
  * A support leg of a structure, such as a pillar under a Nether fortress bridge, that stands past the edge of the ground
@@ -39,10 +43,9 @@ public final class LegLanding extends SavedData {
 		).apply(instance, Write::new));
 	}
 
-	private static final Codec<LegLanding> CODEC = Write.CODEC.listOf().listOf().xmap(LegLanding::new, data -> data.legs);
-	private static final SavedDataType<LegLanding> TYPE = new SavedDataType<>(
-		Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "leg_landing"), LegLanding::new, CODEC, null
-	);
+	private static final Codec<List<List<Write>>> LEGS = Write.CODEC.listOf().listOf();
+	private static final SavedData.Factory<LegLanding> FACTORY = new SavedData.Factory<>(LegLanding::new, LegLanding::load, null);
+	private static final String NAME = CubismMod.MOD_ID + "_leg_landing";
 
 	/** How far past the edge of the ground of the next face a leg goes before it turns down. */
 	private static final int BEAM = 3;
@@ -59,6 +62,20 @@ public final class LegLanding extends SavedData {
 		legs.forEach(this::add);
 	}
 
+	private static LegLanding load(CompoundTag tag, HolderLookup.Provider registries) {
+		return LEGS.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("legs"))
+			.resultOrPartial(error -> CubismMod.LOGGER.error("Could not read the waiting structure legs: {}", error))
+			.map(LegLanding::new)
+			.orElseGet(LegLanding::new);
+	}
+
+	@Override
+	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+		Tag encoded = LEGS.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.legs).getOrThrow();
+		tag.put("legs", encoded);
+		return tag;
+	}
+
 	private void add(List<Write> leg) {
 		this.legs.add(leg);
 		chunks(leg).forEach(chunk -> this.byChunk.computeIfAbsent(chunk, key -> new ArrayList<>()).add(leg));
@@ -67,7 +84,7 @@ public final class LegLanding extends SavedData {
 	private static Set<Long> chunks(List<Write> leg) {
 		Set<Long> chunks = new HashSet<>();
 		for (Write write : leg) {
-			chunks.add(ChunkPos.pack(BlockPos.getX(write.pos()) >> 4, BlockPos.getZ(write.pos()) >> 4));
+			chunks.add(ChunkPos.asLong(BlockPos.getX(write.pos()) >> 4, BlockPos.getZ(write.pos()) >> 4));
 		}
 		return chunks;
 	}
@@ -133,7 +150,7 @@ public final class LegLanding extends SavedData {
 		}
 		if (!leg.isEmpty()) {
 			server.getServer().execute(() -> {
-				LegLanding data = server.getDataStorage().computeIfAbsent(TYPE);
+				LegLanding data = server.getDataStorage().computeIfAbsent(FACTORY, NAME);
 				data.add(leg);
 				data.setDirty();
 				data.tryDraw(server, leg);
@@ -148,7 +165,7 @@ public final class LegLanding extends SavedData {
 	 */
 	private static int add(ServerLevel server, SeamLayout layout, List<Write> leg, BlockPos pos, BlockState state, int face) {
 		int[] owner = new int[3];
-		if (!layout.ownerStorage(pos.getX(), pos.getY(), pos.getZ(), owner) || owner[1] < server.getMinY() || owner[1] >= server.getMaxY()) {
+		if (!layout.ownerStorage(pos.getX(), pos.getY(), pos.getZ(), owner) || owner[1] < server.getMinBuildHeight() || owner[1] >= server.getMaxBuildHeight()) {
 			return -1;
 		}
 		int ownerFace = layout.faceIndexAt(owner[0]);
@@ -161,16 +178,17 @@ public final class LegLanding extends SavedData {
 	}
 
 	private static boolean replaceable(BlockState state) {
-		return state.isAir() || state.liquid();
+		return state.isAir() || state.liquid() || state.is(Blocks.GLOW_LICHEN) || state.is(Blocks.SEAGRASS)
+			|| state.is(Blocks.TALL_SEAGRASS);
 	}
 
 	/** Draws the legs that wait for a chunk, when it is loaded. */
 	public static void onChunkLoad(ServerLevel level, ChunkPos chunk) {
-		LegLanding data = level.getDataStorage().get(TYPE);
-		if (data != null && data.byChunk.containsKey(chunk.pack())) {
+		LegLanding data = level.getDataStorage().get(FACTORY, NAME);
+		if (data != null && data.byChunk.containsKey(chunk.toLong())) {
 			// The event comes before getChunkNow can see the chunk, and execute would run on this thread at once.
-			level.getServer().schedule(level.getServer().wrapRunnable(() -> {
-				List<List<Write>> waiting = data.byChunk.get(chunk.pack());
+			level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
+				List<List<Write>> waiting = data.byChunk.get(chunk.toLong());
 				if (waiting != null) {
 					List.copyOf(waiting).forEach(leg -> data.tryDraw(level, leg));
 				}

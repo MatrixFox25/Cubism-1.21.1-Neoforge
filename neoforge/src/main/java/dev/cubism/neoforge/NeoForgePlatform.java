@@ -1,6 +1,8 @@
 package dev.cubism.neoforge;
 
 import dev.cubism.platform.Platform;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
@@ -36,6 +38,11 @@ public final class NeoForgePlatform implements Platform {
 	@Override
 	public boolean isDevelopmentEnvironment() {
 		return !FMLLoader.isProduction();
+	}
+
+	@Override
+	public boolean canReceive(ServerPlayer player, CustomPacketPayload.Type<?> type) {
+		return player.connection.hasChannel(type);
 	}
 
 	@Override

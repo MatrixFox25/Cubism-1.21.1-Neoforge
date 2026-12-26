@@ -20,10 +20,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -82,11 +84,11 @@ public final class SeamInteraction {
 				return null;
 			}
 			int[] back = layout.motion(ownerFace, face);
-			Vec3 normal = rotate(back, Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()));
-			return new BlockHitResult(move(back, hit.getLocation()), Direction.getApproximateNearest(normal.x, normal.y, normal.z), pos.immutable(), hit.isInside());
+			Vec3 normal = rotate(back, Vec3.atLowerCornerOf(hit.getDirection().getNormal()));
+			return new BlockHitResult(move(back, hit.getLocation()), Direction.getNearest(normal.x, normal.y, normal.z), pos.immutable(), hit.isInside());
 		}, c -> {
 			Vec3 delta = c.getFrom().subtract(c.getTo());
-			return BlockHitResult.miss(c.getTo(), Direction.getApproximateNearest(delta.x, delta.y, delta.z), BlockPos.containing(c.getTo()));
+			return BlockHitResult.miss(c.getTo(), Direction.getNearest(delta.x, delta.y, delta.z), BlockPos.containing(c.getTo()));
 		});
 	}
 
@@ -117,8 +119,8 @@ public final class SeamInteraction {
 		}
 		int[] m = layout.motionBetween(pos.getX(), owner[0]);
 		Vec3 location = move(m, block.getLocation());
-		Vec3 normal = rotate(m, Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i()));
-		Direction direction = Direction.getApproximateNearest(normal.x, normal.y, normal.z);
+		Vec3 normal = rotate(m, Vec3.atLowerCornerOf(block.getDirection().getNormal()));
+		Direction direction = Direction.getNearest(normal.x, normal.y, normal.z);
 		return new BlockHitResult(location, direction, new BlockPos(owner[0], owner[1], owner[2]), block.isInside());
 	}
 
@@ -225,8 +227,8 @@ public final class SeamInteraction {
 	}
 
 	public static Direction rotate(int[] m, Direction direction) {
-		Vec3 v = rotate(m, Vec3.atLowerCornerOf(direction.getUnitVec3i()));
-		return Direction.getApproximateNearest(v.x, v.y, v.z);
+		Vec3 v = rotate(m, Vec3.atLowerCornerOf(direction.getNormal()));
+		return Direction.getNearest(v.x, v.y, v.z);
 	}
 
 	/**
@@ -268,11 +270,32 @@ public final class SeamInteraction {
 			action.run();
 		} finally {
 			place(target, back);
-			if (dev.cubism.debug.LoadTrace.active() && target.position().distanceToSqr(before) > 1.0E-6) {
-				dev.cubism.debug.LoadTrace.event("target not back after a seam attack: " + target + " was " + before + " by " + mob);
-			}
 		}
 	}
+
+	/**
+	 * Moves an entity of another region to where it shows in the region of {@code (atX, atZ)}. Only the fields move. True
+	 * when it moved, and then {@link #showBack} must follow.
+	 */
+	public static boolean showAt(SeamLayout layout, Entity entity, double atX, double atZ) {
+		int[] m = regionMotion(layout, entity.getX(), entity.getZ(), atX, atZ);
+		if (m == null) {
+			return false;
+		}
+		SHOWN_FROM.put(entity, regionFace(layout, entity.getX(), entity.getZ()));
+		place(entity, m);
+		return true;
+	}
+
+	/** Undoes {@link #showAt}, which also turns a velocity that the entity gained while shown. */
+	public static void showBack(SeamLayout layout, Entity entity, double atX, double atZ) {
+		Integer from = SHOWN_FROM.remove(entity);
+		if (from != null) {
+			place(entity, layout.motion(regionFace(layout, atX, atZ), from));
+		}
+	}
+
+	private static final Map<Entity, Integer> SHOWN_FROM = new ConcurrentHashMap<>();
 
 	private static void place(Entity entity, int[] m) {
 		EntityAccessor access = (EntityAccessor) entity;

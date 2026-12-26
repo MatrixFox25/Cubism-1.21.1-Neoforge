@@ -56,6 +56,10 @@ public final class SeamLayout {
 	// CubeTime.EDGE_BLEND, kept here until time is ported.
 	private static final int EDGE_BLEND = 32;
 
+	/** The cube levels that the server sent to this client, by dimension, or null before the first seam payload. */
+	private static volatile @Nullable Map<ResourceKey<Level>, SeamLayout> clientLevels;
+	private static volatile int clientGeneration;
+
 	/** The cube levels of the running server. Filled as each level is made, emptied when the server stops. */
 	private static final Map<ResourceKey<Level>, SeamLayout> SERVER_LEVELS = new ConcurrentHashMap<>();
 
@@ -283,9 +287,32 @@ public final class SeamLayout {
 		SERVER_LEVELS.clear();
 	}
 
-	/** The layout of a level, or null when the level has no seams. The client has none until Phase 6 sends them. */
+	/** The cube levels that the server sent to this client, or null. The client sets them on join and clears them on leave. */
+	public static void setClient(@Nullable Map<ResourceKey<Level>, SeamLayout> levels) {
+		clientLevels = levels == null ? null : Map.copyOf(levels);
+		clientGeneration++;
+	}
+
+	/** Counts the changes of the client levels, for a level that keeps its layout between reads. */
+	public static int clientGeneration() {
+		return clientGeneration;
+	}
+
+	/** True once this client knows every cube level of the server, so a client level without a layout has no cube. */
+	public static boolean clientLevelsKnown() {
+		return clientLevels != null;
+	}
+
+	/** The layout of a server or client level, or null when the level has no seams. */
 	public static @Nullable SeamLayout of(Level level) {
-		return level instanceof ServerLevel serverLevel ? of(serverLevel) : null;
+		if (level instanceof ServerLevel serverLevel) {
+			return of(serverLevel);
+		}
+		if (!level.isClientSide()) {
+			return null;
+		}
+		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
+		return levels == null ? null : levels.get(level.dimension());
 	}
 
 

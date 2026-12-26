@@ -147,6 +147,9 @@ Verify
 
 ## Phase 6: Seams on the server
 
+**Status: done on a dedicated server.** The GameTests cover one edge of a Tiny cube. See
+[docs/phase6-seams.md](docs/phase6-seams.md).
+
 Steps
 1. Port `seam`: block reads, light, updates, containers, redstone, fluids.
 2. Port entity tracking and chunk sending, including ticket types in the 1.21.1 form.

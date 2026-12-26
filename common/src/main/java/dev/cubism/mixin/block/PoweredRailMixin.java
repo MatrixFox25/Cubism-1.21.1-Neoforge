@@ -2,7 +2,7 @@ package dev.cubism.mixin.block;
 
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamContact;
-import dev.cubism.seam.SeamCrossing;
+import dev.cubism.seam.SeamRails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -35,10 +35,10 @@ public abstract class PoweredRailMixin {
 		SeamLayout layout = SeamLayout.of(level);
 		cir.setReturnValue(false);
 		BlockState state = level.getBlockState(owner);
-		if (!state.is((PoweredRailBlock) (Object) this) || !state.getValue(PoweredRailBlock.POWERED) || !SeamCrossing.railShapeEnds(state, SeamCrossing.towardEdge(layout, pos, owner))) {
+		if (!state.is((PoweredRailBlock) (Object) this) || !state.getValue(PoweredRailBlock.POWERED) || !SeamRails.railShapeEnds(state, SeamRails.towardEdge(layout, pos, owner))) {
 			return;
 		}
-		Vec3 away = SeamCrossing.awayFromEdge(layout, layout.faceIndexAt(pos.getX()), layout.faceIndexAt(owner.getX()));
+		Vec3 away = SeamRails.awayFromEdge(layout, layout.faceIndexAt(pos.getX()), layout.faceIndexAt(owner.getX()));
 		// Vanilla searches forward toward +Z on a north-south rail and toward -X on an east-west rail.
 		boolean forwardAway = Math.abs(away.z) > 0.5 ? away.z > 0.0 : away.x < 0.0;
 		cir.setReturnValue(level.hasNeighborSignal(owner) || this.findPoweredRailSignal(level, owner, state, forwardAway, searchDepth + 1));

@@ -1,7 +1,7 @@
 package dev.cubism.mixin.block;
 
 import dev.cubism.cube.SeamLayout;
-import dev.cubism.seam.SeamCrossing;
+import dev.cubism.seam.SeamRails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.RailState;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -56,8 +56,8 @@ public abstract class RailStateMixin {
 		ServerLevel serverLevel = (ServerLevel) this.level;
 		for (Direction way : Direction.Plane.HORIZONTAL) {
 			BlockPos next = this.pos.relative(way);
-			BlockPos across = !this.hasConnection(next) && SeamCrossing.railShapeEnds(this.state, way) ? SeamCrossing.railMeeting(serverLevel, layout, this.pos, way) : null;
-			if (across != null && SeamCrossing.railShapeEnds(serverLevel.getBlockState(across), SeamCrossing.towardEdge(layout, this.pos, across))) {
+			BlockPos across = !this.hasConnection(next) && SeamRails.railShapeEnds(this.state, way) ? SeamRails.railMeeting(serverLevel, layout, this.pos, way) : null;
+			if (across != null && SeamRails.railShapeEnds(serverLevel.getBlockState(across), SeamRails.towardEdge(layout, this.pos, across))) {
 				this.connections.add(next);
 			}
 		}
@@ -70,9 +70,9 @@ public abstract class RailStateMixin {
 			return;
 		}
 		ServerLevel serverLevel = (ServerLevel) this.level;
-		Direction way = Direction.getApproximateNearest(railPos.getX() - this.pos.getX(), 0.0, railPos.getZ() - this.pos.getZ());
-		BlockPos across = SeamCrossing.railMeeting(serverLevel, layout, this.pos, way);
-		if (across != null && SeamCrossing.railCanMeet(serverLevel, layout, across, SeamCrossing.towardEdge(layout, this.pos, across))) {
+		Direction way = Direction.getNearest(railPos.getX() - this.pos.getX(), 0, railPos.getZ() - this.pos.getZ());
+		BlockPos across = SeamRails.railMeeting(serverLevel, layout, this.pos, way);
+		if (across != null && SeamRails.railCanMeet(serverLevel, layout, across, SeamRails.towardEdge(layout, this.pos, across))) {
 			cir.setReturnValue(true);
 		}
 	}
@@ -85,9 +85,9 @@ public abstract class RailStateMixin {
 		}
 		ServerLevel serverLevel = (ServerLevel) this.level;
 		for (Direction way : Direction.Plane.HORIZONTAL) {
-			BlockPos across = SeamCrossing.railShapeEnds(this.state, way) ? SeamCrossing.railMeeting(serverLevel, layout, this.pos, way) : null;
+			BlockPos across = SeamRails.railShapeEnds(this.state, way) ? SeamRails.railMeeting(serverLevel, layout, this.pos, way) : null;
 			if (across != null) {
-				SeamCrossing.meetRail(serverLevel, layout, across, SeamCrossing.towardEdge(layout, this.pos, across));
+				SeamRails.meetRail(serverLevel, layout, across, SeamRails.towardEdge(layout, this.pos, across));
 			}
 		}
 	}

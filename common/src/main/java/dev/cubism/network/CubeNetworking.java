@@ -1,32 +1,27 @@
 package dev.cubism.network;
 
 import dev.cubism.CubismMod;
-import dev.cubism.seam.ItemAim;
-import dev.cubism.worldgen.PlanetMap;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.platform.Platform;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,51 +32,11 @@ public final class CubeNetworking {
 	private CubeNetworking() {}
 
 	/**
-	 * The version of the payloads of this class. Raise it when a payload changes its format, so that a client and a
-	 * server with different formats refuse the join with a message, instead of failing to read a payload in play.
-	 */
-	public static final int PROTOCOL_VERSION = 1;
-
-	/** Sent while a client configures. A client with another protocol version leaves, see {@link #PROTOCOL_VERSION}. */
-	public record ProtocolPayload(int version, String modVersion) implements CustomPacketPayload {
-		public static final Type<ProtocolPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "protocol"));
-		public static final StreamCodec<ByteBuf, ProtocolPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, ProtocolPayload::version,
-			ByteBufCodecs.STRING_UTF8, ProtocolPayload::modVersion,
-			ProtocolPayload::new
-		);
-
-		@Override
-		public Type<ProtocolPayload> type() {
-			return TYPE;
-		}
-	}
-
-	public static String modVersion() {
-		return Platform.INSTANCE.modVersion();
-	}
-
-	/** The eye of the camera for one item use, as an offset from the feet. See {@link ItemAim}. */
-	public record ItemEyePayload(int sequence, Vec3 offset) implements CustomPacketPayload {
-		public static final Type<ItemEyePayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "item_eye"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, ItemEyePayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, ItemEyePayload::sequence,
-			Vec3.STREAM_CODEC, ItemEyePayload::offset,
-			ItemEyePayload::new
-		);
-
-		@Override
-		public Type<ItemEyePayload> type() {
-			return TYPE;
-		}
-	}
-
-	/**
 	 * Tells the client the shape of the cube of every cube level of the server. A level that is not in it has no cube,
 	 * such as the vanilla Nether of a world made before the cube Nether.
 	 */
 	public record SeamPayload(Map<ResourceKey<Level>, SeamLayout.Shape> cubes) implements CustomPacketPayload {
-		public static final Type<SeamPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "seam"));
+		public static final Type<SeamPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CubismMod.MOD_ID, "seam"));
 		private static final StreamCodec<ByteBuf, SeamLayout.Shape> SHAPE_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, SeamLayout.Shape::diameterChunks,
 			ByteBufCodecs.VAR_INT, SeamLayout.Shape::edgeRounding,
@@ -107,27 +62,13 @@ public final class CubeNetworking {
 		}
 	}
 
-	/** The coarse map of the surface for the view from space, see {@link dev.cubism.worldgen.PlanetMap}. */
-	public record PlanetPayload(byte[] data) implements CustomPacketPayload {
-		public static final Type<PlanetPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "planet"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, PlanetPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.BYTE_ARRAY, PlanetPayload::data,
-			PlanetPayload::new
-		);
-
-		@Override
-		public Type<PlanetPayload> type() {
-			return TYPE;
-		}
-	}
-
 	/**
 	 * A moving piston block next to a seam. The client runs piston moves itself, but it does not see the blocks across a
 	 * seam, so it cannot make the moving blocks that come from or go to the next face.
 	 */
 	public record MovingBlockPayload(BlockPos pos, BlockState pistonState, BlockState movedState, Direction direction, boolean extending, boolean source)
 		implements CustomPacketPayload {
-		public static final Type<MovingBlockPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CubismMod.MOD_ID, "moving_block"));
+		public static final Type<MovingBlockPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CubismMod.MOD_ID, "moving_block"));
 		private static final StreamCodec<ByteBuf, BlockState> STATE = ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY);
 		public static final StreamCodec<RegistryFriendlyByteBuf, MovingBlockPayload> CODEC = StreamCodec.composite(
 			BlockPos.STREAM_CODEC, MovingBlockPayload::pos,
@@ -184,21 +125,9 @@ public final class CubeNetworking {
 	}
 
 	public static void send(ServerPlayer player, CustomPacketPayload payload) {
-		player.connection.send(new ClientboundCustomPayloadPacket(payload));
-	}
-
-	/** A server with a cube needs Cubism on the client, see {@link ProtocolPayload}. */
-	public static boolean hasCube(MinecraftServer server) {
-		return !cubes(server).isEmpty();
-	}
-
-	public static ProtocolPayload protocolPayload() {
-		return new ProtocolPayload(PROTOCOL_VERSION, modVersion());
-	}
-
-	/** Not translated: a client without Cubism has none of its translations. */
-	public static Component missingModMessage() {
-		return Component.literal("This server needs Cubism " + modVersion() + " on your client too.");
+		if (Platform.INSTANCE.canReceive(player, payload.type())) {
+			player.connection.send(new ClientboundCustomPayloadPacket(payload));
+		}
 	}
 
 	public static void sendMovingBlocks(ServerLevel level) {
@@ -209,25 +138,10 @@ public final class CubeNetworking {
 			if (pending.level() != level) {
 				return false;
 			}
-			for (ServerPlayer player : level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(pending.payload().pos()), false)) {
+			for (ServerPlayer player : level.getChunkSource().chunkMap.getPlayers(new ChunkPos(pending.payload().pos()), false)) {
 				send(player, pending.payload());
 			}
 			return true;
 		});
-	}
-
-	public static void onJoin(ServerPlayer player, MinecraftServer server) {
-		if (SeamLayout.of(server.overworld()) != null) {
-			ServerGamePacketListenerImpl connection = player.connection;
-			// The map is made in the background and goes out when it is ready.
-			PlanetMap.of(server.overworld()).thenAccept(data -> server.execute(() -> {
-				if (player.connection == connection) {
-					send(player, new PlanetPayload(data));
-				}
-			})).exceptionally(error -> {
-				org.slf4j.LoggerFactory.getLogger("cubism").error("The planet map failed", error);
-				return null;
-			});
-		}
 	}
 }

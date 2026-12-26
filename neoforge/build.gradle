@@ -42,6 +42,8 @@ neoForge {
 		gameTestServer {
 			type = 'gameTestServer'
 			systemProperty 'neoforge.enabledGameTestNamespaces', 'cubism'
+			// The seam tests need a cube world, see GameTestServerMixin.
+			systemProperty 'cubism.gametest.cube', 'true'
 		}
 	}
 

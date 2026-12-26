@@ -3,6 +3,10 @@ package dev.cubism;
 import dev.cubism.core.CoreBlocks;
 import dev.cubism.core.CoreCavern;
 import dev.cubism.cube.CubePlanetMath;
+import dev.cubism.seam.SeamTrackingView;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import java.util.Comparator;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +37,13 @@ public final class CubismMod {
 	public static final ResourceKey<WorldPreset> CUBE_PRESET = ResourceKey.create(
 		Registries.WORLD_PRESET, ResourceLocation.fromNamespaceAndPath(MOD_ID, "cube")
 	);
+
+	/** Keeps seam chunks loaded. It expires unless {@link SeamTrackingView#refreshTickets} runs again within its timeout. */
+	public static final TicketType<ChunkPos> SEAM_TICKET = TicketType.create(
+		"cubism_seam", Comparator.comparingLong(ChunkPos::toLong), 3 * SeamTrackingView.REFRESH_TICKS);
+	/** Runs entities and block ticks in the seam chunks within simulation distance, refreshed like {@link #SEAM_TICKET}. */
+	public static final TicketType<ChunkPos> SEAM_SIMULATION_TICKET = TicketType.create(
+		"cubism_seam_simulation", Comparator.comparingLong(ChunkPos::toLong), 3 * SeamTrackingView.REFRESH_TICKS);
 
 	/** The type of a cube overworld whose column reaches down to {@code minY}, see {@link CubePlanetMath#columnMinY}. */
 	public static ResourceKey<DimensionType> cubeOverworldType(int minY) {

@@ -1,5 +1,8 @@
 package dev.cubism.platform;
 
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+
 import java.nio.file.Path;
 import java.util.ServiceLoader;
 
@@ -22,4 +25,7 @@ public interface Platform {
 	boolean isDevelopmentEnvironment();
 
 	String modVersion();
+
+	/** True when the client of the player takes a payload of this type. A test player or a vanilla client does not. */
+	boolean canReceive(ServerPlayer player, CustomPacketPayload.Type<?> type);
 }

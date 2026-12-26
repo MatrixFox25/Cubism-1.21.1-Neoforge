@@ -1,11 +1,12 @@
 package dev.cubism.seam;
 
-import com.mojang.math.OctahedralGroup;
 import dev.cubism.cube.SeamLayout;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Turns block states from the frame of one face into the frame of a neighbor face, so that blocks next to a seam
@@ -112,13 +113,24 @@ public final class SeamStates {
 		int[] m = layout.motion(fromFace, toFace);
 		BlockState turned = turnProperties(state, m);
 		if (turned != null) {
-			OctahedralGroup rotation = layout.blockRotation(fromFace, toFace);
-			VoxelShape expected = Shapes.rotate(shape(state), rotation);
+			VoxelShape expected = rotate(shape(state), m);
 			if (!Shapes.joinIsNotEmpty(expected, shape(turned), BooleanOp.NOT_SAME)) {
 				return turned;
 			}
 		}
 		return state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) ? state : Blocks.AIR.defaultBlockState();
+	}
+
+	/** The shape turned about the middle of its block. */
+	private static VoxelShape rotate(VoxelShape shape, int[] m) {
+		VoxelShape out = Shapes.empty();
+		Vec3 middle = new Vec3(0.5, 0.5, 0.5);
+		for (AABB box : shape.toAabbs()) {
+			Vec3 a = SeamInteraction.rotate(m, new Vec3(box.minX, box.minY, box.minZ).subtract(middle)).add(middle);
+			Vec3 b = SeamInteraction.rotate(m, new Vec3(box.maxX, box.maxY, box.maxZ).subtract(middle)).add(middle);
+			out = Shapes.or(out, Shapes.create(new AABB(a, b)));
+		}
+		return out;
 	}
 
 	private static VoxelShape shape(BlockState state) {

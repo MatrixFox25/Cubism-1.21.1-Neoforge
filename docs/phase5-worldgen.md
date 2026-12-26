@@ -84,7 +84,7 @@ dropped 2D caches are the likely cause.
 
 - The generation floor, which skips noise far under a wedge. Speed only.
 - Hoodoo and iceberg tapering at the wedge walls (`MaterialSystemMixin`). Cosmetic.
-- `LegLanding`, which settles structure supports on the ground across a seam. Needs Phase 6.
+- `LegLanding`, which settles structure supports on the ground across a seam. Ported in Phase 6.
 - Structure maps, biome maps and the loading screen. Phase 9.
 - Tectonic support.
 

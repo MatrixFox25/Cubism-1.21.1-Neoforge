@@ -8,7 +8,8 @@ This project is not made or supported by Coolpick. Report problems with it here,
 ## Status
 
 **Work in progress, not playable yet.** A dedicated server with `level-type=cubism\:cube` generates the six faces of a
-Tiny cube, with structures and the core. A client still shows only the face it stands on, and nothing crosses an edge. See [PORTING-PLAN.md](PORTING-PLAN.md) for the
+Tiny cube, with structures and the core. Redstone, fluids, light and containers work across the edges. A client still
+shows only the face it stands on, and no entity crosses an edge. See [PORTING-PLAN.md](PORTING-PLAN.md) for the
 phases and [PORTING.md](PORTING.md) for the state of each file.
 
 ## Build
@@ -25,7 +26,8 @@ The jar is in `neoforge/build/libs`.
 ./gradlew :neoforge:runGameTestServer
 ```
 
-This starts a test server and runs the game tests. Check that the log says that all required tests passed.
+This starts a test server with a cube world and runs the game tests, see [docs/phase6-seams.md](docs/phase6-seams.md).
+Check that the log says that all required tests passed.
 
 ## Test
 
