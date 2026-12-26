@@ -27,9 +27,15 @@ after about 29 to 35 seconds. A vanilla world in the same setup sent it within a
 - A chunk is sent only when its neighbors are generated too. The server asked for all chunks of the next face at once,
   and they held back the square around the player. `SEAM_NEAR_CHUNKS` is now 2 instead of 8, and the ground arrived
   after about 19 to 22 seconds (two runs).
-- The rest of the delay is not explained. At first only 9 chunks of the view were generated for about 10 seconds, and
-  the server thread stalled for some seconds at the teleport. The runs shared 4 cores with a client that renders in
-  software, so measure on real hardware before more tuning.
+- A chunk near an edge computed terrain for space that was then cleared. The port had left out the step of upstream
+  that starts at the floor of the wedge. With it, a server alone generated 225 chunks at an edge in about 9 s instead
+  of 14, and the ground arrived after about 15 to 17 seconds (two runs). The terrain, surface and caves of 3380
+  overworld chunks match those without the step, block for block.
+- What is left is mostly the amount of work: a view at an edge holds about twice the chunks of a normal one. The runs
+  shared 4 cores with a client that renders in software, so measure on real hardware before more tuning.
+
+To compare terrain between two builds, compare chunks as they are after the carvers: full chunks differ from run to run
+of the same build, because decoration depends on the order of generation.
 
 ## Phase 8: rendering
 
