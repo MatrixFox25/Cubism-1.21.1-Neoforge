@@ -1,6 +1,5 @@
 package dev.cubism.neoforge;
 
-import dev.cubism.CubismMod;
 import dev.cubism.platform.Platform;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
@@ -14,12 +13,12 @@ public final class NeoForgePlatform implements Platform {
 	/** The mixin config plugin asks before {@link ModList} exists, so this reads the list of mods that FML found to load. */
 	@Override
 	public boolean isModLoaded(String id) {
-		return FMLLoader.getCurrent().getLoadingModList().getModFileById(id) != null;
+		return FMLLoader.getLoadingModList().getModFileById(id) != null;
 	}
 
 	@Override
 	public boolean isModVersionBelow(String id, String version) {
-		ModFileInfo file = FMLLoader.getCurrent().getLoadingModList().getModFileById(id);
+		ModFileInfo file = FMLLoader.getLoadingModList().getModFileById(id);
 		return file != null && file.getMods().stream().filter(mod -> mod.getModId().equals(id)).findFirst()
 				.map(mod -> mod.getVersion().compareTo(new DefaultArtifactVersion(version)) < 0).orElse(false);
 	}
@@ -36,11 +35,11 @@ public final class NeoForgePlatform implements Platform {
 
 	@Override
 	public boolean isDevelopmentEnvironment() {
-		return !FMLLoader.getCurrent().isProduction();
+		return !FMLLoader.isProduction();
 	}
 
 	@Override
 	public String modVersion() {
-		return ModList.get().getModContainerById(CubismMod.MOD_ID).orElseThrow().getModInfo().getVersion().toString();
+		return ModList.get().getModContainerById(CubismNeoForge.MOD_ID).orElseThrow().getModInfo().getVersion().toString();
 	}
 }

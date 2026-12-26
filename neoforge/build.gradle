@@ -5,13 +5,23 @@ plugins {
 // NeoForge has no split between client and common code at build time, so both folders of common go into main.
 sourceSets {
 	main {
-		java.srcDirs '../common/src/main/java', '../common/src/client/java'
-		resources.srcDirs '../common/src/main/resources', '../common/src/client/resources'
+		java {
+			srcDirs '../common/src/main/java', '../common/src/client/java'
+			include project.ported
+		}
+		resources {
+			srcDirs '../common/src/main/resources', '../common/src/client/resources'
+			include project.ported
+		}
 	}
 }
 
 neoForge {
 	version = neoforge_version
+	parchment {
+		minecraftVersion = parchment_minecraft_version
+		mappingsVersion = parchment_version
+	}
 	accessTransformers.from(rootProject.file('common/src/main/resources/META-INF/accesstransformer.cfg'))
 
 	runs {
@@ -20,6 +30,11 @@ neoForge {
 		}
 		server {
 			server()
+		}
+		// Boots a real server with the mod and its data packs, runs the game tests and exits. No EULA file needed.
+		gameTestServer {
+			type = 'gameTestServer'
+			systemProperty 'neoforge.enabledGameTestNamespaces', 'cubism'
 		}
 	}
 
@@ -30,6 +45,41 @@ neoForge {
 	}
 }
 
-dependencies {
-	compatMods.each { compileOnly "maven.modrinth:${it.id}:${it.version}" }
+base {
+	archivesName = 'cubism'
+}
+
+tasks.withType(Jar).configureEach {
+	archiveVersion = "${project.version}-neoforge"
+}
+
+java {
+	withSourcesJar()
+}
+
+def minecraft = minecraft_version.tokenize('.')
+def metadata = [
+	version: project.version,
+	minecraft_version: minecraft_version,
+	next_minecraft_version: "${minecraft[0]}.${minecraft[1]}.${minecraft[2].toInteger() + 1}".toString(),
+	neoforge_version: neoforge_version,
+]
+processResources {
+	inputs.properties metadata
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand metadata
+	}
+}
+
+// Set cubism.deployDir.neoforge in ~/.gradle/gradle.properties to copy each build into the mods folder of a test
+// instance.
+def deployDir = providers.gradleProperty('cubism.deployDir.neoforge')
+if (deployDir.isPresent()) {
+	def deploy = tasks.register('deployToInstance', Copy) {
+		from(tasks.named('jar').flatMap { it.archiveFile })
+		into(deployDir.get())
+	}
+	tasks.named('build') {
+		finalizedBy(deploy)
+	}
 }

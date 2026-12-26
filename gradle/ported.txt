@@ -1,0 +1,11 @@
+# The files that are ported to 1.21.1, as paths inside a source or resource folder. Only these are compiled and packed.
+# Everything else in common/ and neoforge/ is still upstream 26.3 code. See PORTING.md.
+dev/cubism/platform/Platform.java
+dev/cubism/neoforge/CubismNeoForge.java
+dev/cubism/neoforge/NeoForgePlatform.java
+META-INF/neoforge.mods.toml
+META-INF/accesstransformer.cfg
+META-INF/services/dev.cubism.platform.Platform
+assets/cubism/icon.png
+dev/cubism/neoforge/test/SmokeTests.java
+data/cubism/structure/empty.nbt
