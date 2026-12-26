@@ -7,7 +7,7 @@ This project is not made or supported by Coolpick. Report problems with it here,
 
 ## Status
 
-**Work in progress. The cube math is ported and tested. The mod loads and does not change the game yet.** See [PORTING-PLAN.md](PORTING-PLAN.md) for the
+**Work in progress. The cube math is ported and tested, and a test showed that the 1.21.1 renderer can draw a turned face. The mod loads and does not change the game yet.** See [PORTING-PLAN.md](PORTING-PLAN.md) for the
 phases and [PORTING.md](PORTING.md) for the state of each file.
 
 ## Build

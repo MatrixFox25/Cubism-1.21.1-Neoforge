@@ -474,7 +474,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/render/CubeWeather.java` | C | todo | Rewrite inside renderSnowAndRain. (9 compile errors) |
 | `common/src/client/java/dev/cubism/client/render/FaceLightmaps.java` | C | todo | One LightTexture per face. (43 compile errors) |
 | `common/src/client/java/dev/cubism/client/render/PlanetView.java` | C | todo | Rewrite with VertexBuffer and a 1.21.1 ShaderInstance. (38 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/SeamRenderer.java` | C | todo | Largest rewrite; design comes from the Phase 4 spike. (121 compile errors) |
+| `common/src/client/java/dev/cubism/client/render/SeamRenderer.java` | C | todo | Largest rewrite; build on docs/phase4-rendering.md. |
 
 ### fabric
 

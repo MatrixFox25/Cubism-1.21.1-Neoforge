@@ -122,6 +122,9 @@ Verify
 - Frame time is measured with and without the turned face.
 - **Gate:** if this fails on vanilla, decide on "Sodium required" before going on.
 
+Result: **go** on the vanilla renderer, Sodium not required. Frame times on real hardware are still open. See
+[docs/phase4-rendering.md](docs/phase4-rendering.md).
+
 ## Phase 5: Dimensions, data and world generation
 
 Steps

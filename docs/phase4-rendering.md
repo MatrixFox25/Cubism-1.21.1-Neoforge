@@ -1,0 +1,52 @@
+# Phase 4: drawing a turned face
+
+**Result: go.** The vanilla 1.21.1 renderer can draw a neighbor face turned onto the side of the cube. Sodium is not
+required. The code is on the throwaway branch `spike/phase4-render`.
+
+![The EAST face turned down the side of the cube, seen from the UP face](phase4-turned-face.jpg)
+
+Two faces of a 7-chunk cube with hand-built terrain. White is the UP face, orange is the EAST face. The blue lines lie
+at constant cube Z and run unbroken over the edge.
+
+## What was checked
+
+- All 448 neighbor sections compiled and drew.
+- Screenshots from 11 camera positions, above, beside and at the edge: no holes, the faces meet, and features on the
+  neighbor face point out of the side of the cube.
+- Solid blocks, leaves, glass and water.
+- The same run with Sodium 0.8.15: the same picture. Sodium draws the near face, and the turned face still goes through
+  the vanilla section compiler.
+
+## Hook points that worked
+
+| Need | Hook |
+|---|---|
+| Keep neighbor chunks on the client | Mixin on `ClientChunkCache.replaceWithPacketData` and `getChunk`, with a map beside the view range |
+| Send them | `ClientboundLevelChunkWithLightPacket` for each chunk; light arrived with it |
+| Build meshes | `new SectionRenderDispatcher.RenderSection(-1, x, y, z)` and `compileSync`. Index -1 stays out of the occlusion graph |
+| Draw | NeoForge `RenderLevelStageEvent`, one stage for each block layer. No mixin in `LevelRenderer` |
+| Turn | Model view matrix times the rotation of `SeamLayout.motion`; `CHUNK_OFFSET` turned back into section axes |
+
+## Frame times
+
+Measured in this container with a **software renderer** (llvmpipe, 1280x720), from a position where the turned face
+about doubles the terrain on screen. Median of 240 frames, three rounds each. **They say nothing about a real GPU.**
+
+| | Without the turned face | With it | CPU time in the spike's draw call |
+|---|--:|--:|--:|
+| Vanilla | about 8 ms | about 16 ms | about 5 ms |
+| Sodium | about 8 ms | about 15 ms | about 5 ms |
+
+To do: run `./gradlew :neoforge:runSpike` on a computer with a GPU and record the same lines here.
+
+## Not solved by the spike (work for Phases 6 and 8)
+
+- **Fog.** 1.21.1 measures terrain fog as a cylinder in the axes of the section, so on a turned face the cylinder lies
+  on its side. This needs a shader change.
+- **Translucency.** Neighbor water and glass are sorted once, at compile time.
+- **Updates.** Meshes are built once, on the render thread. Block and light changes do not rebuild them.
+- **Culling.** Only the view frustum. There is no occlusion culling, and no view area that follows the player.
+- **Light at the edge.** Each face keeps its own vanilla shade, with no blend across the edge.
+- **Seam blocks.** Blocks at the diagonal do not read across it (`RenderSectionRegion` work).
+- **Not tried:** entities, block entities, particles, shader packs, animated textures under Sodium, a large cube, more
+  than one neighbor face, a viewer on another face.
