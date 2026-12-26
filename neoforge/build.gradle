@@ -31,6 +31,11 @@ neoForge {
 		server {
 			server()
 		}
+		// THROWAWAY (Phase 4): flies a camera past a turned cube face, saves screenshots, logs frame times and quits.
+		spike {
+			client()
+			systemProperty 'cubism.spike', 'true'
+		}
 		// Boots a real server with the mod and its data packs, runs the game tests and exits. No EULA file needed.
 		gameTestServer {
 			type = 'gameTestServer'

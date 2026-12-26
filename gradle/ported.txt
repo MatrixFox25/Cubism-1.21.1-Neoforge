@@ -14,3 +14,7 @@ dev/cubism/cube/CubePlanetMath.java
 dev/cubism/cube/SeamLayout.java
 dev/cubism/cube/SeamPaths.java
 dev/cubism/worldgen/structure/SeamFold.java
+# THROWAWAY (Phase 4)
+dev/cubism/spike/*.java
+dev/cubism/spike/mixin/*.java
+cubism.spike.mixins.json

@@ -30,3 +30,6 @@ type = "required"
 versionRange = "[${minecraft_version},${next_minecraft_version})"
 ordering = "NONE"
 side = "BOTH"
+
+[[mixins]]
+config = "cubism.spike.mixins.json"
