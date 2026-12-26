@@ -47,12 +47,26 @@ diagonal. Mean step in blocks:
 
 The remaining steps are places where one face has ground and the other water or air. Likely causes, not separated yet:
 carvers and aquifers are laid out per face region, and interpolation cells are upright on each face. No one has compared
-this with upstream on 26.3, and no one has flown along the edges.
+this with upstream on 26.3, and only a few spots on three edges have been looked at.
 
 ### Speed
 
 About 370 s for the cube's 4056 chunks on 4 cores. Vanilla took roughly 150 s for the same chunk positions. The dropped
 2D caches are the likely cause; upstream adds its own cache of surface points, which is not ported.
+
+## Looking at the edges
+
+The verification run leaves its world in creative mode with cheats on. Copy `neoforge/run-verify/world` into
+`neoforge/run/saves`, open it, and go to spectator. On the UP face of a Tiny cube the edges are at x = 192, x = -192,
+z = 192 and z = -192:
+
+```
+/gamemode spectator
+/tp @s 150 120 0 -90 35
+```
+
+A client shows only the face it is on, so the ground ends in a wall at the edge. Screenshots of three edges from both of
+their faces showed the same coastlines, mirrored.
 
 ## Still to do in Phase 5
 

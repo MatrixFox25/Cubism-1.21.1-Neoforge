@@ -2,6 +2,10 @@ package dev.cubism.neoforge.test;
 
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.storage.PrimaryLevelData;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.GameType;
+import java.lang.reflect.Field;
 import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.Map;
@@ -54,7 +58,22 @@ public final class WorldVerifier {
 		});
 	}
 
-	private static void verify(MinecraftServer server) throws IOException {
+	/**
+	 * Makes the generated world ready to look at in a client: creative mode with cheats, so that a player can switch to
+	 * spectator and teleport to the edges. The flag for cheats has no setter, and a server has no option for it.
+	 */
+	private static void openForInspection(MinecraftServer server) throws ReflectiveOperationException {
+		server.setDefaultGameType(GameType.CREATIVE);
+		Field field = PrimaryLevelData.class.getDeclaredField("settings");
+		field.setAccessible(true);
+		LevelSettings old = (LevelSettings) field.get(server.getWorldData());
+		field.set(server.getWorldData(), new LevelSettings(
+			old.levelName(), old.gameType(), old.hardcore(), old.difficulty(), true, old.gameRules(), old.getDataConfiguration()
+		));
+	}
+
+	private static void verify(MinecraftServer server) throws IOException, ReflectiveOperationException {
+		openForInspection(server);
 		ServerLevel level = server.overworld();
 		SeamLayout layout = SeamLayout.of(level);
 		if (layout == null) {
