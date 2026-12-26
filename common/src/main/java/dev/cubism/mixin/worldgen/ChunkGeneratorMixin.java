@@ -2,6 +2,8 @@ package dev.cubism.mixin.worldgen;
 
 import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
+import com.mojang.serialization.JsonOps;
+import dev.cubism.worldgen.CubeClimate;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.SeamRandomState;
 import net.minecraft.core.HolderLookup;
@@ -27,17 +29,22 @@ public abstract class ChunkGeneratorMixin {
 			return;
 		}
 		SeamLayout layout;
+		CubeSettings settings;
 		if (SeamLayout.isNether(generator)) {
 			// The server makes the overworld first. A cube Nether beside a world without a cube gets the smallest cube.
 			SeamLayout overworld = SeamLayout.ofServerLevel(Level.OVERWORLD);
 			layout = SeamLayout.nether(overworld != null ? overworld : new SeamLayout(CubeSettings.DEFAULT.diameterChunks()));
+			// The options of the world shape the overworld only.
+			settings = CubeSettings.DEFAULT;
 		} else {
-			CubeSettings settings = CubeSettings.of(generator);
+			settings = CubeSettings.of(generator);
 			layout = SeamLayout.of(settings);
-			CubismMod.LOGGER.info("Cube world: {} chunks across, edge rounding {}, spawn face {}",
-				settings.diameterChunks(), settings.edgeRounding(), settings.spawnFace().getName());
+			CubismMod.LOGGER.info("Cube world settings: {}", CubeSettings.CODEC.encodeStart(JsonOps.INSTANCE, settings).getOrThrow());
+			if (generator.getBiomeSource() instanceof CubeClimate.Source source) {
+				source.cubism$setClimate(CubeClimate.of(settings, source.cubism$parameters(), layout));
+			}
 		}
 		((CubeSettings.Holder) (Object) generator).cubism$setLayout(layout);
-		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value(), seed);
+		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value(), settings, seed);
 	}
 }

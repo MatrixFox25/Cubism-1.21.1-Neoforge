@@ -127,6 +127,9 @@ Result: **go** on the vanilla renderer, Sodium not required. Frame times on real
 
 ## Phase 5: Dimensions, data and world generation
 
+**Status: done on a dedicated server.** Same seed does not give the same blocks (vanilla does not either), and the
+edges still step in places. See [docs/phase5-worldgen.md](docs/phase5-worldgen.md).
+
 Steps
 1. Port dimension types to the 1.21.1 format (no environment attributes), noise settings, the world
    preset, features, tags and the NeoForge biome modifier.
@@ -141,9 +144,6 @@ Verify
   both sides of each seam).
 - `/locate` finds the expected structures. Same seed twice gives the same blocks.
 - Do not compare terrain with 26.3. Vanilla worldgen differs between versions.
-
-Status: terrain layer done; structures, core and world options open. Vanilla 1.21.1 does not repeat decoration exactly,
-so "same blocks" cannot hold. See [docs/phase5-worldgen.md](docs/phase5-worldgen.md).
 
 ## Phase 6: Seams on the server
 

@@ -1,10 +1,13 @@
 package dev.cubism.mixin.worldgen;
 
 import com.google.common.base.Suppliers;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.cubism.core.CoreCavern;
+import dev.cubism.worldgen.FlatLayers;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.SeamFluidPicker;
@@ -144,7 +147,12 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 	private @Nullable BlockState cubism$airOutsideWedge(NoiseChunk chunk, Operation<BlockState> original) {
 		BlockState state = original.call(chunk);
 		SeamLayout layout = this.cubism$cube();
-		return layout == null || layout.insideWedge(chunk.blockX(), chunk.blockY(), chunk.blockZ()) ? state : Blocks.AIR.defaultBlockState();
+		if (layout == null) {
+			return state;
+		}
+		boolean air = !layout.insideWedge(chunk.blockX(), chunk.blockY(), chunk.blockZ())
+			|| layout.flat() != null && layout.depthAt(chunk.blockX(), chunk.blockY(), chunk.blockZ()) <= 0.0;
+		return air ? Blocks.AIR.defaultBlockState() : state;
 	}
 
 	/** Space and the chunks past every face region have no terrain: they are the void biome. */
@@ -181,9 +189,55 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 		WorldGenRegion region, StructureManager structureManager, RandomState randomState, ChunkAccess chunk, CallbackInfo ci
 	) {
 		SeamLayout layout = this.cubism$cube();
-		if (layout != null && layout.emptyChunk(chunk.getPos())) {
+		// A flat cube skips the surface rules: the terrain step sets every block.
+		if (layout != null && (layout.emptyChunk(chunk.getPos()) || layout.flat() != null)) {
 			ci.cancel();
 		}
+	}
+
+	@ModifyReturnValue(method = "fillFromNoise", at = @At("RETURN"))
+	private CompletableFuture<ChunkAccess> cubism$layFlat(CompletableFuture<ChunkAccess> future) {
+		SeamLayout layout = this.cubism$cube();
+		if (layout == null || layout.flat() == null) {
+			return future;
+		}
+		return future.thenApply(chunk -> {
+			cubism$fillFlat(chunk, layout, layout.flat());
+			cubism$clear(chunk, layout);
+			return chunk;
+		});
+	}
+
+	/** Sets every block of a flat cube by its depth, which also removes the water that the aquifer put above the ground. */
+	@Unique
+	private static void cubism$fillFlat(ChunkAccess chunk, SeamLayout layout, FlatLayers flat) {
+		int minX = chunk.getPos().getMinBlockX();
+		int minZ = chunk.getPos().getMinBlockZ();
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				if (!layout.inRegion(minX + x, minZ + z)) {
+					continue;
+				}
+				for (int y = chunk.getMinBuildHeight(); y < chunk.getMaxBuildHeight(); y++) {
+					BlockState state = flat.at(layout.depthAt(minX + x, y, minZ + z), layout.deepslateDepth, layout.coreDepth - CoreCavern.BEDROCK_TOP);
+					LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+					if (section.getBlockState(x, y & 15, z) != state) {
+						section.setBlockState(x, y & 15, z, state, false);
+					}
+				}
+			}
+		}
+		cubism$primeHeightmaps(chunk);
+	}
+
+	@Unique
+	private static void cubism$primeHeightmaps(ChunkAccess chunk) {
+		EnumSet<Heightmap.Types> types = EnumSet.noneOf(Heightmap.Types.class);
+		for (var entry : chunk.getHeightmaps()) {
+			types.add(entry.getKey());
+			chunk.setHeightmap(entry.getKey(), new long[entry.getValue().getRawData().length]);
+		}
+		Heightmap.primeHeightmaps(chunk, types);
 	}
 
 	@Inject(method = "spawnOriginalMobs", at = @At("HEAD"), cancellable = true)
@@ -200,7 +254,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 		ChunkAccess chunk, GenerationStep.Carving step, CallbackInfo ci
 	) {
 		SeamLayout layout = this.cubism$cube();
-		if (layout != null && layout.emptyChunk(chunk.getPos())) {
+		if (layout != null && (layout.emptyChunk(chunk.getPos()) || layout.flat() != null)) {
 			ci.cancel();
 		}
 	}
@@ -262,12 +316,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 			}
 		}
 		if (changed) {
-			EnumSet<Heightmap.Types> types = EnumSet.noneOf(Heightmap.Types.class);
-			for (var entry : chunk.getHeightmaps()) {
-				types.add(entry.getKey());
-				chunk.setHeightmap(entry.getKey(), new long[entry.getValue().getRawData().length]);
-			}
-			Heightmap.primeHeightmaps(chunk, types);
+			cubism$primeHeightmaps(chunk);
 		}
 	}
 }

@@ -2,6 +2,7 @@ package dev.cubism.mixin.worldgen;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.cubism.core.CoreCavern;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.structure.FeatureTransaction;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,11 @@ public abstract class ConfiguredFeatureMixin {
 		if (layout == null || (Object) feature instanceof SnowAndFreezeFeature) {
 			return original.call(feature, config, level, generator, random, origin);
 		}
-		return FeatureTransaction.place(layout, origin, () -> original.call(feature, config, level, generator, random, origin), level);
+		// A flat cube has no features but the core cavern, which lies under its layers.
+		if (layout.flat() != null && !((Object) feature instanceof CoreCavern)) {
+			return false;
+		}
+		// The noise of the block state providers has no level to find the cube by, so it reads the cube of this scope.
+		return SeamLayout.withActive(layout, () -> FeatureTransaction.place(layout, origin, () -> original.call(feature, config, level, generator, random, origin), level));
 	}
 }

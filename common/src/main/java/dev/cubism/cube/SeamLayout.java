@@ -92,6 +92,10 @@ public final class SeamLayout {
 	public final int spacing;
 	private int overworldRadius;
 	private Shape shape;
+	/** The land setting of the cube, see {@link CubeSettings#land}. The Nether has no sea, so it keeps 0. */
+	private int land;
+	/** The blocks of a flat cube, or null for the terrain of the noise. */
+	private dev.cubism.worldgen.@Nullable FlatLayers flat;
 	private final int[][] rotations = new int[FACES.length + 1][];
 	private final int[][][] motions = new int[FACES.length + 1][FACES.length + 1][];
 	/** Filled on first use. The search over the 48 rotations ran for each block a collision read across a seam (#19). */
@@ -230,7 +234,11 @@ public final class SeamLayout {
 
 	public static SeamLayout of(CubeSettings settings) {
 		int[] depths = settings.layerDepths();
-		return new SeamLayout(settings.diameterChunks(), settings.edgeRounding(), depths[0], depths[1]);
+		SeamLayout layout = new SeamLayout(settings.diameterChunks(), settings.edgeRounding(), depths[0], depths[1]);
+		// A flat cube has no sea, so the land setting would only move the ocean biomes.
+		layout.land = settings.flat().isPresent() ? 0 : settings.land();
+		layout.flat = settings.flat().orElse(null);
+		return layout;
 	}
 
 	/**
@@ -997,5 +1005,13 @@ public final class SeamLayout {
 				}
 			}
 		}
+	}
+
+	public dev.cubism.worldgen.@Nullable FlatLayers flat() {
+		return this.flat;
+	}
+
+	public int land() {
+		return this.land;
 	}
 }

@@ -1,58 +1,98 @@
 # Phase 5: dimensions, data and world generation
 
-**State: the terrain layer is done. Phase 5 as a whole is not.** A dedicated server generates all six faces of a Tiny
-cube. Structures, the core cavern and the world options of upstream are still to do.
+**State: done on a dedicated server, with two plan checks not met as written:** the same seed does not give the same
+blocks (vanilla 1.21.1 does not either), and the terrain still steps in places along the edges.
 
-To try it, set `level-type=cubism\:cube` in `server.properties`, or pick the Cubism world type in a client. A client
-shows only the face it stands on until Phases 6 and 8.
+A client shows only the face it stands on until Phases 6 and 8, so this is not playable yet.
+
+## Making a cube
+
+In `server.properties`, set `level-type=cubism\:cube`. The options of upstream go in `generator-settings` as JSON, and
+apply when the world is made. They are saved in `level.dat`.
+
+```properties
+level-type=cubism\:cube
+generator-settings={"diameter_chunks":24,"spawn_face":"east","core_depth":180,"land":100,"climate":"poles","face_biomes":{"north":["minecraft:desert"]},"pregen":"spawn_face"}
+```
+
+`temperature`, `humidity`, `edge_rounding`, `deepslate_depth` and `flat` work the same way. A flat cube takes
+`{"surface":"minecraft:grass_block","top":"minecraft:dirt","lower":"minecraft:stone"}`. `pregen` is `off` (default),
+`spawn_face` or `whole_cube`, for cubes up to 128 chunks.
+
+In a client, pick the Cubism world type. The screen that edits these options comes with Phase 9.
 
 ## What works
 
-- World preset, dimension type and noise settings in 1.21.1 form, for the overworld and the Nether.
-- The cube settings are saved in `level.dat`.
-- Terrain, biomes, caves, ores and vegetation on all six faces.
+- World preset, dimension types, noise settings, tags and the biome modifier, in 1.21.1 form.
+- Terrain, biomes, caves, ores and vegetation on all six faces of the overworld and the Nether.
+- Structures, folded over edges, and `/locate`. The core cavern, budding bedrock and the lava sea.
+- Face biomes, pole climate, temperature, humidity, land, flat cubes, deeper cores and pre-generation.
 - Nothing is stored outside a face wedge, and fluids do not flow out of it.
-- Ore and carver heights follow the layers of the cube. Spawn is on the chosen face.
 
 ## How it hooks into 1.21.1
 
 The density functions are rewritten once, when the level's `RandomState` is made (`CubeDensityFunctions`). Upstream
 needs a hook on each sampler for this. Each node that reads a position turns it into a cube position itself, and the 2D
-caches of vanilla are dropped. The sea near edges wraps the aquifer of each noise chunk.
+caches of vanilla are dropped. The sea near edges wraps the aquifer of each noise chunk. A flat cube replaces the final
+density with the depth under the surface and then sets every block by that depth.
 
 ## Checks
 
-`./gradlew :neoforge:runVerifyWorld`, seed 8675309, 4056 chunks:
+`./gradlew :neoforge:runVerifyWorld`, seed 8675309, a Tiny cube (4056 chunks) unless noted.
 
 | Plan check | Result |
 |---|---|
-| A server makes a Tiny cube, restarts, and loads it with the same settings | Pass. 0 chunks changed, and `level.dat` won over a changed `server.properties` |
-| All six faces generate, no errors or writes outside a wedge | 0 blocks outside a wedge. The log has vanilla's "Failed to fetch mob spawner entity" now and then |
+| A server makes a Tiny cube, restarts, and loads it with the same settings | Pass, also with options set |
+| All six faces generate, no errors or writes outside a wedge | 0 blocks outside a wedge on the 6 overworld and 6 Nether faces |
 | Terrain is continuous across all 12 edges | Mostly, see below |
-| `/locate` finds the expected structures | **Not checked.** Structures are not ported |
-| Same seed twice gives the same blocks | **Fail, as in vanilla.** 1136 chunks differ between two cube worlds; 1550 differ between two vanilla worlds measured the same way |
+| `/locate` finds the expected structures | Pass for most. See below |
+| Same seed twice gives the same blocks | **Fail, as in vanilla** |
 
-Both faces read **identical** values from all 15 noise router functions at 2000 random points near the edges.
+Both faces read identical values from all 15 noise router functions at 2000 random points near the edges.
+
+### Restarts and determinism
+
+After a restart with `level-type=minecraft:normal`, the cube kept its settings. 27 of 4056 chunks differed, all next
+to spawn, where chunks tick while the server shuts down. Between two fresh cube worlds of one seed, about 1100 chunks
+differ. Between two vanilla worlds, measured the same way, 1550 differ.
 
 ### Seams
 
 The verifier walks every edge and compares the top of the ground in the two columns of cells that touch across the
-diagonal. Mean step in blocks:
+diagonal. Mean step in blocks: 0.29 to 1.58 across an edge, 0.21 to 0.64 between neighbors along a face. The worst edge
+is north-east, with a 95th percentile of 10. The steps are places where one face has ground and the other water or air.
+Likely causes, not separated yet: carvers and aquifers are laid out per face region, and interpolation cells are upright
+on each face. On a flat cube every edge has a step of 0.
 
-| | Across an edge | Between neighbors along one face |
-|---|--:|--:|
-| Best edge | 0.29 | 0.64 |
-| Typical | 0.4 to 1.1 | 0.2 to 0.6 |
-| Worst edge (north-east) | 1.62, 95th percentile 10 | 0.64 |
+No one has compared this with upstream on 26.3. Screenshots of three edges from both faces, taken before structures were
+ported, showed the same coastlines, mirrored.
 
-The remaining steps are places where one face has ground and the other water or air. Likely causes, not separated yet:
-carvers and aquifers are laid out per face region, and interpolation cells are upright on each face. No one has compared
-this with upstream on 26.3, and only a few spots on three edges have been looked at.
+### Structures
+
+A Tiny cube is too small for many structures: `/locate` found stronghold, mineshaft, shipwreck, cold ocean ruin and
+ruined portal there. A locate-only run on a 128-chunk cube also found villages (all but snowy), outpost, monument, trial
+chambers, ancient city, igloo, jungle temple, warm ocean ruin, fortress, bastion and Nether portal. It did **not** find a
+snowy village, desert pyramid, swamp hut or mansion. Whether the seed has none that fit or something rejects them is not
+known. Some searches took up to 40 s.
 
 ### Speed
 
-About 370 s for the cube's 4056 chunks on 4 cores. Vanilla took roughly 150 s for the same chunk positions. The dropped
-2D caches are the likely cause; upstream adds its own cache of surface points, which is not ported.
+About 390 to 410 s to generate the Tiny cube on 4 cores; vanilla took about 150 s for the same chunk positions. The
+dropped 2D caches are the likely cause.
+
+## Not ported
+
+- The generation floor, which skips noise far under a wedge. Speed only.
+- Hoodoo and iceberg tapering at the wedge walls (`MaterialSystemMixin`). Cosmetic.
+- `LegLanding`, which settles structure supports on the ground across a seam. Needs Phase 6.
+- Structure maps, biome maps and the loading screen. Phase 9.
+- Tectonic support.
+
+## Not checked
+
+- The Cubism world type picked in a client's create-world screen, after these changes.
+- `pregen: whole_cube` (`spawn_face` was run).
+- A full generation run of any size but Tiny.
 
 ## Looking at the edges
 
@@ -65,14 +105,4 @@ z = 192 and z = -192:
 /tp @s 150 120 0 -90 35
 ```
 
-A client shows only the face it is on, so the ground ends in a wall at the edge. Screenshots of three edges from both of
-their faces showed the same coastlines, mirrored.
-
-## Still to do in Phase 5
-
-- **Structures:** folding over edges, margins, stronghold positions, `/locate`. Until then structures are vanilla and can
-  be cut off at a wedge wall.
-- **Core:** the core cavern, bedrock patches, budding bedrock and the lava sea. The middle of the cube is empty.
-- **Options:** other core depths, face biomes, pole climate, temperature, humidity, land, flat cubes, pre-generation.
-- **Smaller hooks:** generation floor (speed), surface system, count placements, monster rooms, seam biome resolver.
-- A large cube, and any size other than Tiny, has not been generated.
+A client shows only the face it is on, so the ground ends in a wall at the edge.

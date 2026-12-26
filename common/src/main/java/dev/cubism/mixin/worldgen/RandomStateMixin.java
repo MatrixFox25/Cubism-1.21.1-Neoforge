@@ -3,6 +3,7 @@ package dev.cubism.mixin.worldgen;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeDensityFunctions;
 import dev.cubism.worldgen.SeamRandomState;
+import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -20,8 +21,8 @@ public abstract class RandomStateMixin implements SeamRandomState {
 	@Shadow @Final @Mutable private Climate.Sampler sampler;
 
 	@Override
-	public void cubism$enableSeams(SeamLayout layout, NoiseGeneratorSettings settings, long seed) {
-		this.router = CubeDensityFunctions.onCube(this.router, layout, seed);
+	public void cubism$enableSeams(SeamLayout layout, NoiseGeneratorSettings settings, CubeSettings cube, long seed) {
+		this.router = CubeDensityFunctions.onCube(this.router, layout, cube, seed);
 		// As the constructor makes it: the climate sampler reads the router without the caches of a chunk.
 		DensityFunction.Visitor noCaches = function -> switch (function) {
 			case DensityFunctions.HolderHolder holder -> holder.function().value();

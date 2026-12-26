@@ -107,7 +107,8 @@ public final class WorldVerifier {
 			return;
 		}
 		BlockPos spawn = level.getSharedSpawnPos();
-		LOGGER.info("VERIFY seed {}, radius {}, centerY {}, spawn {} on face {}", level.getSeed(), layout.radius, layout.centerY, spawn,
+		LOGGER.info("VERIFY column {} to {}, seed {}, radius {}, centerY {}, spawn {} on face {}", level.getMinBuildHeight(), level.getMaxBuildHeight(),
+			level.getSeed(), layout.radius, layout.centerY, spawn,
 			SeamLayout.FACES[layout.faceIndexAt(spawn.getX())].getName());
 
 		if (Boolean.getBoolean("cubism.verify.locateOnly")) {

@@ -30,7 +30,14 @@
 		"structure.PoolElementStructurePieceAccessor",
 		"structure.RandomSpreadStructurePlacementMixin",
 		"structure.StructureMixin",
-		"structure.StructureStartMixin"
+		"structure.StructureStartMixin",
+		"worldgen.MultiNoiseBiomeSourceMixin",
+		"worldgen.NoiseStateProviderMixin",
+		"worldgen.NoiseBasedCountPlacementMixin",
+		"worldgen.NoiseThresholdCountPlacementMixin",
+		"worldgen.MonsterRoomFeatureMixin",
+		"worldgen.WorldPresetsMixin",
+		"worldgen.DedicatedServerPropertiesMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

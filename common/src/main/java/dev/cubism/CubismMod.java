@@ -2,12 +2,16 @@ package dev.cubism;
 
 import dev.cubism.core.CoreBlocks;
 import dev.cubism.core.CoreCavern;
+import dev.cubism.cube.CubePlanetMath;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +29,20 @@ public final class CubismMod {
 	public static final ResourceKey<NoiseGeneratorSettings> NETHER_SEAM_SETTINGS = ResourceKey.create(
 		Registries.NOISE_SETTINGS, ResourceLocation.fromNamespaceAndPath(MOD_ID, "seam_nether")
 	);
+
+	public static final ResourceKey<WorldPreset> CUBE_PRESET = ResourceKey.create(
+		Registries.WORLD_PRESET, ResourceLocation.fromNamespaceAndPath(MOD_ID, "cube")
+	);
+
+	/** The type of a cube overworld whose column reaches down to {@code minY}, see {@link CubePlanetMath#columnMinY}. */
+	public static ResourceKey<DimensionType> cubeOverworldType(int minY) {
+		String name = minY == CubePlanetMath.COLUMN_MIN_Y ? "cube_overworld" : "cube_overworld_" + -minY;
+		return ResourceKey.create(Registries.DIMENSION_TYPE, ResourceLocation.fromNamespaceAndPath(MOD_ID, name));
+	}
+
+	public static boolean isCubeOverworld(Holder<DimensionType> type) {
+		return type.unwrapKey().filter(key -> key.location().getNamespace().equals(MOD_ID) && key.location().getPath().startsWith("cube_overworld")).isPresent();
+	}
 
 	/**
 	 * NeoForge accepts an entry only in the register event of its registry, so the loader calls this once for each of

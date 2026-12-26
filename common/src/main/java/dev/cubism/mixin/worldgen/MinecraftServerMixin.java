@@ -3,13 +3,19 @@ package dev.cubism.mixin.worldgen;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.cubism.CubismMod;
+import dev.cubism.worldgen.CubePregen;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
+import net.minecraft.Util;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Climate;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -57,6 +63,57 @@ public abstract class MinecraftServerMixin {
 			}
 		}
 		return best;
+	}
+
+	@Unique
+	private boolean cubism$newWorld;
+
+	@Shadow
+	private long nextTickTimeNanos;
+
+	@Shadow
+	public abstract ServerLevel overworld();
+
+	@Shadow
+	protected abstract void waitUntilNextTick();
+
+	@Shadow
+	public abstract boolean isRunning();
+
+	/** Spawn is chosen only when the world is new. Pre-generation runs only then. */
+	@Inject(method = "setInitialSpawn", at = @At("HEAD"))
+	private static void cubism$markNewWorld(ServerLevel level, ServerLevelData data, boolean bonusChest, boolean debug, CallbackInfo ci) {
+		((MinecraftServerMixin) (Object) level.getServer()).cubism$newWorld = true;
+	}
+
+	/** Like the vanilla wait for the initial chunks that follows it, the server thread runs chunk tasks between steps. */
+	@Inject(method = "prepareLevels", at = @At("HEAD"))
+	private void cubism$pregenerate(CallbackInfo ci) {
+		ServerLevel level = this.overworld();
+		SeamLayout layout = SeamLayout.of(level);
+		if (layout == null || !this.cubism$newWorld) {
+			return;
+		}
+		CubePregen pregen = CubePregen.start(
+			level, layout, CubeSettings.of(level.getChunkSource().getGenerator()), new ChunkPos(level.getSharedSpawnPos()));
+		if (pregen == null) {
+			return;
+		}
+		CubismMod.LOGGER.info("Generating {} chunk columns of the cube before the first player joins", pregen.total());
+		long start = Util.getMillis();
+		long lastLog = start;
+		while (!pregen.tick()) {
+			if (!this.isRunning()) {
+				return;
+			}
+			if (Util.getMillis() - lastLog > 5000L) {
+				lastLog = Util.getMillis();
+				CubismMod.LOGGER.info("Generated {} of {} chunk columns", pregen.done(), pregen.total());
+			}
+			this.nextTickTimeNanos = Util.getNanos() + 10_000_000L;
+			this.waitUntilNextTick();
+		}
+		CubismMod.LOGGER.info("Generated {} chunk columns in {} s", pregen.total(), (Util.getMillis() - start) / 1000L);
 	}
 
 	@Inject(method = "stopServer", at = @At("TAIL"))

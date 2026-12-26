@@ -1,8 +1,7 @@
 package dev.cubism.mixin.worldgen;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.worldgen.CubeClimate;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -12,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Every biome of a level comes through the two resolvers of its biome source: the one for a whole chunk and the one
@@ -41,27 +39,9 @@ public abstract class MultiNoiseBiomeSourceMixin implements CubeClimate.Source {
 		return this.parameters();
 	}
 
-	@WrapOperation(
-		method = "lambda$createResolver$0",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/MultiNoiseBiomeSource;getNoiseBiome(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Lnet/minecraft/core/Holder;")
-	)
-	private Holder<Biome> cubism$faceBiome(
-		MultiNoiseBiomeSource source, Climate.TargetPoint target, Operation<Holder<Biome>> original,
-		@Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z
-	) {
+	@WrapMethod(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;")
+	private Holder<Biome> cubism$faceBiome(int x, int y, int z, Climate.Sampler sampler, Operation<Holder<Biome>> original) {
 		CubeClimate climate = this.cubism$climate;
-		return climate == null ? original.call(source, target) : climate.atStorage(x, y, z, target);
-	}
-
-	@WrapOperation(
-		method = "lambda$createResolverForChunk$0",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/MultiNoiseBiomeSource;getNoiseBiome(Lnet/minecraft/world/level/biome/Climate$TargetPoint;)Lnet/minecraft/core/Holder;")
-	)
-	private Holder<Biome> cubism$faceBiomeInChunk(
-		MultiNoiseBiomeSource source, Climate.TargetPoint target, Operation<Holder<Biome>> original,
-		@Local(argsOnly = true, ordinal = 3) int x, @Local(argsOnly = true, ordinal = 4) int y, @Local(argsOnly = true, ordinal = 5) int z
-	) {
-		CubeClimate climate = this.cubism$climate;
-		return climate == null ? original.call(source, target) : climate.atStorage(x, y, z, target);
+		return climate == null ? original.call(x, y, z, sampler) : climate.atStorage(x, y, z, sampler.sample(x, y, z));
 	}
 }

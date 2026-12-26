@@ -10,6 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseRouter;
+import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
@@ -30,8 +31,7 @@ import java.util.Map;
  * </ul>
  * The 2D caches of vanilla are dropped, because a value on the cube depends on all three coordinates.
  * <p>
- * Not ported from upstream yet: the land setting, the edge land
- * bias, the climate shift and the Tectonic noise.
+ * Not ported from upstream: the edge land bias, which is off there, and the Tectonic noise.
  */
 public final class CubeDensityFunctions {
 	/** A noise that is stretched along Y is read in the face frame, and mixed with the next face this close to a diagonal. */
@@ -45,8 +45,14 @@ public final class CubeDensityFunctions {
 
 	private CubeDensityFunctions() {}
 
-	public static NoiseRouter onCube(NoiseRouter router, SeamLayout layout, long seed) {
-		return router.mapAll(new Rewrite(layout, seed));
+	public static NoiseRouter onCube(NoiseRouter router, SeamLayout layout, CubeSettings settings, long seed) {
+		NoiseRouter cube = router.mapAll(new Rewrite(layout, settings, seed));
+		// A flat cube is solid up to its surface. The terrain step then sets every block by its depth.
+		return layout.flat() == null ? cube : new NoiseRouter(
+			cube.barrierNoise(), cube.fluidLevelFloodednessNoise(), cube.fluidLevelSpreadNoise(), cube.lavaNoise(), cube.temperature(),
+			cube.vegetation(), cube.continents(), cube.erosion(), cube.depth(), cube.ridges(), cube.initialDensityWithoutJaggedness(),
+			new FlatGround(layout), cube.veinToggle(), cube.veinRidged(), cube.veinGap()
+		);
 	}
 
 	/** {@code mapAll} visits the children of a node first, so each case here gets rewritten children. */
@@ -58,7 +64,10 @@ public final class CubeDensityFunctions {
 
 		private final CoreFloor coreFloor;
 
-		Rewrite(SeamLayout layout, long seed) {
+		private final CubeSettings settings;
+
+		Rewrite(SeamLayout layout, CubeSettings settings, long seed) {
+			this.settings = settings;
 			NormalNoise noise = NormalNoise.create(RandomSource.create(seed ^ 0x636F7265706174L), PATCH_OCTAVE, 1.0, 1.0, 1.0);
 			this.coreFloor = new CoreFloor(noise, 0.0, layout);
 			this.layout = layout;
@@ -75,6 +84,16 @@ public final class CubeDensityFunctions {
 			return result;
 		}
 
+		/** The climate shift and the land setting of the world, on the noise that each of them moves. */
+		private DensityFunction withOptions(DensityFunction.NoiseHolder noise, DensityFunction surface) {
+			if (noise.noiseData().is(Noises.CONTINENTALNESS)) {
+				return this.layout.land() == 0 ? surface : new Land(surface, this.layout.land());
+			}
+			int hundredths = noise.noiseData().is(Noises.TEMPERATURE) ? this.settings.temperature()
+				: noise.noiseData().is(Noises.VEGETATION) ? this.settings.humidity() : 0;
+			return hundredths == 0 ? surface : DensityFunctions.add(surface, DensityFunctions.constant(hundredths / 100.0));
+		}
+
 		private DensityFunction rewrite(DensityFunction function) {
 			return switch (function) {
 				case DensityFunctions.HolderHolder holder -> holder.function().value();
@@ -87,7 +106,8 @@ public final class CubeDensityFunctions {
 					DensityFunction shiftY = noise.shiftX() instanceof Shift x
 						? new Shift(x.noise(), Direction.Axis.Y, this.layout, this.surfaceNoiseRadius)
 						: noise.shiftY();
-					yield new SurfaceNoise(noise.noise(), noise.xzScale(), noise.shiftX(), shiftY, noise.shiftZ(), this.layout, this.surfaceNoiseRadius);
+					SurfaceNoise surface = new SurfaceNoise(noise.noise(), noise.xzScale(), noise.shiftX(), shiftY, noise.shiftZ(), this.layout, this.surfaceNoiseRadius);
+					yield this.withOptions(noise.noise(), surface);
 				}
 				case DensityFunctions.ShiftedNoise noise -> throw new IllegalStateException("Cubism cannot put a 3D shifted noise on the cube: " + noise);
 				case DensityFunctions.Noise noise when noise.yScale() == 0.0 -> new SurfaceNoise(
@@ -167,6 +187,78 @@ public final class CubeDensityFunctions {
 		@Override
 		public double maxValue() {
 			return Math.max(PATCH_DENSITY, this.solid);
+		}
+	}
+
+	/** The bounds of continentalness, wide enough for the noise at both ends of the land setting. */
+	private static final double LAND_BOUND = 4.0;
+
+	/** Continentalness under -0.19 is sea, and over -0.11 is land. */
+	private static final double ALL_SEA_CENTER = -0.62;
+	private static final double ALL_SEA_TOP = -0.22;
+	private static final double ALL_LAND_CENTER = 0.5;
+	private static final double ALL_LAND_BOTTOM = 0.05;
+	/** How much of the variation of the noise stays at the ends of the setting, so that the floor and the hills are not flat. */
+	private static final double END_VARIATION = 0.4;
+
+	/**
+	 * Continentalness for the land setting, from -100 to 100. At an end every value is sea or land, with some of the
+	 * variation of the noise, which also keeps deep and shallow sea. Between, the noise moves toward that end by the
+	 * share of the setting, so that only the most inland ground stays land on a mostly sea cube.
+	 */
+	private static double landValue(double value, int land) {
+		if (land == 0) {
+			return value;
+		}
+		double end = land < 0
+			? Math.min(ALL_SEA_TOP, value * END_VARIATION + ALL_SEA_CENTER)
+			: Math.max(ALL_LAND_BOTTOM, value * END_VARIATION + ALL_LAND_CENTER);
+		return Mth.lerp(Math.abs(land) / 100.0, value, end);
+	}
+
+	private record Land(DensityFunction input, int land) implements CubeNode {
+		@Override
+		public double compute(FunctionContext context) {
+			return landValue(this.input.compute(context), this.land);
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(new Land(this.input.mapAll(visitor), this.land));
+		}
+
+		@Override
+		public double minValue() {
+			return -LAND_BOUND;
+		}
+
+		@Override
+		public double maxValue() {
+			return LAND_BOUND;
+		}
+	}
+
+	/** The terrain of a flat cube: the depth under the cube surface. */
+	private record FlatGround(SeamLayout layout) implements CubeNode {
+		@Override
+		public double compute(FunctionContext context) {
+			return this.layout.inRegion(context.blockX(), context.blockZ())
+				? this.layout.depthAt(context.blockX(), context.blockY(), context.blockZ()) : -1.0;
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(this);
+		}
+
+		@Override
+		public double minValue() {
+			return -1.0E7;
+		}
+
+		@Override
+		public double maxValue() {
+			return 1.0E7;
 		}
 	}
 
