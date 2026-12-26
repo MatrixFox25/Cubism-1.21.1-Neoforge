@@ -193,3 +193,10 @@ assets/cubism/textures/item/heavy_boots.png
 assets/cubism/textures/item/heavy_upgrade_smithing_template.png
 assets/cubism/textures/models/armor/heavy_boots_layer_1.png
 dev/cubism/neoforge/test/ContentTests.java
+dev/cubism/border/SurfaceBorder.java
+dev/cubism/mixin/border/CollisionGetterMixin.java
+dev/cubism/mixin/border/EntityMixin.java
+dev/cubism/mixin/border/LevelBorderMixin.java
+dev/cubism/mixin/border/WorldBorderMixin.java
+dev/cubism/neoforge/clientmixin/WorldBorderLevelRendererMixin.java
+dev/cubism/neoforge/test/BorderTests.java

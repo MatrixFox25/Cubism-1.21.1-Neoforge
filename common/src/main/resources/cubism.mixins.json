@@ -96,7 +96,11 @@
 		"mob.PathNavigationMixin",
 		"mob.PathNavigationRegionMixin",
 		"mob.RangedAttackMixin",
-		"mob.TargetSearchMixin"
+		"mob.TargetSearchMixin",
+		"border.CollisionGetterMixin",
+		"border.EntityMixin",
+		"border.LevelBorderMixin",
+		"border.WorldBorderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

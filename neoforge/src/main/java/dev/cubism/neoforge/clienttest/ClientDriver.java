@@ -155,6 +155,26 @@ public final class ClientDriver {
 			shot(minecraft, "6_terrain");
 			LOGGER.info("CLIENT terrain view {}", TurnedFaces.describe());
 		} else if (ticks == 1620) {
+			// The border on the up face: 150 blocks around its center.
+			minecraft.options.renderDistance().set(6);
+			command(minecraft, "worldborder set 300");
+			command(minecraft, "tp @s 125 120 0.5 -70 15");
+		} else if (ticks > 1621 && ticks < 2000) {
+			player.getAbilities().flying = true;
+			player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			player.onUpdateAbilities();
+			if (ticks == 1850) {
+				shot(minecraft, "7_border");
+				// Now the line lies 38 blocks down the side faces, seen across the edge.
+				command(minecraft, "worldborder set 460");
+				minecraft.options.renderDistance().set(10);
+				command(minecraft, "tp @s 250 140 0.5 90 55");
+			} else if (ticks == 1999) {
+				shot(minecraft, "8_border_side");
+			}
+		} else if (ticks == 2010) {
+			command(minecraft, "worldborder set 59999968");
+		} else if (ticks == 2020) {
 			minecraft.stop();
 		}
 	}

@@ -10,7 +10,7 @@ edge. Game tests cover an item, a mob, an arrow and a minecart.
 Done on the client: a new, small crossing for the local player (`ClientCrossing`). It makes the same decision as the
 server and eases the view roll.
 
-Not done: the per-face world border, client particles, flight handling, and the upstream camera easing (`CubeFlight`).
+Not done: client particles, flight handling, and the upstream camera easing (`CubeFlight`).
 
 Not tested: sprinting, jumping, swimming, climbing, riding and gliding over an edge; XP, falling blocks, boats and
 tridents; two clients at once.
@@ -37,12 +37,22 @@ after about 29 to 35 seconds. A vanilla world in the same setup sent it within a
 To compare terrain between two builds, compare chunks as they are after the carvers: full chunks differ from run to run
 of the same build, because decoration depends on the order of generation.
 
+## World border
+
+The border measures its square over the surface of the cube, stops entities and spawn checks at that line on every
+face, and is drawn on the faces around the camera. Game tests cover the distances on two faces, a border wider than the
+cube, an entity stopped by the wall, and the free-space check on the next face. The client test took screenshots of a
+wall on the up face and of one down the sides.
+
+Not tested: the slopes under the surface between faces and the slide down them, flying into the wall, the damage and
+warning in play, a moving border, the Nether, and the drawing with Fabulous graphics.
+
 ## Phase 8: rendering
 
 `TurnedFaces` and `ClientChunkCacheMixin` are new code for the 1.21.1 renderer, not a port of `SeamRenderer`. The faces
 next to the camera are drawn turned, with their entities and block entities.
 
-Not done: the sky and planet view, clouds, fog and lightmaps for the cube, shaders, and the border.
+Not done: the sky and planet view, clouds, fog and lightmaps for the cube, and shaders.
 
 Known limits of the turned faces:
 

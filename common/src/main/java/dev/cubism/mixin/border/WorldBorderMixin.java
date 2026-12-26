@@ -1,5 +1,6 @@
 package dev.cubism.mixin.border;
 
+import net.minecraft.core.BlockPos;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.cubism.border.SurfaceBorder;
@@ -88,14 +89,14 @@ public abstract class WorldBorderMixin implements SurfaceBorder.Holder {
 			&& SurfaceBorder.nearSlope(layout, box, size * 2.0 + 2.0);
 	}
 
-	@WrapMethod(method = "clampVec3ToBound(DDD)Lnet/minecraft/world/phys/Vec3;")
-	private Vec3 cubism$clampOnSurface(double x, double y, double z, Operation<Vec3> original) {
+	@WrapMethod(method = "clampToBounds(DDD)Lnet/minecraft/core/BlockPos;")
+	private BlockPos cubism$clampOnSurface(double x, double y, double z, Operation<BlockPos> original) {
 		if (SurfaceBorder.beyond((WorldBorder) (Object) this)) {
-			return new Vec3(x, y, z);
+			return BlockPos.containing(x, y, z);
 		}
 		SeamLayout layout = this.cubism$wrapping(0.0);
 		WorldBorder border = (WorldBorder) (Object) this;
 		Vec3 clamped = layout == null ? null : SurfaceBorder.clamp(layout, border.getCenterX(), border.getCenterZ(), border.getSize() / 2.0, x, y, z);
-		return clamped == null ? original.call(x, y, z) : clamped;
+		return clamped == null ? original.call(x, y, z) : BlockPos.containing(clamped);
 	}
 }

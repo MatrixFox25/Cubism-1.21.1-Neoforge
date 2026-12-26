@@ -350,8 +350,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/border/ClientLevelMixin.java` | C | todo | Return the face border from the 1.21.1 border accessor. (missing: getWorldBorder) |
-| `common/src/client/java/dev/cubism/client/mixin/border/WorldBorderRendererMixin.java` | C | todo | No WorldBorderRenderer class; hook LevelRenderer.renderWorldBorder. (target gone: WorldBorderRenderer; 27 compile errors; missing: lastMinX, lastMinZ, texture, indices …) |
+| `common/src/client/java/dev/cubism/client/mixin/border/ClientLevelMixin.java` | C | dropped | mixin/border/LevelBorderMixin covers both sides. |
+| `common/src/client/java/dev/cubism/client/mixin/border/WorldBorderRendererMixin.java` | C | replaced | neoforge/clientmixin/WorldBorderLevelRendererMixin draws it from LevelRenderer. |
 
 ### client: mixin/debug
 
@@ -504,7 +504,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/border/SurfaceBorder.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/border/SurfaceBorder.java` | A | done |  |
 
 ### main: compat
 
@@ -637,10 +637,10 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/border/EntityMixin.java` | C | todo | Re-find border collision in Entity.collideBoundingBox. (missing: collectCollidersIgnoringWorldBorder, getCollisionShape, add) |
-| `common/src/main/java/dev/cubism/mixin/border/ServerLevelMixin.java` | C | todo | Use the 1.21.1 level border accessor. (missing: getWorldBorder) |
-| `common/src/main/java/dev/cubism/mixin/border/WorldBorderMixin.java` | B | todo | (missing: clampVec3ToBound) |
-| `common/src/main/java/dev/cubism/mixin/border/CollisionGetterMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/border/EntityMixin.java` | C | done |  |
+| `common/src/main/java/dev/cubism/mixin/border/ServerLevelMixin.java` | C | replaced | LevelBorderMixin: 1.21.1 has one border accessor, on Level. |
+| `common/src/main/java/dev/cubism/mixin/border/WorldBorderMixin.java` | B | done |  |
+| `common/src/main/java/dev/cubism/mixin/border/CollisionGetterMixin.java` | A | done |  |
 
 ### main: mixin/debug
 
