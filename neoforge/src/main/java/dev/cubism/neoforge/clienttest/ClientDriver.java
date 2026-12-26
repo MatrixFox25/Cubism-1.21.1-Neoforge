@@ -156,6 +156,15 @@ public final class ClientDriver {
 			level.setBlock(new net.minecraft.core.BlockPos(322, y, 4), net.minecraft.world.level.block.Blocks.BLUE_CONCRETE.defaultBlockState(), 3);
 		}
 		level.setBlock(new net.minecraft.core.BlockPos(328, 190, 3), net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState(), 3);
+		// A chest and an armor stand on the front of the wall, which is the ground of the east face.
+		level.setBlock(new net.minecraft.core.BlockPos(329, 186, -2), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+		var layout = SeamLayout.of(level);
+		int up = layout.faceIndexAt(0);
+		int east = layout.faceIndexAt(SeamInteraction.owner(layout, new net.minecraft.core.BlockPos(328, 180, 0)).getX());
+		var at = SeamInteraction.move(layout.motion(up, east), new net.minecraft.world.phys.Vec3(329.5, 182.5, -3.5));
+		var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, at.x, at.y, at.z);
+		stand.setNoGravity(true);
+		level.addFreshEntity(stand);
 		LOGGER.info("CLIENT built, the wall reads {}", level.getBlockState(new net.minecraft.core.BlockPos(328, 180, 0)));
 	}
 

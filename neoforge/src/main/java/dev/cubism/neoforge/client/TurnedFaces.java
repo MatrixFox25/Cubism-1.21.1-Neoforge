@@ -1,5 +1,15 @@
 package dev.cubism.neoforge.client;
 
+import org.joml.Quaternionf;
+import org.joml.Matrix3f;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.LevelRenderer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -51,6 +61,7 @@ public final class TurnedFaces {
 	/** The face of the camera, or -1 where nothing is turned: no cube, or space. */
 	private static int home = -1;
 	public static int drawn;
+	private static int drawnBodies;
 
 	private TurnedFaces() {
 	}
@@ -64,7 +75,7 @@ public final class TurnedFaces {
 				faces.merge(face < 0 || face >= SeamLayout.FACES.length ? "other" : SeamLayout.FACES[face].getName(), 1, Integer::sum);
 			}
 		}
-		return "home " + home + " chunks " + faces + " sections " + SECTIONS.size() + " dirty " + DIRTY.size() + " drawn " + drawn;
+		return "home " + home + " chunks " + faces + " sections " + SECTIONS.size() + " dirty " + DIRTY.size() + " drawn " + drawn + " bodies " + drawnBodies;
 	}
 
 	public static void setDirty(int x, int y, int z) {
@@ -156,6 +167,10 @@ public final class TurnedFaces {
 	@SubscribeEvent
 	public static void onStage(RenderLevelStageEvent event) {
 		var stage = event.getStage();
+		if (stage == RenderLevelStageEvent.Stage.AFTER_ENTITIES && home >= 0 && layout != null && Minecraft.getInstance().level == level) {
+			drawBodies(event);
+			return;
+		}
 		RenderType type;
 		if (stage == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
 			type = RenderType.solid();
@@ -188,6 +203,74 @@ public final class TurnedFaces {
 			}
 		}
 		RenderSystem.setShaderFogShape(shape);
+	}
+
+	/** The entities and block entities of the neighbor faces, each drawn about the place where it shows. */
+	private static void drawBodies(RenderLevelStageEvent event) {
+		Minecraft minecraft = Minecraft.getInstance();
+		float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+		Vec3 camera = event.getCamera().getPosition();
+		PoseStack pose = event.getPoseStack();
+		var buffers = minecraft.renderBuffers().bufferSource();
+		var entities = minecraft.getEntityRenderDispatcher();
+		for (Entity entity : level.entitiesForRendering()) {
+			int[] m = turn(entity.getX(), entity.getZ());
+			if (m == null) {
+				continue;
+			}
+			Vec3 moved = SeamInteraction.move(m, entity.getPosition(partial));
+			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0))) {
+				continue;
+			}
+			pose.pushPose();
+			pose.translate(moved.x - camera.x, moved.y - camera.y, moved.z - camera.z);
+			pose.mulPose(rotation(m));
+			entities.render(entity, 0.0, 0.0, 0.0, Mth.lerp(partial, entity.yRotO, entity.getYRot()), partial, pose, buffers,
+				entities.getPackedLightCoords(entity, partial));
+			pose.popPose();
+			drawnBodies++;
+		}
+		for (LevelChunk chunk : ((SeamChunks) level.getChunkSource()).cubism$chunks()) {
+			if (chunk.getBlockEntities().isEmpty()) {
+				continue;
+			}
+			int[] m = turn(chunk.getPos().getMiddleBlockX(), chunk.getPos().getMiddleBlockZ());
+			if (m == null) {
+				continue;
+			}
+			for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+				drawBlockEntity(event, m, blockEntity, partial, pose, buffers);
+			}
+		}
+		buffers.endBatch();
+	}
+
+	private static <T extends BlockEntity> void drawBlockEntity(RenderLevelStageEvent event, int[] m, T blockEntity, float partial,
+			PoseStack pose, MultiBufferSource buffers) {
+		var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+		BlockPos pos = blockEntity.getBlockPos();
+		Vec3 corner = SeamInteraction.move(m, Vec3.atLowerCornerOf(pos));
+		if (renderer == null || !blockEntity.getType().isValid(blockEntity.getBlockState())
+			|| !event.getFrustum().isVisible(new AABB(corner, corner).inflate(2.0))) {
+			return;
+		}
+		Vec3 camera = event.getCamera().getPosition();
+		pose.pushPose();
+		pose.translate(corner.x - camera.x, corner.y - camera.y, corner.z - camera.z);
+		pose.mulPose(rotation(m));
+		renderer.render(blockEntity, partial, pose, buffers, LevelRenderer.getLightColor(level, pos), OverlayTexture.NO_OVERLAY);
+		pose.popPose();
+		drawnBodies++;
+	}
+
+	/** The motion from the face at a storage position into the face of the camera, or null if nothing there is turned. */
+	private static int @Nullable [] turn(double x, double z) {
+		int face = SeamInteraction.regionFace(layout, x, z);
+		return face < 0 || face >= SeamLayout.FACES.length || !layout.sharesSeam(home, face) ? null : layout.motion(face, home);
+	}
+
+	private static Quaternionf rotation(int[] m) {
+		return new Quaternionf().setFromNormalized(new Matrix3f(m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]));
 	}
 
 	private static void draw(RenderLevelStageEvent event, RenderType type, Vec3 camera, int face) {
