@@ -13,7 +13,17 @@ server and eases the view roll.
 Not done: the per-face world border, client particles, flight handling, and the upstream camera easing (`CubeFlight`).
 
 Not tested: sprinting, jumping, swimming, climbing, riding and gliding over an edge; XP, falling blocks, boats and
-tridents; two clients with delay.
+tridents; two clients at once.
+
+### A dedicated server with delay
+
+One client joined a dedicated server through a proxy that added 75 ms each way, sprinted over the up to east edge and
+back twice, the second time jumping, and landed on the ground each time. The server log had no "moved wrongly" line.
+
+**Open problem: the ground at an edge can arrive very late.** In these runs the chunk at the edge reached the client
+about 26 to 35 seconds after a teleport there. A vanilla world in the same setup sent it within a second. A player who
+gets there first walks into missing ground and hangs. The runs shared 4 cores between the server and a client with
+software rendering, and the cause was not looked into. Single player did not show it in the runs above.
 
 ## Phase 8: rendering
 
@@ -48,3 +58,9 @@ edge and back, saves screenshots in `neoforge/run-clienttest/screenshots` and qu
 used Xvfb with software rendering). It does not judge the screenshots: look at them. In the runs here the player
 crossed from the up face to the east face and back, and the wall, a chest area and terrain of the east face showed
 turned down the side of the cube.
+
+To walk on a running server instead, with a player named `Dev` that is an operator:
+
+```bash
+./gradlew :neoforge:runClientTest -Pjoin=127.0.0.1:25565
+```

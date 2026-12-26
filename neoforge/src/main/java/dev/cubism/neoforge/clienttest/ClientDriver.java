@@ -31,9 +31,14 @@ public final class ClientDriver {
 	private static final boolean ENABLED = Boolean.getBoolean("cubism.clienttest");
 	private static final Logger LOGGER = LoggerFactory.getLogger("cubism-clienttest");
 
+	/** With {@code -Dcubism.clienttest.join=host:port}: the client joins that server and only walks over the edge there. */
+	private static final String JOIN = System.getProperty("cubism.clienttest.join");
+
 	private static boolean created;
 	private static int ticks;
 	private static int face = -2;
+	private static int groundAt;
+	private static int walkFrom;
 
 	private ClientDriver() {
 	}
@@ -44,6 +49,22 @@ public final class ClientDriver {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
+		if (JOIN != null) {
+			if (!created && (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen)) {
+				created = true;
+				minecraft.options.onboardAccessibility = false;
+				minecraft.options.pauseOnLostFocus = false;
+				minecraft.options.renderDistance().set(6);
+				net.minecraft.client.gui.screens.ConnectScreen.startConnecting(minecraft.screen, minecraft,
+					net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(JOIN),
+					new net.minecraft.client.multiplayer.ServerData("clienttest", JOIN, net.minecraft.client.multiplayer.ServerData.Type.OTHER),
+					false, null);
+			}
+			if (minecraft.level != null && minecraft.player != null) {
+				joined(minecraft);
+			}
+			return;
+		}
 		if (!created) {
 			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen) {
 				created = true;
@@ -134,6 +155,64 @@ public final class ClientDriver {
 			shot(minecraft, "6_terrain");
 			LOGGER.info("CLIENT terrain view {}", TurnedFaces.describe());
 		} else if (ticks == 1620) {
+			minecraft.stop();
+		}
+	}
+
+	/**
+	 * Sprints over the edge and back twice on a server, which needs the player to be an operator. It hovers until the
+	 * ground at the edge arrived, and logs how long that took: in a cube world the server can be slow to send it.
+	 */
+	private static void joined(Minecraft minecraft) {
+		var player = minecraft.player;
+		SeamLayout layout = SeamLayout.of(minecraft.level);
+		int now = layout == null ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
+		if (now != face) {
+			face = now;
+			LOGGER.info("CLIENT face {} at {} tick {}", face < 0 ? "none" : SeamLayout.FACES[face], player.position(), ticks);
+		}
+		ticks++;
+		if (ticks > 10 && walkFrom == 0) {
+			player.getAbilities().flying = player.getAbilities().mayfly;
+			player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			player.onUpdateAbilities();
+		}
+		if (ticks == 20) {
+			command(minecraft, "gamemode creative");
+			command(minecraft, "tp @s 320 205 0.5 -90 20");
+		} else if (ticks > 20 && groundAt == 0 && minecraft.level.getChunkSource().hasChunk(20, 0) && minecraft.level.getChunkSource().hasChunk(21, 0)) {
+			groundAt = ticks;
+			LOGGER.info("CLIENT ground arrived {} ticks after the teleport", ticks - 20);
+		} else if (groundAt != 0 && ticks == groundAt + 100) {
+			command(minecraft, "fill 300 199 -3 328 199 3 minecraft:white_concrete");
+			// The wall is the ground of the next face. Its writes need the chunks of that face, loaded by now.
+			command(minecraft, "fill 328 170 -3 328 198 3 minecraft:orange_concrete");
+		} else if (groundAt != 0 && ticks == groundAt + 160) {
+			command(minecraft, "tp @s 318 200 0.5 -90 35");
+		} else if (groundAt != 0 && ticks == groundAt + 240) {
+			walkFrom = ticks;
+			player.getAbilities().flying = false;
+			player.onUpdateAbilities();
+		}
+		int step = walkFrom == 0 ? -1 : ticks - walkFrom;
+		if (step >= 0 && step < 640) {
+			boolean walking = step % 160 >= 20 && step % 160 < 60;
+			minecraft.options.keyUp.setDown(walking);
+			player.setSprinting(walking);
+			minecraft.options.keyJump.setDown(walking && step >= 320);
+			if (step % 160 == 100) {
+				player.setYRot(player.getYRot() + 180.0F);
+				player.setXRot(20.0F);
+			}
+			if (step % 160 == 90) {
+				LOGGER.info("CLIENT rest {} on ground {}", player.position(), player.onGround());
+			}
+		} else if (step == 640) {
+			LOGGER.info("CLIENT done {}", TurnedFaces.describe());
+			shot(minecraft, "server");
+			minecraft.stop();
+		} else if (ticks > 2400) {
+			LOGGER.info("CLIENT gave up, the ground never arrived");
 			minecraft.stop();
 		}
 	}
