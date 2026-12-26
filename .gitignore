@@ -20,3 +20,4 @@ libs/
 
 # Written by test runs
 logs/
+neoforge/run-clienttest/

@@ -36,3 +36,6 @@ config = "cubism.mixins.json"
 
 [[mixins]]
 config = "cubism.gametest.mixins.json"
+
+[[mixins]]
+config = "cubism.turned.mixins.json"

@@ -175,3 +175,10 @@ dev/cubism/mixin/mob/PathNavigationMixin.java
 dev/cubism/mixin/mob/PathNavigationRegionMixin.java
 dev/cubism/mixin/mob/RangedAttackMixin.java
 dev/cubism/mixin/mob/TargetSearchMixin.java
+dev/cubism/neoforge/clientmixin/ClientChunkCacheMixin.java
+dev/cubism/neoforge/clientmixin/LevelRendererMixin.java
+dev/cubism/neoforge/client/SeamChunks.java
+dev/cubism/neoforge/client/TurnedFaces.java
+dev/cubism/neoforge/client/ClientCrossing.java
+cubism.turned.mixins.json
+dev/cubism/neoforge/clienttest/ClientDriver.java

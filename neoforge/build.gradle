@@ -31,6 +31,13 @@ neoForge {
 		server {
 			server()
 		}
+		// Walks a client over an edge of a new cube world and saves screenshots in run-clienttest, see ClientDriver.
+		clientTest {
+			client()
+			gameDirectory = project.file('run-clienttest')
+			systemProperty 'cubism.clienttest', 'true'
+			programArguments.addAll('--width', '1280', '--height', '720')
+		}
 		// Generates a whole cube on a dedicated server in run-verify and checks it, see WorldVerifier.
 		verifyWorld {
 			server()
