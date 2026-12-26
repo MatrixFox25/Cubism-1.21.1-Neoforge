@@ -1,5 +1,7 @@
 package dev.cubism.mixin.worldgen;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import org.spongepowered.asm.mixin.Unique;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -48,6 +50,41 @@ public abstract class NoiseChunkMixin {
 				return aquifer.shouldScheduleFluidUpdate();
 			}
 		};
+	}
+
+	@ModifyReturnValue(method = "forChunk", at = @At("RETURN"))
+	private static NoiseChunk cubism$rememberCut(NoiseChunk noise, @Local(argsOnly = true) ChunkAccess chunk,
+			@Local(argsOnly = true) NoiseGeneratorSettings generator, @Local(argsOnly = true) Aquifer.FluidPicker picker) {
+		if (picker instanceof SeamFluidPicker sea) {
+			// The column of the world, as vanilla clamps it: the noise settings of a cube reach far under most worlds.
+			NoiseSettings full = generator.noiseSettings().clampToHeightAccessor(chunk);
+			((NoiseChunkMixin) (Object) noise).cubism$cut = sea.layout().fromGenerationFloor(full, chunk.getPos()).minY() - full.minY();
+		}
+		return noise;
+	}
+
+	/** How far above the bottom of the noise column this chunk starts. */
+	@Unique
+	private int cubism$cut;
+
+	/**
+	 * The preliminary surface is searched for down the whole column. Surface rules and aquifers need it where it lies
+	 * under the floor of the chunk too: without it, the ground at a wedge wall stayed bare stone.
+	 */
+	@ModifyExpressionValue(
+		method = "computePreliminarySurfaceLevel",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseSettings;minY()I")
+	)
+	private int cubism$searchFromBottom(int minY) {
+		return minY - this.cubism$cut;
+	}
+
+	@ModifyExpressionValue(
+		method = "computePreliminarySurfaceLevel",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseSettings;height()I")
+	)
+	private int cubism$searchWholeColumn(int height) {
+		return height + this.cubism$cut;
 	}
 
 	/** The noise under the wedge floor of a chunk was wasted work, as everything there is cleared. */
