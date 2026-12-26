@@ -1,5 +1,6 @@
 package dev.cubism.cube;
 
+import net.minecraft.world.level.levelgen.NoiseSettings;
 import dev.cubism.CubismMod;
 import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.server.level.ServerLevel;
@@ -391,6 +392,17 @@ public final class SeamLayout {
 
 	/** Blocks under the wedge floor that a chunk still generates, for the caves and aquifers next to the wedge wall. */
 	private static final int WEDGE_FLOOR_MARGIN = 16;
+
+	/** The part of the noise column from the {@link #generationFloor} of a chunk up. */
+	public NoiseSettings fromGenerationFloor(NoiseSettings column, ChunkPos pos) {
+		int floor = this.generationFloor(pos);
+		if (floor <= column.minY()) {
+			return column;
+		}
+		int top = column.minY() + column.height();
+		int minY = Math.min(floor, top - 16);
+		return new NoiseSettings(minY, top - minY, column.noiseSizeHorizontal(), column.noiseSizeVertical());
+	}
 
 	/**
 	 * The storage Y, a section boundary, from which a chunk generates its terrain and biomes: a little under the lowest

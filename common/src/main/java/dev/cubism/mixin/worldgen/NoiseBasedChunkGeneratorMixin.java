@@ -1,5 +1,8 @@
 package dev.cubism.mixin.worldgen;
 
+import net.minecraft.world.level.levelgen.NoiseSettings;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.google.common.base.Suppliers;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -168,6 +171,16 @@ public abstract class NoiseBasedChunkGeneratorMixin implements CubeSettings.Hold
 			chunk.fillBiomesFromNoise((x, y, z, sampler) -> nothing, randomState.sampler());
 			cir.setReturnValue(CompletableFuture.completedFuture(chunk));
 		}
+	}
+
+	/** The same range as the noise chunk, which the terrain loop indexes into. */
+	@ModifyExpressionValue(
+		method = "fillFromNoise",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseSettings;clampToHeightAccessor(Lnet/minecraft/world/level/LevelHeightAccessor;)Lnet/minecraft/world/level/levelgen/NoiseSettings;")
+	)
+	private NoiseSettings cubism$fillFromWedgeFloor(NoiseSettings column, @Local(argsOnly = true) ChunkAccess chunk) {
+		SeamLayout layout = this.cubism$cube();
+		return layout == null ? column : layout.fromGenerationFloor(column, chunk.getPos());
 	}
 
 	@Inject(method = "fillFromNoise", at = @At("HEAD"), cancellable = true)
