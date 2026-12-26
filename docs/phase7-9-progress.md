@@ -20,10 +20,16 @@ tridents; two clients at once.
 One client joined a dedicated server through a proxy that added 75 ms each way, sprinted over the up to east edge and
 back twice, the second time jumping, and landed on the ground each time. The server log had no "moved wrongly" line.
 
-**Open problem: the ground at an edge can arrive very late.** In these runs the chunk at the edge reached the client
-about 26 to 35 seconds after a teleport there. A vanilla world in the same setup sent it within a second. A player who
-gets there first walks into missing ground and hangs. The runs shared 4 cores between the server and a client with
-software rendering, and the cause was not looked into. Single player did not show it in the runs above.
+**Open problem: the ground at an edge arrives late.** After a teleport to the edge, the client had the ground there
+after about 29 to 35 seconds. A vanilla world in the same setup sent it within a few seconds.
+
+- Cube generation itself is not slow: a server alone generated 225 chunks at a rate like a vanilla world.
+- A chunk is sent only when its neighbors are generated too. The server asked for all chunks of the next face at once,
+  and they held back the square around the player. `SEAM_NEAR_CHUNKS` is now 2 instead of 8, and the ground arrived
+  after about 19 to 22 seconds (two runs).
+- The rest of the delay is not explained. At first only 9 chunks of the view were generated for about 10 seconds, and
+  the server thread stalled for some seconds at the teleport. The runs shared 4 cores with a client that renders in
+  software, so measure on real hardware before more tuning.
 
 ## Phase 8: rendering
 

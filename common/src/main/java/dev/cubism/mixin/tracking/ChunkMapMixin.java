@@ -30,7 +30,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChunkMap.class)
 public abstract class ChunkMapMixin {
 	private static final int SEAM_HOLD_CHUNKS = 4;
-	private static final int SEAM_NEAR_CHUNKS = 8;
+	// Only the ground just across a seam skips the queue of the square. More of it held back the chunks under the player,
+	// as a chunk is sent only when its neighbors are generated too.
+	private static final int SEAM_NEAR_CHUNKS = 2;
 
 	@Shadow @Final ServerLevel level;
 
