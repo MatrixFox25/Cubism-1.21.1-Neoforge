@@ -7,10 +7,11 @@ This project is not made or supported by Coolpick. Report problems with it here,
 
 ## Status
 
-**Work in progress, not playable yet.** A dedicated server with `level-type=cubism\:cube` generates the six faces of a
-Tiny cube, with structures and the core. Redstone, fluids, light and containers work across the edges. A client still
-shows only the face it stands on, and no entity crosses an edge. See [PORTING-PLAN.md](PORTING-PLAN.md) for the
-phases and [PORTING.md](PORTING.md) for the state of each file.
+**Work in progress, an early test build.** A server with `level-type=cubism\:cube` generates the six faces of a Tiny
+cube. Blocks, redstone, fluids and light work across the edges, entities and players cross them, and the client draws
+the next faces. The sky and planet view, the world border, the Customize screens and the cube commands are missing, and
+much is untested. See [docs/phase7-9-progress.md](docs/phase7-9-progress.md), [PORTING-PLAN.md](PORTING-PLAN.md) for
+the phases and [PORTING.md](PORTING.md) for the state of each file.
 
 ## Build
 

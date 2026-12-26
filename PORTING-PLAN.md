@@ -163,6 +163,8 @@ Verify
 
 ## Phase 7: Crossing, gravity and camera
 
+Status: partly done, see [docs/phase7-9-progress.md](docs/phase7-9-progress.md).
+
 Steps
 1. Port `gravity`, entity and mob mixins, player movement, flight, camera roll and particles.
 2. Port the two network directions so the server and client agree on crossings.
@@ -175,6 +177,8 @@ Verify
   "moved wrongly" log lines at an edge.
 
 ## Phase 8: Full client rendering
+
+Status: partly done, see [docs/phase7-9-progress.md](docs/phase7-9-progress.md).
 
 Steps
 1. Build on the spike: seam rendering, block entities, entities, hitboxes, border.
@@ -189,6 +193,8 @@ Verify
 - Target: on a Tiny cube, frame rate away from edges within 10% of vanilla. Record the edge cost.
 
 ## Phase 9: GUI, commands and content
+
+Status: partly done, see [docs/phase7-9-progress.md](docs/phase7-9-progress.md).
 
 Steps
 1. Rewrite the Customize screens, preview and loading view with `GuiGraphics`.

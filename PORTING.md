@@ -600,7 +600,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/gravity/GravityLock.java` | B | partial | Effect and potions. Heavy boots return with Phase 9. |
+| `common/src/main/java/dev/cubism/gravity/GravityLock.java` | B | ported | Effect, potions and Heavy Boots. |
 | `common/src/main/java/dev/cubism/gravity/GravityEntityAccess.java` | A | ported |  |
 
 ### main: loot
@@ -683,7 +683,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/loot/VillagerMixin.java` | B | todo | (7 compile errors; signature changed: updateTrades) |
+| `common/src/main/java/dev/cubism/mixin/loot/VillagerMixin.java` | B | ported | (7 compile errors; signature changed: updateTrades) |
 | `common/src/main/java/dev/cubism/mixin/loot/WanderingTraderMixin.java` | B | todo | (signature changed: updateTrades) |
 | `common/src/main/java/dev/cubism/mixin/loot/AbstractVillagerInvoker.java` | D | dropped | DROP: replaced by NeoForge villager trade events. (2 compile errors; missing: addOffersFromTradeSet) |
 
@@ -729,8 +729,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/nether/NetherPortalBlockMixin.java` | B | todo | (signature changed: getPortalDestination) |
-| `common/src/main/java/dev/cubism/mixin/nether/PortalForcerMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/nether/NetherPortalBlockMixin.java` | B | ported | (signature changed: getPortalDestination) |
+| `common/src/main/java/dev/cubism/mixin/nether/PortalForcerMixin.java` | A | ported |  |
 
 ### main: mixin/network
 
@@ -1004,7 +1004,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/cubism/worldgen/noise_settings/seam.json` | C | ported | Rewrite in the 1.21.1 format. |
 | `common/src/main/resources/data/cubism/worldgen/noise_settings/seam_nether.json` | C | ported | Rewrite in the 1.21.1 format. |
 | `common/src/client/resources/cubism.client.mixins.json` | B | todo | Review. |
-| `common/src/main/resources/META-INF/accesstransformer.cfg` | B | todo | Emptied; restore entries as code needs them. |
+| `common/src/main/resources/META-INF/accesstransformer.cfg` | B | ported | Emptied; restore entries as code needs them. |
 | `common/src/main/resources/assets/cubism/blockstates/budding_bedrock.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/icon.png` | B | ported |  |
 | `common/src/main/resources/assets/cubism/lang/en_us.json` | B | ported | Review. |
@@ -1014,9 +1014,9 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/assets/cubism/models/block/budding_bedrock.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/models/item/heavy_boots.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/models/item/heavy_upgrade_smithing_template.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/textures/block/budding_bedrock.png` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/textures/item/heavy_boots.png` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/textures/item/heavy_upgrade_smithing_template.png` | B | todo | Review. |
+| `common/src/main/resources/assets/cubism/textures/block/budding_bedrock.png` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/textures/item/heavy_boots.png` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/textures/item/heavy_upgrade_smithing_template.png` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/textures/mob_effect/steadfast.png` | B | todo | Review. |
 | `common/src/main/resources/cubism.mixins.json` | B | partial | Lists the ported mixins. |
 | `common/src/main/resources/data/cubism/recipe/heavy_boots.json` | B | todo | Review. |
