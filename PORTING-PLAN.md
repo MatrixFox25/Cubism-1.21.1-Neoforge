@@ -142,6 +142,9 @@ Verify
 - `/locate` finds the expected structures. Same seed twice gives the same blocks.
 - Do not compare terrain with 26.3. Vanilla worldgen differs between versions.
 
+Status: terrain layer done; structures, core and world options open. Vanilla 1.21.1 does not repeat decoration exactly,
+so "same blocks" cannot hold. See [docs/phase5-worldgen.md](docs/phase5-worldgen.md).
+
 ## Phase 6: Seams on the server
 
 Steps

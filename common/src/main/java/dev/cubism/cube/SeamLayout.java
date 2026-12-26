@@ -1,5 +1,14 @@
 package dev.cubism.cube;
 
+import dev.cubism.CubismMod;
+import dev.cubism.worldgen.CubeSettings;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.resources.ResourceKey;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import com.mojang.math.OctahedralGroup;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import dev.cubism.worldgen.structure.SeamFold;
@@ -46,6 +55,9 @@ public final class SeamLayout {
 
 	// CubeTime.EDGE_BLEND, kept here until time is ported.
 	private static final int EDGE_BLEND = 32;
+
+	/** The cube levels of the running server. Filled as each level is made, emptied when the server stops. */
+	private static final Map<ResourceKey<Level>, SeamLayout> SERVER_LEVELS = new ConcurrentHashMap<>();
 
 	/** Below the floor of the Nether, the vanilla heights of its gradients go on one block per block of depth. */
 	private static final int NETHER_DEPTH_SPAN = 128;
@@ -216,7 +228,58 @@ public final class SeamLayout {
 		}
 	}
 
-	// The lookups of a layout by settings, generator and level return with worldgen (Phase 5).
+	public static SeamLayout of(CubeSettings settings) {
+		int[] depths = settings.layerDepths();
+		return new SeamLayout(settings.diameterChunks(), settings.edgeRounding(), depths[0], depths[1]);
+	}
+
+	/**
+	 * The cube of a generator. A seam generator that made no random state yet, such as the one of the Customize screen,
+	 * has the layout of {@link #withActive}.
+	 */
+	public static @Nullable SeamLayout of(ChunkGenerator generator) {
+		if (!(generator instanceof NoiseBasedChunkGenerator noise) || !isSeam(noise)) {
+			return null;
+		}
+		SeamLayout own = ((CubeSettings.Holder) (Object) noise).cubism$layout();
+		return own != null ? own : active();
+	}
+
+	/** True for a generator whose settings store a cube in seam regions. */
+	public static boolean isSeam(NoiseBasedChunkGenerator generator) {
+		return generator.generatorSettings().is(CubismMod.SEAM_SETTINGS) || isNether(generator);
+	}
+
+	public static boolean isNether(NoiseBasedChunkGenerator generator) {
+		return generator.generatorSettings().is(CubismMod.NETHER_SEAM_SETTINGS);
+	}
+
+	/** The layout of a level whose generator stores the cube in seam regions, or null for any other level. */
+	public static @Nullable SeamLayout of(ServerLevel level) {
+		return of(level.getChunkSource().getGenerator());
+	}
+
+	/** The layout of a level of the running server by its key, for code that has no level, such as map data. */
+	public static @Nullable SeamLayout ofServerLevel(ResourceKey<Level> dimension) {
+		return SERVER_LEVELS.get(dimension);
+	}
+
+	public static void registerServerLevel(ServerLevel level) {
+		SeamLayout layout = of(level);
+		if (layout != null) {
+			SERVER_LEVELS.put(level.dimension(), layout);
+		}
+	}
+
+	public static void clearServerLevels() {
+		SERVER_LEVELS.clear();
+	}
+
+	/** The layout of a level, or null when the level has no seams. The client has none until Phase 6 sends them. */
+	public static @Nullable SeamLayout of(Level level) {
+		return level instanceof ServerLevel serverLevel ? of(serverLevel) : null;
+	}
+
 
 	/** Row-major 3x3 matrix of the rotation that turns the UP face onto {@code face}. */
 	public static int[] rotation(Direction face) {

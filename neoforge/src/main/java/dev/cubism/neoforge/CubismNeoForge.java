@@ -1,5 +1,6 @@
 package dev.cubism.neoforge;
 
+import dev.cubism.neoforge.test.WorldVerifier;
 import dev.cubism.platform.Platform;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
@@ -13,5 +14,8 @@ public final class CubismNeoForge {
 
 	public CubismNeoForge() {
 		LOGGER.info("Cubism backport {} loaded", Platform.INSTANCE.modVersion());
+		if (Boolean.getBoolean("cubism.verify")) {
+			WorldVerifier.register();
+		}
 	}
 }

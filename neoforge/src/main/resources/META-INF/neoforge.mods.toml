@@ -11,7 +11,7 @@ displayURL = "https://github.com/minerguy341/Cubism-1.21.1-Neoforge"
 logoFile = "assets/cubism/icon.png"
 authors = "Coolpick (original mod), minerguy341 (backport)"
 description = '''
-Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: it does not change the game yet.
+Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: it generates cube terrain on a server, but a client cannot show or cross the edges yet.
 '''
 
 [[accessTransformers]]
@@ -30,3 +30,6 @@ type = "required"
 versionRange = "[${minecraft_version},${next_minecraft_version})"
 ordering = "NONE"
 side = "BOTH"
+
+[[mixins]]
+config = "cubism.mixins.json"

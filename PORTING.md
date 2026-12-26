@@ -498,7 +498,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/CubismMod.java` | C | todo | Redo registration with DeferredRegister for 1.21.1. (14 compile errors) |
+| `common/src/main/java/dev/cubism/CubismMod.java` | C | partial | Constants only. |
 
 ### main: border
 
@@ -743,7 +743,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/mixin/structure/SpreadingPlacementAccessor.java` | C | todo | Target RandomSpreadStructurePlacement fields. (target gone: AbstractSpreadingStructurePlacement; 2 compile errors; missing: frequency) |
-| `common/src/main/java/dev/cubism/mixin/structure/ChunkGeneratorMixin.java` | B | todo | (signature changed: createStructures) |
+| `common/src/main/java/dev/cubism/mixin/structure/ChunkGeneratorMixin.java` | B | partial | Level setup moved to mixin/worldgen/ChunkGeneratorMixin. Structure margins and folded starts missing. |
 | `common/src/main/java/dev/cubism/mixin/structure/ChunkGeneratorStructureStateMixin.java` | B | todo | (2 compile errors) |
 | `common/src/main/java/dev/cubism/mixin/structure/JigsawStructureMixin.java` | B | todo | (4 compile errors; missing: addPieces) |
 | `common/src/main/java/dev/cubism/mixin/structure/RandomSpreadStructurePlacementMixin.java` | B | todo | (2 compile errors) |
@@ -781,29 +781,29 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/mixin/worldgen/ChunkGeneratorBiomesMixin.java` | C | todo | Target ChunkGenerator.createBiomes. (2 compile errors; missing: doCreateBiomes, createResolverForChunk) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/FeaturePlacerMixin.java` | C | todo | Guard writes in ChunkGenerator.applyBiomeDecoration. (target gone: FeaturePlacer; 3 compile errors; missing: place) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/FeaturePlacerMixin.java` | C | dropped | Replaced by ConfiguredFeatureMixin. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MaterialSystemMixin.java` | C | todo | Target SurfaceSystem. (target gone: MaterialSystem; 4 compile errors; missing: buildSurface, erodedBadlandsExtension, frozenOceanExtension, min) |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MonsterRoomFeatureMixin.java` | C | todo | Re-check place signature and call site. (missing: place) |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MultiNoiseBiomeSourceMixin.java` | C | todo | Hook getNoiseBiome directly. (missing: lambda$createResolver$0, getNoiseBiome, lambda$createResolverForChunk$0) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | todo | Rewrite on doFill, buildSurface and applyCarvers. (26 compile errors; missing: buildTerrain, noiseSettings, clampToHeightAccessor, applyCarvingMask …; signature changed: doFill, buildSurface) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Missing: deep column, generation floor, lava sea, structure fold, flat cube. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | todo | Re-find placement count fields. (4 compile errors; missing: noiseToCountRatio, noiseFactor, noiseOffset) |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | todo | Re-find placement count fields. (4 compile errors; missing: noiseLevel, belowNoise, aboveNoise) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | todo | Wrap the noise router with mapAll in RandomState. (6 compile errors; missing: densityFunctionCompiler, getSampler) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | partial | Replaces the router once. Flat cube missing. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | todo | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. (target gone: RelativeToSeaLevel; missing: resolveY) |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | todo | (signature changed: create) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | todo | (missing: modify) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | todo | (5 compile errors; missing: levelLoadListener, selectLevelLoadFocusPos, setInitialSpawn, start; signature changed: createLevels, prepareLevels) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported | (missing: modify) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | partial | Spawn only. Pre-generation and load tracing missing. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseStateProviderMixin.java` | B | todo | (signature changed: getState) |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RegionFileStorageMixin.java` | B | todo | (signature changed: getRegionFile) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/SpaceChunksMixin.java` | B | todo | (2 compile errors; signature changed: createStructures) |
-| `common/src/main/java/dev/cubism/mixin/worldgen/AboveBottomAnchorMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/BelowTopAnchorMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/SpaceChunksMixin.java` | B | ported | (2 compile errors; signature changed: createStructures) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/AboveBottomAnchorMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/BelowTopAnchorMixin.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/ChunkGeneratorAccessor.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/TrapezoidHeightAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/UniformHeightAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/WorldGenRegionMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/WorldGenerationContextMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/TrapezoidHeightAccessor.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/UniformHeightAccessor.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/WorldGenRegionMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/worldgen/WorldGenerationContextMixin.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/WorldPresetsMixin.java` | A | todo |  |
 
 ### main: network
@@ -844,17 +844,17 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | todo | Rewrite on the 1.21.1 DensityFunction interface. (138 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | Rewritten as one router rewrite. Missing: core floor patches, land setting, climate shift, Tectonic. |
 | `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | todo | Rewrite with 1.21.1 ticket types. (15 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | todo | Fold into a 1.21.1 DensityFunction. (12 compile errors) |
-| `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | todo | Rewrite on the 1.21.1 DensityFunction interface. (75 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | todo | (9 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/CubeClimate.java` | B | todo | (3 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | todo | (3 compile errors) |
-| `common/src/main/java/dev/cubism/worldgen/VanillaHeights.java` | B | todo | (2 compile errors) |
-| `common/src/main/java/dev/cubism/worldgen/CubeSettings.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/worldgen/FlatLayers.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/worldgen/SeamRandomState.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/worldgen/VanillaHeights.java` | B | ported | (2 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/CubeSettings.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/worldgen/FlatLayers.java` | A | partial | Compiled for the settings codec, not applied. |
+| `common/src/main/java/dev/cubism/worldgen/SeamRandomState.java` | A | partial | Seams only. |
 
 ### main: worldgen/structure
 
@@ -868,7 +868,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/worldgen/structure/StructureVerifier.java` | B | todo | (4 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/structure/WholeRooms.java` | B | todo | (1 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureSearch.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/worldgen/structure/FeatureTransaction.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/worldgen/structure/FeatureTransaction.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/SeamFold.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/StartClip.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/StrongholdPositions.java` | A | todo |  |
@@ -921,7 +921,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/assets/minecraft/shaders/core/clouds.fsh` | C | todo | Rewrite as a 1.21.1 shader program. |
 | `common/src/main/resources/assets/minecraft/shaders/core/clouds.vsh` | C | todo | Rewrite as a 1.21.1 shader program. |
 | `common/src/main/resources/assets/minecraft/shaders/include/sample_lightmap.glsl` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld.json` | C | todo | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld.json` | C | ported | Rewrite in the 1.21.1 format. |
 | `common/src/main/resources/data/cubism/dimension_type/cube_overworld_128.json` | C | todo | Rewrite in the 1.21.1 format. |
 | `common/src/main/resources/data/cubism/dimension_type/cube_overworld_192.json` | C | todo | Rewrite in the 1.21.1 format. |
 | `common/src/main/resources/data/cubism/dimension_type/cube_overworld_256.json` | C | todo | Rewrite in the 1.21.1 format. |
@@ -1001,16 +1001,16 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/cubism/villager_trade/wandering_trader/sniffer_egg.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
 | `common/src/main/resources/data/cubism/villager_trade/wandering_trader/snort_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
 | `common/src/main/resources/data/cubism/villager_trade/weaponsmith/wind_charge.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/worldgen/noise_settings/seam.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/worldgen/noise_settings/seam_nether.json` | C | todo | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/worldgen/noise_settings/seam.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/worldgen/noise_settings/seam_nether.json` | C | ported | Rewrite in the 1.21.1 format. |
 | `common/src/client/resources/cubism.client.mixins.json` | B | todo | Review. |
 | `common/src/main/resources/META-INF/accesstransformer.cfg` | B | todo | Emptied; restore entries as code needs them. |
 | `common/src/main/resources/assets/cubism/blockstates/budding_bedrock.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/icon.png` | B | ported |  |
-| `common/src/main/resources/assets/cubism/lang/en_us.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/lang/fr_fr.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/lang/pt_br.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/lang/ru_ru.json` | B | todo | Review. |
+| `common/src/main/resources/assets/cubism/lang/en_us.json` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/lang/fr_fr.json` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/lang/pt_br.json` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/lang/ru_ru.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/models/block/budding_bedrock.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/models/item/heavy_boots.json` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/models/item/heavy_upgrade_smithing_template.json` | B | todo | Review. |
@@ -1018,14 +1018,14 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/assets/cubism/textures/item/heavy_boots.png` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/textures/item/heavy_upgrade_smithing_template.png` | B | todo | Review. |
 | `common/src/main/resources/assets/cubism/textures/mob_effect/steadfast.png` | B | todo | Review. |
-| `common/src/main/resources/cubism.mixins.json` | B | todo | Review. |
+| `common/src/main/resources/cubism.mixins.json` | B | partial | Lists the ported mixins. |
 | `common/src/main/resources/data/cubism/recipe/heavy_boots.json` | B | todo | Review. |
 | `common/src/main/resources/data/cubism/recipe/heavy_upgrade_smithing_template.json` | B | todo | Review. |
 | `common/src/main/resources/data/cubism/tags/block/acts_on_any_face.json` | B | todo | Review. |
 | `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | todo | Review. |
 | `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | todo | Review. |
 | `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | todo | Review. |
+| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | partial | No pre-generation or extra item sources. |
 | `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | todo | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | todo | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | todo | Review. |
@@ -1035,7 +1035,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/minecraft/tags/block/geode_invalid_blocks.json` | B | todo | Review. |
 | `common/src/main/resources/data/minecraft/tags/block/uncarvable.json` | B | todo | Review. |
 | `common/src/main/resources/data/minecraft/tags/block/wither_immune.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json` | B | todo | Review. |
+| `common/src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json` | B | ported | Review. |
 | `neoforge/src/main/resources/META-INF/neoforge.mods.toml` | B | partial | Rewritten for 1.21.1; mixin configs to add back. |
 | `neoforge/src/main/resources/META-INF/services/dev.cubism.client.platform.ClientPlatform` | B | todo | Review. |
 | `neoforge/src/main/resources/META-INF/services/dev.cubism.platform.Platform` | B | ported |  |

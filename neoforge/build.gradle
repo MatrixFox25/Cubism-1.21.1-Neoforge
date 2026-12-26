@@ -31,6 +31,12 @@ neoForge {
 		server {
 			server()
 		}
+		// Generates a whole cube on a dedicated server in run-verify and checks it, see WorldVerifier.
+		verifyWorld {
+			server()
+			gameDirectory = project.file('run-verify')
+			systemProperty 'cubism.verify', 'true'
+		}
 		// Boots a real server with the mod and its data packs, runs the game tests and exits. No EULA file needed.
 		gameTestServer {
 			type = 'gameTestServer'

@@ -1,0 +1,43 @@
+package dev.cubism.mixin.worldgen;
+
+import dev.cubism.CubismMod;
+import dev.cubism.cube.SeamLayout;
+import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.worldgen.SeamRandomState;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** {@link net.minecraft.server.level.ChunkMap} calls this right after it makes the RandomState of a level. */
+@Mixin(ChunkGenerator.class)
+public abstract class ChunkGeneratorMixin {
+	@Inject(method = "createState", at = @At("HEAD"))
+	private void cubism$enableSeams(
+		HolderLookup<StructureSet> structureSets, RandomState randomState, long seed, CallbackInfoReturnable<ChunkGeneratorStructureState> cir
+	) {
+		if (!((Object) this instanceof NoiseBasedChunkGenerator generator) || !SeamLayout.isSeam(generator)) {
+			return;
+		}
+		SeamLayout layout;
+		if (SeamLayout.isNether(generator)) {
+			// The server makes the overworld first. A cube Nether beside a world without a cube gets the smallest cube.
+			SeamLayout overworld = SeamLayout.ofServerLevel(Level.OVERWORLD);
+			layout = SeamLayout.nether(overworld != null ? overworld : new SeamLayout(CubeSettings.DEFAULT.diameterChunks()));
+		} else {
+			CubeSettings settings = CubeSettings.of(generator);
+			layout = SeamLayout.of(settings);
+			CubismMod.LOGGER.info("Cube world: {} chunks across, edge rounding {}, spawn face {}",
+				settings.diameterChunks(), settings.edgeRounding(), settings.spawnFace().getName());
+		}
+		((CubeSettings.Holder) (Object) generator).cubism$setLayout(layout);
+		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value());
+	}
+}
