@@ -9,3 +9,8 @@ META-INF/services/dev.cubism.platform.Platform
 assets/cubism/icon.png
 dev/cubism/neoforge/test/SmokeTests.java
 data/cubism/structure/empty.nbt
+dev/cubism/cube/CubeGravity.java
+dev/cubism/cube/CubePlanetMath.java
+dev/cubism/cube/SeamLayout.java
+dev/cubism/cube/SeamPaths.java
+dev/cubism/worldgen/structure/SeamFold.java

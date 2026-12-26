@@ -24,9 +24,19 @@ neoForge {
 		mappingsVersion = parchment_version
 	}
 	accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
+	addModdingDependenciesTo sourceSets.test
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
 }
 
 dependencies {
+	testImplementation platform("org.junit:junit-bom:${junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	// Upstream marks nullness with these. Minecraft 1.21.1 does not bring them.
+	compileOnly "org.jspecify:jspecify:${jspecify_version}"
 	compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
 	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
 }

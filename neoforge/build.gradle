@@ -57,6 +57,10 @@ java {
 	withSourcesJar()
 }
 
+dependencies {
+	compileOnly "org.jspecify:jspecify:${jspecify_version}"
+}
+
 def minecraft = minecraft_version.tokenize('.')
 def metadata = [
 	version: project.version,

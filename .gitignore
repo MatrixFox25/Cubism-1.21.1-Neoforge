@@ -16,3 +16,6 @@ world_phase1_backup/
 
 # Local compile-only copies of other mods (not redistributed)
 libs/
+
+# Written by test runs
+logs/

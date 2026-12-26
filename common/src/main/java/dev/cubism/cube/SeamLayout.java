@@ -1,28 +1,17 @@
 package dev.cubism.cube;
 
 import com.mojang.math.OctahedralGroup;
-import org.joml.Vector3i;
-import dev.cubism.CubismMod;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import dev.cubism.time.CubeTime;
-import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.structure.SeamFold;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import org.jspecify.annotations.Nullable;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
  * Where each cube face is stored in the level. Every face is stored upright, as the pyramid wedge
@@ -50,21 +39,13 @@ public final class SeamLayout {
 	private static final double STRIP_LEAVE_MARGIN = 8.0;
 	private static final double STRIP_RETURN_MARGIN = 16.0;
 
-	/** The cube levels that the server sent to this client, by dimension, or null before the first seam payload. */
-	private static volatile @Nullable Map<ResourceKey<Level>, SeamLayout> clientLevels;
-	private static volatile int clientGeneration;
-	/** The cube levels of the running server. Filled as each level is made, emptied when the server stops. */
-	private static final Map<ResourceKey<Level>, SeamLayout> SERVER_LEVELS = new ConcurrentHashMap<>();
-	/**
-	 * Layouts of levels that hold a recorded cube without its generator, such as the levels of a Flashback replay. Only
-	 * the tracking of chunks and entities across seams reads them, see {@link #forTracking}. Copied on write: the reads
-	 * are frequent and the writes rare.
-	 */
-	private static volatile Map<ServerLevel, SeamLayout> recorded = Map.of();
 	private static final ThreadLocal<Scope> SCOPE = new ThreadLocal<>();
 
 	/** The layout that {@link #withActive} set for this thread. A null layout says that the code works for a generator without a cube. */
 	private record Scope(@Nullable SeamLayout layout) {}
+
+	// CubeTime.EDGE_BLEND, kept here until time is ported.
+	private static final int EDGE_BLEND = 32;
 
 	/** Below the floor of the Nether, the vanilla heights of its gradients go on one block per block of depth. */
 	private static final int NETHER_DEPTH_SPAN = 128;
@@ -99,10 +80,6 @@ public final class SeamLayout {
 	public final int spacing;
 	private int overworldRadius;
 	private Shape shape;
-	/** The land setting of the cube, see {@link CubeSettings#land}. The Nether has no sea, so it keeps 0. */
-	private int land;
-	/** The blocks of a flat cube, or null for the terrain of the noise. */
-	private dev.cubism.worldgen.@Nullable FlatLayers flat;
 	private final int[][] rotations = new int[FACES.length + 1][];
 	private final int[][][] motions = new int[FACES.length + 1][FACES.length + 1][];
 	/** Filled on first use. The search over the 48 rotations ran for each block a collision read across a seam (#19). */
@@ -135,15 +112,6 @@ public final class SeamLayout {
 
 	public Shape shape() {
 		return this.shape;
-	}
-
-	public static SeamLayout of(CubeSettings settings) {
-		int[] depths = settings.layerDepths();
-		SeamLayout layout = new SeamLayout(settings.diameterChunks(), settings.edgeRounding(), depths[0], depths[1]);
-		// A flat cube has no sea, so the land setting would only move the ocean biomes.
-		layout.land = settings.flat().isPresent() ? 0 : settings.land();
-		layout.flat = settings.flat().orElse(null);
-		return layout;
 	}
 
 	private SeamLayout(int radius, int surfaceY, int openHeight, int innerBedrockRadius, int deepslateDepth, int edgeRounding, boolean nether) {
@@ -248,101 +216,7 @@ public final class SeamLayout {
 		}
 	}
 
-	/**
-	 * The cube of a generator. A seam generator that made no random state yet, such as the one of the Customize screen,
-	 * has the layout of {@link #withActive}.
-	 */
-	public static @Nullable SeamLayout of(ChunkGenerator generator) {
-		if (!(generator instanceof NoiseBasedChunkGenerator noise) || !isSeam(noise)) {
-			return null;
-		}
-		SeamLayout own = ((CubeSettings.Holder) (Object) noise).cubism$layout();
-		return own != null ? own : active();
-	}
-
-	/** True for a generator whose settings store a cube in seam regions. */
-	public static boolean isSeam(NoiseBasedChunkGenerator generator) {
-		return generator.generatorSettings().is(CubismMod.SEAM_SETTINGS) || isNether(generator);
-	}
-
-	public static boolean isNether(NoiseBasedChunkGenerator generator) {
-		return generator.generatorSettings().is(CubismMod.NETHER_SEAM_SETTINGS);
-	}
-
-	/** The layout of a level whose generator stores the cube in seam regions, or null for any other level. */
-	public static @Nullable SeamLayout of(ServerLevel level) {
-		return of(level.getChunkSource().getGenerator());
-	}
-
-	/** The layout of a level of the running server by its key, for code that has no level, such as map data. */
-	public static @Nullable SeamLayout ofServerLevel(ResourceKey<Level> dimension) {
-		return SERVER_LEVELS.get(dimension);
-	}
-
-	public static void registerServerLevel(ServerLevel level) {
-		SeamLayout layout = of(level);
-		if (layout != null) {
-			SERVER_LEVELS.put(level.dimension(), layout);
-		}
-	}
-
-	public static void clearServerLevels() {
-		SERVER_LEVELS.clear();
-		recorded = Map.of();
-	}
-
-	/**
-	 * The layout for the tracking of chunks and entities across seams: that of the level, or a recorded one. A replay
-	 * sends the recorded chunks of every face, and its levels have no cube generator. The rest of the server code also
-	 * reads the generator, so it keeps to {@link #of(ServerLevel)}.
-	 */
-	public static @Nullable SeamLayout forTracking(Level level) {
-		SeamLayout layout = of(level);
-		if (layout != null || !(level instanceof ServerLevel serverLevel)) {
-			return layout;
-		}
-		Map<ServerLevel, SeamLayout> recorded = SeamLayout.recorded;
-		return recorded.isEmpty() ? null : recorded.get(serverLevel);
-	}
-
-	/** Sets the layout of a level that holds a recorded cube, or removes it with null. See {@link #forTracking}. */
-	public static synchronized void setRecorded(ServerLevel level, @Nullable SeamLayout layout) {
-		Map<ServerLevel, SeamLayout> next = new java.util.HashMap<>(recorded);
-		if (layout == null) {
-			next.remove(level);
-		} else {
-			next.put(level, layout);
-		}
-		recorded = Map.copyOf(next);
-	}
-
-	/** The cube levels that the server sent to this client, or null. The client sets them on join and clears them on leave. */
-	public static void setClient(@Nullable Map<ResourceKey<Level>, SeamLayout> levels) {
-		clientLevels = levels == null ? null : Map.copyOf(levels);
-		clientGeneration++;
-	}
-
-	/** Counts the changes of the client levels, for a level that keeps its layout between reads. */
-	public static int clientGeneration() {
-		return clientGeneration;
-	}
-
-	/** True once this client knows every cube level of the server, so a client level without a layout has no cube. */
-	public static boolean clientLevelsKnown() {
-		return clientLevels != null;
-	}
-
-	/** The layout of a server or client level, or null when the level has no seams. */
-	public static @Nullable SeamLayout of(Level level) {
-		if (level instanceof ServerLevel serverLevel) {
-			return of(serverLevel);
-		}
-		if (!level.isClientSide()) {
-			return null;
-		}
-		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
-		return levels == null ? null : levels.get(level.dimension());
-	}
+	// The lookups of a layout by settings, generator and level return with worldgen (Phase 5).
 
 	/** Row-major 3x3 matrix of the rotation that turns the UP face onto {@code face}. */
 	public static int[] rotation(Direction face) {
@@ -529,9 +403,9 @@ public final class SeamLayout {
 		Vec3 p = this.cubeOffset(SPACE, storage.x, storage.y, storage.z);
 		// A face region is only this wide, whatever the build height is: a lateral coordinate past it lands in the next region.
 		double top = Math.min(this.stratosphereTop(), this.spacing / 2.0 - 1.0);
-		// Only the part past the core is scaled. The local time follows the direction of that part (see CubeTime.surfaceNormal),
+		// Only the part past the core is scaled. The local time follows the direction of that part (see CubeTime.surfaceNormal, not yet ported),
 		// so the owner position has the local time of the position, and no edge of a face lies between them.
-		double inner = this.radius - CubeTime.EDGE_BLEND;
+		double inner = this.radius - EDGE_BLEND;
 		double cx = Mth.clamp(p.x, -inner, inner);
 		double cy = Mth.clamp(p.y, -inner, inner);
 		double cz = Mth.clamp(p.z, -inner, inner);
@@ -598,10 +472,11 @@ public final class SeamLayout {
 		}
 		int[] m = this.motion(fromFace, toFace);
 		for (OctahedralGroup group : OctahedralGroup.values()) {
-			Vector3i x = group.rotate(new Vector3i(1, 0, 0));
-			Vector3i y = group.rotate(new Vector3i(0, 1, 0));
-			Vector3i z = group.rotate(new Vector3i(0, 0, 1));
-			if (x.x == m[0] && x.y == m[3] && x.z == m[6] && y.x == m[1] && y.y == m[4] && y.z == m[7] && z.x == m[2] && z.y == m[5] && z.z == m[8]) {
+			Direction x = group.rotate(Direction.EAST);
+			Direction y = group.rotate(Direction.UP);
+			Direction z = group.rotate(Direction.SOUTH);
+			if (x.getStepX() == m[0] && x.getStepY() == m[3] && x.getStepZ() == m[6] && y.getStepX() == m[1] && y.getStepY() == m[4] && y.getStepZ() == m[7]
+				&& z.getStepX() == m[2] && z.getStepY() == m[5] && z.getStepZ() == m[8]) {
 				this.blockRotations[fromFace][toFace] = group;
 				return group;
 			}
@@ -721,8 +596,8 @@ public final class SeamLayout {
 		int b = (a + 1) % 3;
 		int d = (a + 2) % 3;
 		double sign = axis[a] > 0.0 ? 1.0 : -1.0;
-		double core = this.radius - CubeTime.EDGE_BLEND - HORIZON_SLACK;
-		double edge = CubeTime.EDGE_BLEND;
+		double core = this.radius - EDGE_BLEND - HORIZON_SLACK;
+		double edge = EDGE_BLEND;
 		for (int i = 0; i < 10; i++) {
 			double[] n = new double[3];
 			n[a] = sign;
@@ -898,19 +773,11 @@ public final class SeamLayout {
 		return this.inRegion(out[0], out[2]) && this.faceIndexAt(out[0]) == owner;
 	}
 
-	public dev.cubism.worldgen.@Nullable FlatLayers flat() {
-		return this.flat;
-	}
-
 	/** Blocks under the surface at a storage position: 1 for the top block, 0 or less above the ground. */
 	public double depthAt(int sx, int sy, int sz) {
 		int[] cube = new int[3];
 		this.toCube(this.faceIndexAt(sx), sx, sy, sz, cube);
 		return -CubePlanetMath.roundedCubeDistance(cube[0], cube[1] - this.centerY, cube[2], this.radius, this.edgeRounding());
-	}
-
-	public int land() {
-		return this.land;
 	}
 
 	/**
@@ -1028,7 +895,7 @@ public final class SeamLayout {
 				long dx = Math.max(0, Math.abs(x - (chunkX * 16 + 8)) - 8);
 				long dz = Math.max(0, Math.abs(z - (chunkZ * 16 + 8)) - 8);
 				if (dx * dx + dz * dz <= (long) reach * reach) {
-					out.add(ChunkPos.pack(chunkX, chunkZ));
+					out.add(ChunkPos.asLong(chunkX, chunkZ));
 				}
 			}
 		}
@@ -1062,7 +929,7 @@ public final class SeamLayout {
 					int floor = this.centerY + Math.max(Math.abs(midX - offset), Math.abs(midZ)) - 8;
 					long dy = viewer[1] - Math.clamp(viewer[1], floor, top);
 					if (dx * dx + dy * dy + dz * dz <= (long) reach * reach) {
-						out.add(ChunkPos.pack(chunkX, chunkZ));
+						out.add(ChunkPos.asLong(chunkX, chunkZ));
 					}
 				}
 			}

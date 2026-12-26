@@ -584,10 +584,10 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/cube/SeamLayout.java` | B | todo | (5 compile errors) |
-| `common/src/main/java/dev/cubism/cube/CubeGravity.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/cube/CubePlanetMath.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/cube/SeamPaths.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/cube/SeamLayout.java` | B | partial | Math ported. The lookups by settings, generator and level, the land and flat fields, and the use of CubeTime.EDGE_BLEND return in Phases 5 and 9. |
+| `common/src/main/java/dev/cubism/cube/CubeGravity.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/cube/CubePlanetMath.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/cube/SeamPaths.java` | A | ported |  |
 
 ### main: debug
 
@@ -869,7 +869,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/worldgen/structure/WholeRooms.java` | B | todo | (1 compile errors) |
 | `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureSearch.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/FeatureTransaction.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/worldgen/structure/SeamFold.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/worldgen/structure/SeamFold.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/StartClip.java` | A | todo |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/StrongholdPositions.java` | A | todo |  |
 

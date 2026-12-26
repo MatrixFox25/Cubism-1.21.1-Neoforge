@@ -7,7 +7,7 @@ This project is not made or supported by Coolpick. Report problems with it here,
 
 ## Status
 
-**Work in progress. The mod loads and does not change the game yet.** See [PORTING-PLAN.md](PORTING-PLAN.md) for the
+**Work in progress. The cube math is ported and tested. The mod loads and does not change the game yet.** See [PORTING-PLAN.md](PORTING-PLAN.md) for the
 phases and [PORTING.md](PORTING.md) for the state of each file.
 
 ## Build
@@ -25,6 +25,11 @@ The jar is in `neoforge/build/libs`.
 ```
 
 This starts a test server and runs the game tests. Check that the log says that all required tests passed.
+
+## Test
+
+`./gradlew build` runs the unit tests. They compare the cube math with `common/src/test/resources/golden.txt.gz`, the
+output of the original mod on Minecraft 26.3. `tools/golden.sh` writes that file again.
 
 ## License
 
