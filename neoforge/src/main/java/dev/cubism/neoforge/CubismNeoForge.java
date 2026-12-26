@@ -1,5 +1,10 @@
 package dev.cubism.neoforge;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.Items;
+import dev.cubism.gravity.GravityLock;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -36,6 +41,12 @@ public final class CubismNeoForge {
 	public CubismNeoForge(IEventBus modBus) {
 		modBus.addListener((RegisterEvent event) -> CubismMod.register(event.getRegistryKey()));
 		modBus.addListener(CubismNeoForge::registerPayloads);
+		NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> GravityLock.tickBoots(event.getEntity()));
+		// Gunpowder and dragon breath turn these into splash and lingering potions, as for every potion.
+		NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent event) -> {
+			event.getBuilder().addMix(Potions.AWKWARD, Items.SHULKER_SHELL, GravityLock.STEADFAST_POTION);
+			event.getBuilder().addMix(GravityLock.STEADFAST_POTION, Items.REDSTONE, GravityLock.LONG_STEADFAST_POTION);
+		});
 		NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
 			if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk) {
 				SeamLight.onChunkLoad(level, chunk);

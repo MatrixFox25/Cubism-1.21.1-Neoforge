@@ -4,6 +4,7 @@
 	"package": "dev.cubism.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+    "nether.NetherPortalBlockMixin", "nether.PortalForcerMixin", "loot.VillagerMixin",
 		"worldgen.AboveBottomAnchorMixin",
 		"worldgen.BelowTopAnchorMixin",
 		"worldgen.ChunkGeneratorMixin",

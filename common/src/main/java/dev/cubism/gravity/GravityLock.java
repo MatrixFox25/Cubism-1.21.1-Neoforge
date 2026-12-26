@@ -1,5 +1,20 @@
 package dev.cubism.gravity;
 
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.Util;
+import net.minecraft.ChatFormatting;
+import java.util.Map;
+import java.util.List;
 import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.Direction;
@@ -29,6 +44,12 @@ public final class GravityLock {
 	public static Holder<Potion> STEADFAST_POTION;
 	public static Holder<Potion> LONG_STEADFAST_POTION;
 
+	public static Holder<ArmorMaterial> HEAVY;
+	public static Item HEAVY_BOOTS;
+	public static Item HEAVY_UPGRADE_TEMPLATE;
+
+	private static final int BOOTS_TICKS = 200;
+
 	private GravityLock() {}
 
 	public static void registerEffects() {
@@ -40,6 +61,46 @@ public final class GravityLock {
 		LONG_STEADFAST_POTION = Registry.registerForHolder(
 			BuiltInRegistries.POTION, id("long_steadfast"), new Potion("steadfast", new MobEffectInstance(STEADFAST, 9600))
 		);
+	}
+
+	// Diamond values with the knockback resistance of netherite.
+	public static void registerArmorMaterials() {
+		HEAVY = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, id("heavy_boots"), new ArmorMaterial(
+			Map.of(ArmorItem.Type.BOOTS, 3), 10, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Items.IRON_INGOT),
+			List.of(new ArmorMaterial.Layer(id("heavy_boots"))), 2.0F, 0.1F));
+	}
+
+	public static void registerItems() {
+		HEAVY_BOOTS = Registry.register(BuiltInRegistries.ITEM, id("heavy_boots"),
+			new ArmorItem(HEAVY, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(33))));
+		HEAVY_UPGRADE_TEMPLATE = Registry.register(BuiltInRegistries.ITEM, id("heavy_upgrade_smithing_template"), new SmithingTemplateItem(
+			templateText("applies_to"), templateText("ingredients"),
+			Component.translatable(Util.makeDescriptionId("upgrade", id("heavy_upgrade"))).withStyle(ChatFormatting.GRAY),
+			templateText("base_slot_description"), templateText("additions_slot_description"),
+			List.of(ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots")),
+			List.of(ResourceLocation.withDefaultNamespace("item/empty_slot_ingot"))));
+	}
+
+	private static Component templateText(String part) {
+		MutableComponent text = Component.translatable(Util.makeDescriptionId("item", id("smithing_template.heavy_upgrade." + part)));
+		return part.endsWith("slot_description") ? text : text.withStyle(ChatFormatting.BLUE);
+	}
+
+	/**
+	 * Worn heavy boots give the effect as the turtle shell gives water breathing: on both sides, every tick, for 10 s, so the
+	 * icon has the normal frame and does not blink. Unlike the shell, the boots take their effect away on the tick that
+	 * they come off. Their effect has no particles, which a potion or a command effect has, so a running potion stays.
+	 */
+	public static void tickBoots(Player player) {
+		if (player.getItemBySlot(EquipmentSlot.FEET).is(HEAVY_BOOTS)) {
+			player.addEffect(new MobEffectInstance(STEADFAST, BOOTS_TICKS, 0, false, false, true));
+			return;
+		}
+		MobEffectInstance effect = player.getEffect(STEADFAST);
+		if (effect != null && effect.getAmplifier() == 0 && !effect.isVisible() && !effect.isInfiniteDuration()
+			&& effect.getDuration() <= BOOTS_TICKS) {
+			player.removeEffect(STEADFAST);
+		}
 	}
 
 	private static ResourceLocation id(String path) {

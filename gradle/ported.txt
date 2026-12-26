@@ -182,3 +182,14 @@ dev/cubism/neoforge/client/TurnedFaces.java
 dev/cubism/neoforge/client/ClientCrossing.java
 cubism.turned.mixins.json
 dev/cubism/neoforge/clienttest/ClientDriver.java
+dev/cubism/mixin/nether/NetherPortalBlockMixin.java
+dev/cubism/mixin/nether/PortalForcerMixin.java
+dev/cubism/mixin/loot/VillagerMixin.java
+data/cubism/recipe/heavy_boots.json
+data/cubism/recipe/heavy_upgrade_smithing_template.json
+assets/cubism/models/item/heavy_boots.json
+assets/cubism/models/item/heavy_upgrade_smithing_template.json
+assets/cubism/textures/item/heavy_boots.png
+assets/cubism/textures/item/heavy_upgrade_smithing_template.png
+assets/cubism/textures/models/armor/heavy_boots_layer_1.png
+dev/cubism/neoforge/test/ContentTests.java
