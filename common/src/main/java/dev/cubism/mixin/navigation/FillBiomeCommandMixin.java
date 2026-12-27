@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -48,7 +48,7 @@ public abstract class FillBiomeCommandMixin {
 		}
 		BoundingBox box = BoundingBox.fromCorners(BlockPos.containing(ca), BlockPos.containing(cb));
 		long volume = (long) box.getXSpan() * box.getYSpan() * box.getZSpan();
-		int max = level.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
+		int max = level.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
 		if (volume > max) {
 			throw TOO_BIG.create(max, volume);
 		}

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamTrackingView;
 import dev.cubism.cube.SeamLayout;
+import java.util.Queue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -48,6 +50,27 @@ public abstract class ChunkMapMixin {
 	@Shadow
 	private static void dropChunk(ServerPlayer player, ChunkPos pos) {
 		throw new AssertionError();
+	}
+
+	/** Unloads that the running pass may still take, see {@link #cubism$countUnloads}. */
+	@Unique
+	private int cubism$unloadsLeft;
+
+	/**
+	 * The unload of a chunk that still generates puts itself back in the queue. A pass that has time without end, as the
+	 * one of a closing server, then took it again and again, and the server thread never got to the tasks that finish the
+	 * chunk: the game hung on "Saving worlds". The generation of a cube is slow enough that leaving soon after a long
+	 * flight did this. A pass now takes each unload that waits at its start once.
+	 */
+	@ModifyExpressionValue(method = "processUnloads", at = @At(value = "INVOKE", target = "Ljava/util/Queue;size()I"))
+	private int cubism$countUnloads(int size) {
+		this.cubism$unloadsLeft = size;
+		return size;
+	}
+
+	@WrapOperation(method = "processUnloads", at = @At(value = "INVOKE", target = "Ljava/util/Queue;poll()Ljava/lang/Object;"))
+	private Object cubism$eachUnloadOnce(Queue<Runnable> queue, Operation<Object> original) {
+		return this.cubism$unloadsLeft-- > 0 ? original.call(queue) : null;
 	}
 
 	@Inject(method = "updateChunkTracking", at = @At("HEAD"), cancellable = true)

@@ -99,25 +99,37 @@ public abstract class MinecraftServerMixin {
 		if (pregen == null) {
 			return;
 		}
+		CubePregen.Progress progress = CubePregen.track(level, layout, CubeSettings.of(level.getChunkSource().getGenerator()));
+		progress.pregenTotal = pregen.total();
 		CubismMod.LOGGER.info("Generating {} chunk columns of the cube before the first player joins", pregen.total());
 		long start = Util.getMillis();
 		long lastLog = start;
-		while (!pregen.tick()) {
-			if (!this.isRunning()) {
-				return;
+		CubePregen.unsyncedWrites = true;
+		try {
+			while (!pregen.tick()) {
+				if (!this.isRunning()) {
+					return;
+				}
+				progress.pregenDone = pregen.done();
+				if (Util.getMillis() - lastLog > 5000L) {
+					lastLog = Util.getMillis();
+					CubismMod.LOGGER.info("Generated {} of {} chunk columns", pregen.done(), pregen.total());
+				}
+				this.nextTickTimeNanos = Util.getNanos() + 10_000_000L;
+				this.waitUntilNextTick();
 			}
-			if (Util.getMillis() - lastLog > 5000L) {
-				lastLog = Util.getMillis();
-				CubismMod.LOGGER.info("Generated {} of {} chunk columns", pregen.done(), pregen.total());
-			}
-			this.nextTickTimeNanos = Util.getNanos() + 10_000_000L;
-			this.waitUntilNextTick();
+			level.getChunkSource().chunkMap.flushWorker();
+		} finally {
+			CubePregen.unsyncedWrites = false;
 		}
+		progress.pregenDone = pregen.total();
+		progress.pregenFinished = true;
 		CubismMod.LOGGER.info("Generated {} chunk columns in {} s", pregen.total(), (Util.getMillis() - start) / 1000L);
 	}
 
 	@Inject(method = "stopServer", at = @At("TAIL"))
 	private void cubism$forgetLevels(CallbackInfo ci) {
 		SeamLayout.clearServerLevels();
+		CubePregen.stopTracking();
 	}
 }

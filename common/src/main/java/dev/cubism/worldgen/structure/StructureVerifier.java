@@ -11,22 +11,19 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.datafix.DataFixers;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.worldgen.CubeClimate;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.SeamRandomState;
 import org.slf4j.Logger;
@@ -58,18 +55,22 @@ public final class StructureVerifier {
 	private volatile boolean failed;
 
 	public StructureVerifier(
-		RegistryAccess registries, Holder<NoiseGeneratorSettings> settings, HolderGetter<NormalNoise> noises, MultiNoiseBiomeSource biomes,
+		RegistryAccess registries, Holder<NoiseGeneratorSettings> settings, HolderGetter<NormalNoise.NoiseParameters> noises, MultiNoiseBiomeSource source,
 		HolderLookup<StructureSet> sets, CubeSettings cube, long seed, StructureTemplateManager templates, LevelHeightAccessor heights
 	) {
 		this.layout = SeamLayout.of(cube);
 		this.registries = registries;
 		this.templates = templates;
 		this.heights = heights;
+		// The biome source holds the face rules of one cube, so searches with other settings must not share it.
+		var parameters = ((CubeClimate.Source) source).cubism$parameters();
+		MultiNoiseBiomeSource biomes = MultiNoiseBiomeSource.createFromList(parameters);
+		((CubeClimate.Source) biomes).cubism$setClimate(CubeClimate.of(cube, parameters, this.layout));
 		// The generator is new because it keeps the sea level of the first layout that it sees.
 		this.generator = new NoiseBasedChunkGenerator(biomes, settings);
-		RandomState random = RandomState.create(noises, seed, settings.value());
-		SeamRandomState.setUp(random, cube, this.layout, settings.value(), biomes);
-		this.state = ChunkGeneratorStructureState.createForNormal(random, seed, ChunkPos.ZERO, biomes, sets);
+		RandomState random = RandomState.create(settings.value(), noises, seed);
+		((SeamRandomState) (Object) random).cubism$enableSeams(this.layout, settings.value(), cube, seed);
+		this.state = ChunkGeneratorStructureState.createForNormal(random, seed, biomes, sets);
 		StructureMargins.register(this.state, this.layout);
 	}
 
@@ -101,8 +102,7 @@ public final class StructureVerifier {
 		}
 		try {
 			return SeamLayout.withActive(this.layout, () -> {
-				Climate.Sampler climate = this.state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
-				return FoldedStarts.startOf(set, this.generator, this.registries, this.state, this.templates, Level.OVERWORLD, this.heights, climate, chunkX, chunkZ) != null;
+				return FoldedStarts.startOf(set, this.generator, this.registries, this.state, this.templates, this.heights, chunkX, chunkZ) != null;
 			});
 		} catch (RuntimeException e) {
 			LOGGER.error("Cannot check structures with the generator, so the map shows where they can start", e);

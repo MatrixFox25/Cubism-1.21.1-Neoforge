@@ -21,4 +21,5 @@ libs/
 # Written by test runs
 logs/
 neoforge/run-clienttest/
+neoforge/run-gametest/
 neoforge/run-server/

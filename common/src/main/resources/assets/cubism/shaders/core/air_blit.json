@@ -1,0 +1,6 @@
+{
+	"vertex": "cubism:air_blit",
+	"fragment": "cubism:air_blit",
+	"samplers": [{ "name": "InSampler" }],
+	"uniforms": []
+}

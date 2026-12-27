@@ -66,7 +66,6 @@ dev/cubism/mixin/structure/ChunkGeneratorMixin.java
 dev/cubism/core/CoreCavern.java
 dev/cubism/core/CoreBlocks.java
 dev/cubism/core/BuddingBedrockBlock.java
-dev/cubism/mixin/navigation/ChunkGeneratorDistanceMixin.java
 assets/cubism/blockstates/budding_bedrock.json
 assets/cubism/models/block/budding_bedrock.json
 assets/cubism/models/item/budding_bedrock.json
@@ -179,7 +178,7 @@ dev/cubism/neoforge/clientmixin/ClientChunkCacheMixin.java
 dev/cubism/neoforge/clientmixin/LevelRendererMixin.java
 dev/cubism/neoforge/client/SeamChunks.java
 dev/cubism/neoforge/client/TurnedFaces.java
-dev/cubism/neoforge/client/ClientCrossing.java
+dev/cubism/neoforge/client/NeoForgeClientPlatform.java
 cubism.turned.mixins.json
 dev/cubism/neoforge/clienttest/ClientDriver.java
 dev/cubism/mixin/nether/NetherPortalBlockMixin.java
@@ -200,3 +199,99 @@ dev/cubism/mixin/border/LevelBorderMixin.java
 dev/cubism/mixin/border/WorldBorderMixin.java
 dev/cubism/neoforge/clientmixin/WorldBorderLevelRendererMixin.java
 dev/cubism/neoforge/test/BorderTests.java
+# Phase 9: screens and options
+dev/cubism/client/ClientConfig.java
+dev/cubism/client/gui/*.java
+dev/cubism/client/mixin/gui/AccessibilityOptionsScreenMixin.java
+dev/cubism/client/mixin/gui/EffectsInInventoryMixin.java
+dev/cubism/client/mixin/gui/LevelLoadingScreenAccessor.java
+dev/cubism/client/mixin/gui/LevelLoadingScreenMixin.java
+dev/cubism/client/mixin/gui/PresetEditorMixin.java
+dev/cubism/client/mixin/gui/WorldTabMixin.java
+dev/cubism/worldgen/CubeBiomeMap.java
+dev/cubism/worldgen/structure/CubeStructureMap.java
+dev/cubism/worldgen/structure/StructureVerifier.java
+dev/cubism/mixin/structure/SpreadingPlacementAccessor.java
+cubism.client.mixins.json
+# Phase 9: camera, flight and picking
+dev/cubism/debug/LoadTrace.java
+dev/cubism/worldgen/PlanetMap.java
+dev/cubism/client/CubeFlight.java
+dev/cubism/client/CubismClient.java
+dev/cubism/client/SeamClient.java
+dev/cubism/client/TurnableAvatarState.java
+dev/cubism/client/compat/BarrelRoll.java
+dev/cubism/client/debug/LoadTraceClient.java
+dev/cubism/client/platform/ClientPlatform.java
+dev/cubism/client/render/PlanetView.java
+dev/cubism/client/mixin/player/AvatarRendererMixin.java
+dev/cubism/client/mixin/player/CameraMixin.java
+dev/cubism/client/mixin/player/ClientAvatarStateMixin.java
+dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java
+dev/cubism/client/mixin/player/EntityPickMixin.java
+dev/cubism/client/mixin/player/GameRendererPickMixin.java
+dev/cubism/client/mixin/player/LocalPlayerMixin.java
+dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java
+dev/cubism/client/mixin/player/PlayerFlightMixin.java
+dev/cubism/client/mixin/player/RiddenRotationMixin.java
+dev/cubism/client/mixin/render/LevelEntitiesMixin.java
+dev/cubism/client/mixin/world/ClientPacketListenerMixin.java
+META-INF/services/dev.cubism.client.platform.ClientPlatform
+dev/cubism/neoforge/clienttest/ScreenDriver.java
+# Phase 9: local time
+dev/cubism/time/CubeTime.java
+dev/cubism/time/CubeTimeLevel.java
+dev/cubism/mixin/time/BrainMixin.java
+dev/cubism/mixin/time/PhantomSpawnerMixin.java
+dev/cubism/mixin/time/ServerChunkCacheMixin.java
+dev/cubism/mixin/time/ServerLevelMixin.java
+dev/cubism/mixin/time/ServerPlayerMixin.java
+# Phase 9: sky
+assets/cubism/shaders/core/air*
+assets/cubism/shaders/core/planet*
+dev/cubism/client/render/CubeSky.java
+dev/cubism/client/mixin/sky/FogRendererMixin.java
+dev/cubism/client/mixin/sky/LevelRainMixin.java
+dev/cubism/client/mixin/sky/SkyRendererMixin.java
+assets/cubism/shaders/core/clouds*
+dev/cubism/client/render/CubeClouds.java
+dev/cubism/neoforge/client/ShaderEvents.java
+# Phase 9: the light of each face and the weather
+assets/minecraft/shaders/include/light.glsl
+dev/cubism/client/render/CubeWeather.java
+dev/cubism/client/render/FaceLightmaps.java
+dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java
+dev/cubism/client/mixin/render/EntityRendererMixin.java
+dev/cubism/client/mixin/render/SectionCompilerMixin.java
+dev/cubism/client/mixin/sky/LightingMixin.java
+dev/cubism/client/mixin/sky/LightmapMixin.java
+dev/cubism/client/mixin/sky/WeatherEffectRendererMixin.java
+dev/cubism/neoforge/clientmixin/LevelRendererAccessor.java
+dev/cubism/neoforge/clientmixin/ViewAreaInvoker.java
+# Phase 9: commands, navigation, sounds, particles, carts
+dev/cubism/mixin/navigation/*.java
+dev/cubism/seam/SpreadArea.java
+dev/cubism/client/CrossingCarts.java
+dev/cubism/client/SeamParticle.java
+dev/cubism/client/mixin/navigation/*.java
+dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java
+dev/cubism/client/mixin/render/ItemPickupParticleMixin.java
+dev/cubism/client/mixin/render/ParticleEngineMixin.java
+dev/cubism/client/mixin/render/ParticleMixin.java
+dev/cubism/client/mixin/world/ClientLevelMixin.java
+dev/cubism/client/mixin/world/SoundEngineMixin.java
+# Phase 9: trades, gifts and drops
+dev/cubism/loot/ExtraItemSources.java
+dev/cubism/mixin/loot/WanderingTraderMixin.java
+data/minecraft/loot_table/**
+assets/cubism/textures/mob_effect/steadfast.png
+data/cubism/tags/item/repairs_heavy_boots.json
+dev/cubism/neoforge/test/CommandTests.java
+# Phase 9: face shades, hoodoos and icebergs at edges, faster pre-generation
+dev/cubism/client/render/CubeShade.java
+dev/cubism/client/mixin/render/BlockModelLighterMixin.java
+dev/cubism/client/mixin/render/AmbientOcclusionFaceMixin.java
+dev/cubism/mixin/worldgen/ChunkGeneratorBiomesMixin.java
+dev/cubism/mixin/worldgen/MaterialSystemMixin.java
+dev/cubism/mixin/worldgen/RegionFileStorageMixin.java
+dev/cubism/mixin/worldgen/StretchedAnchorMixin.java

@@ -25,7 +25,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.CloneCommands;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,12 +33,10 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -111,7 +108,7 @@ public abstract class CloneCommandsMixin {
 	@Inject(method = "clone", at = @At("HEAD"), cancellable = true)
 	private static void cubism$cloneOnCube(
 		CommandSourceStack source, @Coerce Object begin, @Coerce Object end, @Coerce Object destination,
-		Predicate<BlockInWorld> filter, @Coerce Enum<?> mode, boolean strict, CallbackInfoReturnable<Integer> cir
+		Predicate<BlockInWorld> filter, @Coerce Enum<?> mode, CallbackInfoReturnable<Integer> cir
 	) throws CommandSyntaxException {
 		ServerLevel level = ((CloneTargetAccessor) begin).cubism$dimension();
 		if (((CloneTargetAccessor) end).cubism$dimension() != level || ((CloneTargetAccessor) destination).cubism$dimension() != level) {
@@ -126,7 +123,7 @@ public abstract class CloneCommandsMixin {
 		}
 		BoundingBox from = BoundingBox.fromCorners(a, b);
 		long count = (long) from.getXSpan() * from.getYSpan() * from.getZSpan();
-		int max = level.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
+		int max = level.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
 		if (count > max) {
 			throw TOO_BIG.create(max, count);
 		}
@@ -176,13 +173,11 @@ public abstract class CloneCommandsMixin {
 			CompoundTag data = null;
 			DataComponentMap components = null;
 			if (entity != null) {
-				TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, source.registryAccess());
-				entity.saveCustomOnly(output);
-				data = output.buildResult();
+				data = entity.saveCustomOnly(source.registryAccess());
 				components = entity.components();
 			}
 			Copied copied = new Copied(src, dst, state, data, components);
-			(state.isSolidRender() ? solid : rest).add(copied);
+			(state.isSolidRender(level, src) ? solid : rest).add(copied);
 		}
 		if (solid.isEmpty() && rest.isEmpty()) {
 			throw FAILED.create();
@@ -211,15 +206,13 @@ public abstract class CloneCommandsMixin {
 			level.setBlock(copied.to(), copied.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			BlockEntity entity = copied.data() == null ? null : level.getBlockEntity(copied.to());
 			if (entity != null) {
-				entity.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), copied.data()));
+				entity.loadCustomOnly(copied.data(), level.registryAccess());
 				entity.setComponents(copied.components());
 				entity.setChanged();
 			}
 		}
-		if (!strict) {
-			for (Copied copied : all) {
-				level.updateNeighborsAt(copied.to(), copied.state().getBlock(), null);
-			}
+		for (Copied copied : all) {
+			level.blockUpdated(copied.to(), copied.state().getBlock());
 		}
 		int cloned = all.size();
 		source.sendSuccess(() -> Component.translatable("commands.clone.success", cloned), true);

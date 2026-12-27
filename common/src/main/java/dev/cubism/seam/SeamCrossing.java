@@ -626,4 +626,10 @@ public final class SeamCrossing {
 	private static final double FREE_STEP = 0.05;
 	private static final double FREE_SEARCH = 1.0;
 	private static final Direction[] FREE_ORDER = {Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+
+	/** The feet of {@code entity} at {@code feet} moved by the face motion {@code m} about its middle, as {@link #turned} turns a body. */
+	public static Vec3 turnedFeet(int[] m, Entity entity, Vec3 feet) {
+		double halfHeight = entity.getBbHeight() / 2.0;
+		return SeamInteraction.move(m, feet.add(0.0, halfHeight, 0.0)).subtract(0.0, halfHeight, 0.0);
+	}
 }

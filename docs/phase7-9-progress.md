@@ -1,19 +1,17 @@
 # Phases 7 to 9: what is done
 
-State on 2026-12-26. None of these three phases is complete.
+State on 2026-12-26. The code of the three phases is written. Much of it is not tested in play, see each part.
 
 ## Phase 7: crossing
 
 Done on the server: gravity, the Steadfast lock, crossing for players, mobs, items and minecarts, and item use across an
 edge. Game tests cover an item, a mob, an arrow and a minecart.
 
-Done on the client: a new, small crossing for the local player (`ClientCrossing`). It makes the same decision as the
-server and eases the view roll.
+Done on the client: `ClientPacketListenerMixin` replaces the small `ClientCrossing` of the first builds with the upstream
+crossing, and `CubeFlight`, the edge camera, picking, particles, sounds and minecarts over the gap at an edge are ported.
 
-Not done: client particles, flight handling, and the upstream camera easing (`CubeFlight`).
-
-Not tested: sprinting, jumping, swimming, climbing, riding and gliding over an edge; XP, falling blocks, boats and
-tridents; two clients at once.
+The client test walks and flies over an edge. Not tested: swimming, climbing, riding and gliding over an edge; XP, falling
+blocks, boats and tridents; two clients at once.
 
 ### A dedicated server with delay
 
@@ -52,7 +50,12 @@ warning in play, a moving border, the Nether, and the drawing with Fabulous grap
 `TurnedFaces` and `ClientChunkCacheMixin` are new code for the 1.21.1 renderer, not a port of `SeamRenderer`. The faces
 next to the camera are drawn turned, with their entities and block entities.
 
-Not done: the sky and planet view, clouds, fog and lightmaps for the cube, and shaders.
+`CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
+1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
+A shader pack or a mod with its own terrain renderer does not know it (Phase 10).
+
+The stepped bands in the sky far below an edge, where no terrain is loaded, come from the 48 steps of the air shader,
+whose code is that of upstream.
 
 Known limits of the turned faces:
 
@@ -66,8 +69,24 @@ Known limits of the turned faces:
 Done: Nether portals keep the face, Steadfast potions brew, Heavy Boots and their template work, and a level 2 armorer
 offers the template. Game tests cover each.
 
-Not done: the Customize screens, preview and loading view; commands, F3, compass, eyes of ender and clock with cube
-coordinates; the extra item sources (trade and loot additions); the cube's own day and time.
+Also done: the Customize screens with preview, presets, flat layers and loading view; the mod settings; commands, F3,
+compass and eyes of ender with cube coordinates; the extra item sources; the local time of each face with sleep and mob
+spawns; hoodoos and icebergs that end at an edge.
+
+Ores and other features at an absolute height now follow the stretched layers of the cube (`StretchedAnchorMixin`). The
+first builds left this out, so chunks that they generated have those ores at their vanilla heights.
+
+Game tests cover `/fill`, `/clone`, `/fillbiome`, relative positions, the eye of ender, the local time, the trades and the
+loot tables. Not tested: `/spreadplayers`, `/locate` and `/forceload add` with cube coordinates, sleeping, and the extra trades
+and drops in play.
+
+Not ported: the debug tools of upstream (`DebugLight`, `DebugTrace`, `StructureAudit`). Minecarts of the experimental
+physics, the nautilus and its armor trims do not exist in 1.21.1.
+
+### A server that never stopped
+
+Leaving a world while chunks still generated could hang on "Saving worlds": the unload of such a chunk put itself back in
+the queue that the server thread emptied. `ChunkMapMixin` now takes each waiting unload once in a pass.
 
 ## How the client was checked
 
@@ -77,7 +96,7 @@ coordinates; the extra item sources (trade and loot additions); the cube's own d
 
 `ClientDriver` makes a new cube world, builds a floor that ends at an edge and a wall on the next face, walks over the
 edge and back, saves screenshots in `neoforge/run-clienttest/screenshots` and quits. It needs a display (the runs here
-used Xvfb with software rendering). It does not judge the screenshots: look at them. In the runs here the player
+used Xvfb with software rendering, later ones a Windows desktop). It does not judge the screenshots: look at them. In the runs here the player
 crossed from the up face to the east face and back, and the wall, a chest area and terrain of the east face showed
 turned down the side of the cube.
 
@@ -86,3 +105,6 @@ To walk on a running server instead, with a player named `Dev` that is an operat
 ```bash
 ./gradlew :neoforge:runClientTest -Pjoin=127.0.0.1:25565
 ```
+
+`runGameTestServer` starts from a new world in `neoforge/run-gametest`. With the world of the last run, the redstone tests
+found the contraptions of that run and failed.

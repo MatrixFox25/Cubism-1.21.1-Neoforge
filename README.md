@@ -7,9 +7,10 @@ This project is not made or supported by Coolpick. Report problems with it here,
 
 ## Status
 
-**Work in progress, an early test build.** A server with `level-type=cubism\:cube` generates the six faces of a Tiny
-cube. Blocks, redstone, fluids and light work across the edges, entities and players cross them, and the client draws
-the next faces. The sky and planet view, the Customize screens and the cube commands are missing, and
+**Work in progress, a test build.** The six faces generate, blocks, redstone, fluids and light work across the edges, and
+entities and players cross them with their gravity. The client draws the next faces, the sky with its own time of day on
+each face, and the planet from space. The Customize screens, the mod settings, cube coordinates in commands and F3, and
+the extra item sources are ported. Support for other mods (Sodium, Iris, Distant Horizons, Voxy, minimaps) is not, and
 much is untested. See [docs/phase7-9-progress.md](docs/phase7-9-progress.md), [PORTING-PLAN.md](PORTING-PLAN.md) for
 the phases and [PORTING.md](PORTING.md) for the state of each file.
 

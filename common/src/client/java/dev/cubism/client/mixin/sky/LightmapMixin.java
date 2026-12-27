@@ -1,33 +1,42 @@
 package dev.cubism.client.mixin.sky;
 
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.cubism.client.render.FaceLightmaps;
-import net.minecraft.client.renderer.Lightmap;
-import net.minecraft.client.renderer.state.LightmapRenderState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Lightmap.class)
+/** Each face of the cube has its own lightmap, see {@link FaceLightmaps}. */
+@Mixin(LightTexture.class)
 public abstract class LightmapMixin {
-	@Shadow @Final private GpuTexture texture;
+	@Shadow
+	private boolean updateLightTexture;
+	@Shadow
+	@Final
+	private NativeImage lightPixels;
+	@Shadow
+	@Final
+	private Minecraft minecraft;
 
-	/** Each lightmap is copied into the stacked one of the faces, see {@link FaceLightmaps#rendered}. */
-	@ModifyArg(
-		method = "<init>",
-		at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTexture(Ljava/lang/String;ILcom/mojang/renderpearl/api/GpuFormat;IIII)Lcom/mojang/renderpearl/api/textures/GpuTexture;"),
-		index = 1
-	)
-	private int cubism$copySource(int usage) {
-		return usage | GpuTexture.USAGE_COPY_SRC;
+	@WrapMethod(method = "updateLightTexture")
+	private void cubism$faces(float partialTicks, Operation<Void> original) {
+		if (!this.updateLightTexture || !FaceLightmaps.update(this.minecraft.level, this.lightPixels, () -> {
+			this.updateLightTexture = true;
+			original.call(partialTicks);
+		})) {
+			original.call(partialTicks);
+		}
 	}
 
-	@Inject(method = "render", at = @At("TAIL"))
-	private void cubism$faces(LightmapRenderState state, CallbackInfo ci) {
-		FaceLightmaps.rendered(this.texture);
+	@Inject(method = "turnOnLightLayer", at = @At("TAIL"))
+	private void cubism$bindFaces(CallbackInfo ci) {
+		FaceLightmaps.bind();
 	}
 }

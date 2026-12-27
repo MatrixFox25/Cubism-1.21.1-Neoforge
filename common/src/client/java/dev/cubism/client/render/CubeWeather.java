@@ -1,17 +1,19 @@
 package dev.cubism.client.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.cubism.seam.SeamInteraction;
 import dev.cubism.cube.SeamLayout;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.WeatherEffectRenderer;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
-
+import dev.cubism.seam.SeamInteraction;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Rain and snow of the cube. Vanilla puts its weather columns around the camera on the camera face only. Here the
@@ -30,7 +32,71 @@ public final class CubeWeather {
 	/** The faces turn into each other about the center of the local block (0, 0, 0), as the seam motion does. */
 	private static final double CENTER = 0.5;
 
+	/** A column of rain or snow over a block, as WeatherEffectRenderer.ColumnInstance of 26.3. */
+	public record Column(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {}
+
 	private CubeWeather() {}
+
+	/** Gathers the columns of the camera face and of the neighbor faces near the camera. */
+	public static void gather(ClientLevel level, SeamLayout layout, Vec3 cameraPos, int radius, int ticks, float partialTicks, List<Column> rain, List<Column> snow) {
+		int cameraFace = layout.regionOfX(Mth.floor(cameraPos.x));
+		for (int face = 0; face < SeamLayout.FACES.length; face++) {
+			int[] motion = layout.motion(cameraFace, face);
+			// The opposite face has its rotation entry Y at -1.
+			if (face != cameraFace && motion[4] == -1) {
+				continue;
+			}
+			Vec3 camera = face == cameraFace ? cameraPos : SeamInteraction.move(motion, cameraPos);
+			if (face != cameraFace && !reaches(layout, face, camera, radius)) {
+				continue;
+			}
+			List<Column> faceRain = new ArrayList<>();
+			List<Column> faceSnow = new ArrayList<>();
+			vanillaColumns(level, camera, radius, ticks, partialTicks, faceRain, faceSnow);
+			fitColumns(level, layout, faceRain, camera, radius);
+			fitColumns(level, layout, faceSnow, camera, radius);
+			rain.addAll(faceRain);
+			snow.addAll(faceSnow);
+		}
+	}
+
+	/** The columns that LevelRenderer.renderSnowAndRain draws around a camera position. */
+	private static void vanillaColumns(ClientLevel level, Vec3 camera, int radius, int ticks, float partialTicks, List<Column> rain, List<Column> snow) {
+		int cameraX = Mth.floor(camera.x);
+		int cameraY = Mth.floor(camera.y);
+		int cameraZ = Mth.floor(camera.z);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int z = cameraZ - radius; z <= cameraZ + radius; z++) {
+			for (int x = cameraX - radius; x <= cameraX + radius; x++) {
+				Biome biome = level.getBiome(pos.set(x, cameraY, z)).value();
+				if (!biome.hasPrecipitation()) {
+					continue;
+				}
+				int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+				int bottom = Math.max(cameraY - radius, ground);
+				int top = Math.max(cameraY + radius, ground);
+				if (bottom == top) {
+					continue;
+				}
+				RandomSource random = RandomSource.create(x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761);
+				Biome.Precipitation kind = biome.getPrecipitationAt(pos.set(x, bottom, z));
+				int light = LevelRenderer.getLightColor(level, pos.set(x, Math.max(ground, cameraY), z));
+				if (kind == Biome.Precipitation.RAIN) {
+					int phase = x * x * 3121 + x * 45238971 + z * z * 418711 + z * 13761 & 0xFF;
+					float speed = 3.0F + random.nextFloat();
+					rain.add(new Column(x, z, bottom, top, 0.0F, -((ticks & 131071) + phase + partialTicks) / 32.0F * speed % 32.0F, light));
+				} else if (kind == Biome.Precipitation.SNOW) {
+					float time = ticks + partialTicks;
+					float fall = -((ticks & 511) + partialTicks) / 512.0F;
+					float u = (float) (random.nextDouble() + time * 0.01 * (float) random.nextGaussian());
+					float v = (float) (random.nextDouble() + time * (float) random.nextGaussian() * 0.001);
+					int sky = ((light >> 16 & 0xFFFF) * 3 + 240) / 4;
+					int block = ((light & 0xFFFF) * 3 + 240) / 4;
+					snow.add(new Column(x, z, bottom, top, u, fall + v, block | sky << 16));
+				}
+			}
+		}
+	}
 
 	/** True when a neighbor face can have columns within the weather radius of the camera. */
 	public static boolean reaches(SeamLayout layout, int face, Vec3 cameraInFace, int radius) {
@@ -45,12 +111,12 @@ public final class CubeWeather {
 	 * through the center of its block at the camera height. Columns that are outside the wedge there belong to a
 	 * neighbor face and go. A leaning column runs from the top of vanilla down its path, to the first block.
 	 */
-	public static void fitColumns(ClientLevel level, SeamLayout layout, List<WeatherEffectRenderer.ColumnInstance> columns, Vec3 camera, int radius) {
+	public static void fitColumns(ClientLevel level, SeamLayout layout, List<Column> columns, Vec3 camera, int radius) {
 		int face = layout.regionOfX(Mth.floor(camera.x));
 		int anchorY = Mth.floor(camera.y);
-		ListIterator<WeatherEffectRenderer.ColumnInstance> iterator = columns.listIterator();
+		ListIterator<Column> iterator = columns.listIterator();
 		while (iterator.hasNext()) {
-			WeatherEffectRenderer.ColumnInstance column = iterator.next();
+			Column column = iterator.next();
 			double x = column.x() + 0.5;
 			double z = column.z() + 0.5;
 			if (!open(level, layout, face, x, anchorY, z, false)) {
@@ -74,7 +140,7 @@ public final class CubeWeather {
 				}
 				bottom--;
 			}
-			iterator.set(new WeatherEffectRenderer.ColumnInstance(
+			iterator.set(new Column(
 				column.x(), column.z(), bottom, top, column.uOffset(), column.vOffset(), column.lightCoords()
 			));
 		}
@@ -106,7 +172,7 @@ public final class CubeWeather {
 
 	/** Adds the quads of the columns of all faces, in the order of the list, as vanilla does. */
 	public static void addColumns(
-		VertexConsumer builder, SeamLayout layout, List<WeatherEffectRenderer.ColumnInstance> columns, Vec3 cameraPos, float maxAlpha, int radius,
+		VertexConsumer builder, SeamLayout layout, List<Column> columns, Vec3 cameraPos, float maxAlpha, int radius,
 		float intensity
 	) {
 		int cameraFace = layout.regionOfX(Mth.floor(cameraPos.x));
@@ -114,7 +180,7 @@ public final class CubeWeather {
 		int lastFace = -1;
 		int[] toCamera = null;
 		Vec3 camera = cameraPos;
-		for (WeatherEffectRenderer.ColumnInstance column : columns) {
+		for (Column column : columns) {
 			int face = layout.faceIndexAt(column.x());
 			if (face != lastFace) {
 				lastFace = face;
@@ -128,7 +194,7 @@ public final class CubeWeather {
 			double relativeZ = column.z() + 0.5 - camera.z;
 			float distanceSq = (float) (relativeX * relativeX + relativeZ * relativeZ);
 			float alpha = Mth.lerp(Math.min(distanceSq / radiusSq, 1.0F), maxAlpha, 0.5F) * intensity;
-			int color = ARGB.white(alpha);
+			int color = Mth.clamp((int) (alpha * 255.0F), 0, 255) << 24 | 0xFFFFFF;
 			// The quad faces the camera, as in vanilla.
 			double length = Math.sqrt(distanceSq);
 			double halfX = length > 1.0E-4 ? -relativeZ / length / 2.0 : 0.5;

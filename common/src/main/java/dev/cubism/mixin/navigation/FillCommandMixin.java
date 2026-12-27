@@ -10,10 +10,11 @@ import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.commands.FillCommand;
+import net.minecraft.server.commands.SetBlockCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,8 +29,9 @@ public abstract class FillCommandMixin {
 	/** The last box made in cube coordinates on this thread: {@code fillBlocks} gets it right after it is made. */
 	@Unique private static final ThreadLocal<@Nullable BoundingBox> CUBE_BOX = new ThreadLocal<>();
 
+	// Every command lambda that reads two corners. The compiler numbers them, so they have no stable names.
 	@WrapOperation(
-		method = {"lambda$wrapWithMode$0", "lambda$wrapWithMode$1", "lambda$wrapWithMode$2", "lambda$wrapWithMode$3", "lambda$wrapWithMode$4", "lambda$register$4", "lambda$register$9"},
+		method = "/^lambda\\$register\\$\\d+$/",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/BoundingBox;fromCorners(Lnet/minecraft/core/Vec3i;Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;"),
 		require = 7
 	)
@@ -60,8 +62,8 @@ public abstract class FillCommandMixin {
 	}
 
 	/** The hollow and outline modes find the sides of the box by position, so they get the cube position. */
-	@WrapOperation(method = "fillBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/commands/FillCommand$Filter;filter(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/core/BlockPos;Lnet/minecraft/commands/arguments/blocks/BlockInput;Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/commands/arguments/blocks/BlockInput;"))
-	private static BlockInput cubism$filterInCube(FillCommand.Filter filter, BoundingBox box, BlockPos pos, BlockInput input, ServerLevel level, Operation<BlockInput> original) {
+	@WrapOperation(method = "fillBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/commands/SetBlockCommand$Filter;filter(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/core/BlockPos;Lnet/minecraft/commands/arguments/blocks/BlockInput;Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/commands/arguments/blocks/BlockInput;"))
+	private static BlockInput cubism$filterInCube(SetBlockCommand.Filter filter, BoundingBox box, BlockPos pos, BlockInput input, ServerLevel level, Operation<BlockInput> original) {
 		SeamLayout layout = box == CUBE_BOX.get() ? SeamLayout.of(level) : null;
 		Vec3 cube = layout == null ? null : layout.storageToCube(Vec3.atCenterOf(pos));
 		return original.call(filter, box, cube == null ? pos : BlockPos.containing(cube), input, level);

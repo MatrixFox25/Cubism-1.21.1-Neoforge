@@ -9,7 +9,7 @@ import net.minecraft.server.commands.SpreadPlayersCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,17 +35,17 @@ public abstract class SpreadPlayersCommandMixin {
 
 	@WrapOperation(
 		method = "setPlayerPositions",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z")
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z")
 	)
 	private static boolean cubism$teleportOntoFace(
-		Entity entity, ServerLevel level, double x, double y, double z, Set<Relative> relatives, float yRot, float xRot,
-		boolean resetCamera, Operation<Boolean> original
+		Entity entity, ServerLevel level, double x, double y, double z, Set<RelativeMovement> relatives, float yRot, float xRot,
+		Operation<Boolean> original
 	) {
 		Vec3 column = SpreadArea.column(x, z);
 		if (column != null) {
 			x = column.x;
 			z = column.z;
 		}
-		return original.call(entity, level, x, y, z, relatives, yRot, xRot, resetCamera);
+		return original.call(entity, level, x, y, z, relatives, yRot, xRot);
 	}
 }

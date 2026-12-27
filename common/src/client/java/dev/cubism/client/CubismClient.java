@@ -1,9 +1,6 @@
 package dev.cubism.client;
 
-import dev.cubism.client.debug.DebugLight;
 import dev.cubism.client.debug.LoadTraceClient;
-import dev.cubism.client.render.CubeSky;
-import dev.cubism.client.render.SeamRenderer;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.debug.LoadTrace;
 import dev.cubism.network.CubeNetworking;
@@ -30,7 +27,6 @@ public final class CubismClient {
 
 	public static void init() {
 		LoadTrace.enabled |= ClientConfig.traceLoads;
-		CubeSky.init();
 	}
 
 	/** The client commands. Each loader has its own command source, so {@code feedback} prints a line to it. */
@@ -43,37 +39,6 @@ public final class CubismClient {
 			feedback.accept(context.getSource(), Component.literal("Tracing to logs/cubism-load-*.log"));
 			return 1;
 		})));
-		if (ClientConfig.debugCommands) {
-			dispatcher.register(LiteralArgumentBuilder.<S>literal("cubelight").executes(context -> DebugLight.print()));
-			dispatcher.register(LiteralArgumentBuilder.<S>literal("cubedh").then(LiteralArgumentBuilder.<S>literal("only").then(
-				RequiredArgumentBuilder.<S, Integer>argument("face", IntegerArgumentType.integer(-1, 5)).executes(context -> {
-					ClientConfig.dhOnly = IntegerArgumentType.getInteger(context, "face");
-					return 1;
-				}))).then(LiteralArgumentBuilder.<S>literal("clip").then(
-				RequiredArgumentBuilder.<S, Integer>argument("mode", IntegerArgumentType.integer(0, 3)).executes(context -> {
-					ClientConfig.dhClip = IntegerArgumentType.getInteger(context, "mode");
-					return 1;
-				}))));
-			dispatcher.register(LiteralArgumentBuilder.<S>literal("cubevoxy").then(LiteralArgumentBuilder.<S>literal("hide").then(
-				RequiredArgumentBuilder.<S, Integer>argument("mode", IntegerArgumentType.integer(0, 2)).executes(context -> {
-					ClientConfig.voxyHide = IntegerArgumentType.getInteger(context, "mode");
-					return 1;
-				}))).then(LiteralArgumentBuilder.<S>literal("only").then(
-				RequiredArgumentBuilder.<S, Integer>argument("face", IntegerArgumentType.integer(-1, 6)).executes(context -> {
-					ClientConfig.voxyOnly = IntegerArgumentType.getInteger(context, "face");
-					return 1;
-				}))).then(LiteralArgumentBuilder.<S>literal("voxel").then(RequiredArgumentBuilder.<S, Integer>argument("x", IntegerArgumentType.integer())
-				.then(RequiredArgumentBuilder.<S, Integer>argument("y", IntegerArgumentType.integer()).then(RequiredArgumentBuilder.<S, Integer>argument("z", IntegerArgumentType.integer())
-				.executes(context -> {
-					// Logged too, so that the lines can be read back from the log.
-					for (String line : dev.cubism.client.compat.voxy.VoxyFaces.describe(IntegerArgumentType.getInteger(context, "x"),
-						IntegerArgumentType.getInteger(context, "y"), IntegerArgumentType.getInteger(context, "z"))) {
-						feedback.accept(context.getSource(), Component.literal(line));
-						org.slf4j.LoggerFactory.getLogger("cubism").info("cubevoxy voxel {}", line);
-					}
-					return 1;
-				}))))));
-		}
 	}
 
 	/** The reason to leave a server whose payloads have another format, or null when they match. */
@@ -113,7 +78,6 @@ public final class CubismClient {
 
 	/** The seam chunks of the old level are of another cube, or of none. */
 	public static void onLevelChange(ClientLevel level) {
-		SeamRenderer.clear();
 		SeamClient.layout = SeamLayout.of(level);
 	}
 
@@ -130,7 +94,6 @@ public final class CubismClient {
 		SeamClient.layout = null;
 		SeamClient.seam = null;
 		SeamLayout.setClient(null);
-		SeamRenderer.clear();
 		// The disconnect comes on a network thread, which has no GL context to free the mesh with: the game aborted.
 		Minecraft.getInstance().execute(dev.cubism.client.render.PlanetView::clear);
 	}
@@ -139,7 +102,7 @@ public final class CubismClient {
 	public static void takeRequestedScreenshot(Minecraft client) {
 		File request = new File(client.gameDirectory, "screenshot.request");
 		if (request.delete()) {
-			Screenshot.grab(client, false);
+			Screenshot.grab(client.gameDirectory, client.getMainRenderTarget(), message -> {});
 		}
 	}
 }

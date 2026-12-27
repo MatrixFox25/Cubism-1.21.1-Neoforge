@@ -9,6 +9,8 @@ import dev.cubism.seam.SeamContact;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamStates;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.time.CubeTime;
+import dev.cubism.time.CubeTimeLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,7 +38,53 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
-public abstract class LevelMixin implements BlockAndTintGetter, SignalGetter {
+public abstract class LevelMixin implements CubeTimeLevel, BlockAndTintGetter, SignalGetter {
+	@Shadow
+	private int skyDarken;
+
+	@Unique
+	private CubeTime.@Nullable State cubism$cubeTime;
+
+	@Inject(method = "<init>", at = @At("TAIL"))
+	private void cubism$attachTime(CallbackInfo ci) {
+		CubeTime.attach((Level) (Object) this);
+	}
+
+	@Override
+	public CubeTime.@Nullable State cubism$cubeTime() {
+		return this.cubism$cubeTime;
+	}
+
+	@Override
+	public void cubism$setCubeTime(CubeTime.State state) {
+		this.cubism$cubeTime = state;
+	}
+
+	@Override
+	public int cubism$skyDarken() {
+		return this.skyDarken;
+	}
+
+	@Override
+	public void cubism$setSkyDarken(int skyDarken) {
+		this.skyDarken = skyDarken;
+	}
+
+	/** The sky, the fog, the light, clocks and daylight detectors of vanilla all read the time of day here. */
+	public float getTimeOfDay(float partialTicks) {
+		CubeTime.State time = this.cubism$cubeTime;
+		Level level = (Level) (Object) this;
+		// Without the time of a cube, the body of LevelTimeAccess.getTimeOfDay.
+		return time == null ? level.dimensionType().timeOfDay(level.dayTime()) : CubeTime.timeOfDay(level, time);
+	}
+
+	/** A daylight detector reads the sky of its own face. */
+	@WrapOperation(method = "tickBlockEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/TickingBlockEntity;tick()V"))
+	private void cubism$tickAtLocalTime(TickingBlockEntity ticker, Operation<Void> original) {
+		BlockPos pos = ticker.getPos();
+		CubeTime.at((Level) (Object) this, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, () -> original.call(ticker));
+	}
+
 	/**
 	 * A redstone signal read at a position outside its wedge is the signal of the block of the face that owns it,
 	 * toward the direction turned into that face. Read through the turned state, a repeater, a lever or dust across

@@ -1,5 +1,10 @@
 package dev.cubism.worldgen;
 
+import dev.cubism.mixin.tracking.ChunkMapAccessor;
+import net.minecraft.Util;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 import dev.cubism.cube.SeamLayout;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.Direction;
@@ -15,15 +20,18 @@ import java.util.Comparator;
 import java.util.Deque;
 
 /**
- * Generates the chunks of the cube, or of the spawn face and its rim, before the first player joins. Upstream also
- * reports the state of every chunk to its loading screen, which returns with the screens.
+ * Generates the chunks of the cube, or of the spawn face and its rim, before the first player joins. It also records
+ * the generation status of every chunk column of the cube, which the loading screen of the same game draws.
  */
 public final class CubePregen {
 	private static final TicketType<ChunkPos> TICKET = TicketType.create("cubism_pregen", Comparator.comparingLong(ChunkPos::toLong));
 	private static final int IN_FLIGHT = 96;
 	/** A larger cube is too many chunks to generate in advance. */
 	public static final int MAX_DIAMETER_CHUNKS = 128;
-	private static final int SPAWN_FACE_MARGIN = 4;
+	/** Chunks past each edge of the spawn face that {@link CubeSettings.Pregen#SPAWN_FACE} also generates. */
+	public static final int SPAWN_FACE_MARGIN = 4;
+
+	private static volatile @Nullable Progress progress;
 
 	private final ServerLevel level;
 	private final long[] order;
@@ -31,13 +39,48 @@ public final class CubePregen {
 	private int next;
 	private int done;
 
+	/**
+	 * True while pre-generation runs. Region files opened then do not sync each write to the disk. On Windows, vanilla
+	 * syncs every chunk write, and the about 10000 writes of a pre-generation took more than a minute. The writes are
+	 * flushed to the disk when pre-generation ends. The files stay open without the sync until the server closes them,
+	 * as on Linux and macOS, where vanilla does not sync.
+	 */
+	public static volatile boolean unsyncedWrites;
+
 	private CubePregen(ServerLevel level, long[] order) {
 		this.level = level;
 		this.order = order;
 	}
 
-	public static CubePregen start(ServerLevel level, SeamLayout layout, CubeSettings settings, ChunkPos spawn) {
-		if (settings.pregen() == CubeSettings.Pregen.OFF || settings.diameterChunks() > MAX_DIAMETER_CHUNKS) {
+	public static boolean supports(CubeSettings settings) {
+		return settings.diameterChunks() <= MAX_DIAMETER_CHUNKS;
+	}
+
+	/** Starts recording the chunk status of a new cube level for the loading screen. */
+	public static Progress track(ServerLevel level, SeamLayout layout, CubeSettings settings) {
+		Progress tracked = new Progress(level, layout, settings);
+		progress = tracked;
+		return tracked;
+	}
+
+	public static void stopTracking() {
+		progress = null;
+	}
+
+	public static @Nullable Progress progress() {
+		return progress;
+	}
+
+	/** Columns that a new world with these settings generates first. */
+	public static int count(CubeSettings settings) {
+		if (settings.pregen() == CubeSettings.Pregen.OFF || !supports(settings)) {
+			return 0;
+		}
+		return columns(SeamLayout.of(settings), settings.pregen(), settings.spawnFaceIndex()).length;
+	}
+
+	public static @Nullable CubePregen start(ServerLevel level, SeamLayout layout, CubeSettings settings, ChunkPos spawn) {
+		if (settings.pregen() == CubeSettings.Pregen.OFF || !supports(settings)) {
 			return null;
 		}
 		return new CubePregen(level, columns(layout, settings.pregen(), layout.faceIndexAt(spawn.getMiddleBlockX())));
@@ -154,6 +197,10 @@ public final class CubePregen {
 			}
 			chunks.removeRegionTicket(TICKET, pos, 0, pos);
 			this.done++;
+			Progress tracked = progress;
+			if (tracked != null) {
+				tracked.markFull(pos);
+			}
 			return true;
 		});
 		while (this.inFlight.size() < IN_FLIGHT && this.next < this.order.length) {
@@ -164,5 +211,77 @@ public final class CubePregen {
 		// Applies the tickets and unloads the finished chunks.
 		chunks.tick(() -> true, false);
 		return this.done == this.order.length;
+	}
+
+	/** Highest generation status seen for each chunk column of the cube, by face. */
+	public static final class Progress {
+		private static final long POLL_INTERVAL_MS = 100L;
+		private final ServerLevel level;
+		public final SeamLayout layout;
+		public final CubeSettings settings;
+		public final int side;
+		/** {@link ChunkStatus#getIndex} plus one, 0 for a column that has not started. */
+		private final byte[][] status;
+		/** Columns of the pre-generation that are generated, for the percentage. Total is 0 when the world has none. */
+		public volatile int pregenDone;
+		public volatile int pregenTotal;
+		/** Set when every column is done. The cube on the loading screen turns back then. */
+		public volatile boolean pregenFinished;
+		private long lastPoll;
+
+		private Progress(ServerLevel level, SeamLayout layout, CubeSettings settings) {
+			this.level = level;
+			this.layout = layout;
+			this.settings = settings;
+			this.side = layout.spacing / 16;
+			this.status = new byte[SeamLayout.FACES.length][this.side * this.side];
+		}
+
+		/**
+		 * Reads the status of every column that has a chunk holder. The loading screen calls it on the render thread. It
+		 * reads the chunk holders that the server shows to other threads, so it also runs while the server thread waits.
+		 */
+		public void poll() {
+			long now = Util.getMillis();
+			if (now - this.lastPoll < POLL_INTERVAL_MS) {
+				return;
+			}
+			this.lastPoll = now;
+			var holders = ((ChunkMapAccessor) this.level.getChunkSource().chunkMap).cubism$visibleChunkMap();
+			int minZ = Math.floorDiv(-this.layout.spacing / 2, 16);
+			for (int face = 0; face < this.status.length; face++) {
+				int minX = Math.floorDiv(this.layout.offsetX(face) - this.layout.spacing / 2, 16);
+				byte[] faceStatus = this.status[face];
+				for (int i = 0; i < this.side; i++) {
+					for (int j = 0; j < this.side; j++) {
+						ChunkHolder holder = holders.get(ChunkPos.asLong(minX + i, minZ + j));
+						ChunkStatus latest = holder == null ? null : holder.getLatestStatus();
+						if (latest != null) {
+							int index = i * this.side + j;
+							faceStatus[index] = (byte) Math.max(faceStatus[index], latest.getIndex() + 1);
+						}
+					}
+				}
+			}
+		}
+
+		/** Records a finished column. A chunk can reach full status and unload between two polls. */
+		void markFull(ChunkPos pos) {
+			int face = this.layout.faceIndexAt(pos.getMiddleBlockX());
+			int i = pos.x - Math.floorDiv(this.layout.offsetX(face) - this.layout.spacing / 2, 16);
+			int j = pos.z - Math.floorDiv(-this.layout.spacing / 2, 16);
+			if (i >= 0 && j >= 0 && i < this.side && j < this.side) {
+				this.status[face][i * this.side + j] = (byte) (ChunkStatus.FULL.getIndex() + 1);
+			}
+		}
+
+		/** Status of the column at offset ({@code i}, {@code j}) chunks from the low corner of a face region, or null. */
+		public @Nullable ChunkStatus get(int face, int i, int j) {
+			if (i < 0 || j < 0 || i >= this.side || j >= this.side) {
+				return null;
+			}
+			int value = this.status[face][i * this.side + j];
+			return value == 0 ? null : ChunkStatus.getStatusList().get(value - 1);
+		}
 	}
 }

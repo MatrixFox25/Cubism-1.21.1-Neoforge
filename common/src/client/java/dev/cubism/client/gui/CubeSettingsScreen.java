@@ -49,8 +49,9 @@ final class CubeSettingsScreen extends Screen {
 		content.defaultCellSetting().alignHorizontallyCenter();
 
 		this.pregenButton = content.addChild(CycleButton.builder(
-				(CubeSettings.Pregen pregen) -> Component.translatable("cubism.customize.pregen." + pregen.getSerializedName()), this.settings.pregen()
+				(CubeSettings.Pregen pregen) -> Component.translatable("cubism.customize.pregen." + pregen.getSerializedName())
 			)
+			.withInitialValue(this.settings.pregen())
 			.withValues(CubeSettings.Pregen.values())
 			.create(0, 0, WIDTH, 20, Component.translatable("cubism.customize.pregen"), (button, pregen) -> this.update(this.settings.withPregen(pregen))));
 		this.pregenLabel = content.addChild(new StringWidget(WIDTH, 12, Component.empty(), this.font));
@@ -100,7 +101,7 @@ final class CubeSettingsScreen extends Screen {
 	private void copyServerSettings() {
 		JsonElement settings = CubeSettings.CODEC.encodeStart(JsonOps.INSTANCE, this.settings).getOrThrow();
 		this.minecraft.keyboardHandler.setClipboard("level-type=cubism:cube\nlevel-seed=" + this.seed + "\ngenerator-settings=" + settings + "\n");
-		SystemToast.addOrUpdate(this.minecraft.gui.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+		SystemToast.addOrUpdate(this.minecraft.getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
 			Component.translatable("cubism.customize.server.copied"), Component.translatable("cubism.customize.server.copied.detail"));
 	}
 
@@ -119,6 +120,6 @@ final class CubeSettingsScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
+		this.minecraft.setScreen(this.parent);
 	}
 }

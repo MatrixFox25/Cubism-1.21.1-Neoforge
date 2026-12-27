@@ -1,19 +1,17 @@
 package dev.cubism.client.gui;
 
 import dev.cubism.client.mixin.gui.LevelLoadingScreenAccessor;
-import dev.cubism.debug.LoadTrace;
 import dev.cubism.worldgen.CubePregen;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.cube.SeamLayout;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -62,14 +60,12 @@ public final class CubeLoadingView {
 	private static long turnStart;
 	/** When the turn back at the end started, or 0 before it. */
 	private static long finishStart;
-	/** How far the turn back at the end is, from 0 to 1, for the load trace. */
-	public static float lastFold;
 
 	private CubeLoadingView() {
 	}
 
 	/** Draws the view centered on the point, at most {@code maxHalfHeight} pixels above and below it. Returns the half height. */
-	public static int draw(GuiGraphicsExtractor graphics, CubePregen.Progress progress, int xCenter, int yCenter, int maxHalfHeight) {
+	public static int draw(GuiGraphics graphics, CubePregen.Progress progress, int xCenter, int yCenter, int maxHalfHeight) {
 		int d = progress.layout.radius / 8;
 		float h = d / 2.0F;
 		if (cachedFor != progress) {
@@ -94,18 +90,20 @@ public final class CubeLoadingView {
 			if (m.m00() * m.m11() - m.m10() * m.m01() <= 0.0F) {
 				continue;
 			}
-			graphics.pose().pushMatrix();
-			graphics.pose().mul(new Matrix3x2f(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31()));
+			graphics.pose().pushPose();
+			// Flat: the depth of the cube would put its cells before or behind the rest of the screen.
+			graphics.pose().mulPose(new Matrix4f(
+				m.m00(), m.m01(), 0.0F, 0.0F, m.m10(), m.m11(), 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, m.m30(), m.m31(), 0.0F, 1.0F));
 			int[] table = cells[f];
 			for (int s = 0; s < d; s++) {
 				for (int t = 0; t < d; t++) {
 					int at = (s * d + t) * 3;
 					if (table[at] >= 0) {
-						graphics.fill(s, t, s + 1, t + 1, ARGB.opaque(colors.getInt(progress.get(table[at], table[at + 1], table[at + 2]))));
+						graphics.fill(s, t, s + 1, t + 1, FastColor.ARGB32.opaque(colors.getInt(progress.get(table[at], table[at + 1], table[at + 2]))));
 					}
 				}
 			}
-			graphics.pose().popMatrix();
+			graphics.pose().popPose();
 		}
 		return Math.round(halfHeight * scale);
 	}
@@ -119,20 +117,11 @@ public final class CubeLoadingView {
 		int target = progress.pregenFinished ? FACES : currentFace(progress);
 		if (target != turnedTo) {
 			long now = Util.getMillis();
-			if (turnedTo >= 0 && turnedTo < FACES) {
-				logLeftovers(progress, faceOrder[turnedTo], "leaves it");
-			}
-			if (target == FACES) {
-				for (int f = 0; f < FACES; f++) {
-					logLeftovers(progress, faceOrder[f], "finished");
-				}
-			}
 			Quaternionf current = turnedTo < 0 ? new Quaternionf(CUBE_VIEW) : turnAt(now);
 			Quaternionf next;
 			if (target == FACES) {
 				next = new Quaternionf(CUBE_VIEW);
 				finishStart = now;
-				LoadTrace.event("client: visualizer turns back");
 			} else {
 				Vector3f normal = current.transform(placed(faceOrder[target], 1.0F).transformDirection(new Vector3f(0.0F, 0.0F, 1.0F)));
 				Quaternionf step;
@@ -156,7 +145,6 @@ public final class CubeLoadingView {
 
 	private static Quaternionf turnAt(long millis) {
 		float t = Mth.clamp((millis - turnStart) / (float) TURN_MS, 0.0F, 1.0F);
-		lastFold = finishStart == 0L ? 0.0F : t;
 		// Fast at first, then easing into place.
 		float eased = 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t);
 		return new Quaternionf(turnFrom).slerp(turnTo, eased);
@@ -181,28 +169,6 @@ public final class CubeLoadingView {
 			}
 		}
 		return FACES - 1;
-	}
-
-	/** Logs the cells of a face that are not full, so that a cell that stays grey or red shows its face, columns and status. */
-	private static void logLeftovers(CubePregen.Progress progress, int face, String when) {
-		int[] table = cells[face];
-		int left = 0;
-		StringBuilder first = new StringBuilder();
-		for (int at = 0; at < table.length; at += 3) {
-			if (table[at] < 0) {
-				continue;
-			}
-			ChunkStatus status = progress.get(table[at], table[at + 1], table[at + 2]);
-			if (status != ChunkStatus.FULL) {
-				if (left++ < 8) {
-					first.append(" (face ").append(table[at]).append(" col ").append(table[at + 1]).append(',').append(table[at + 2])
-						.append(' ').append(status == null ? "none" : status.getName().replace("minecraft:", "")).append(')');
-				}
-			}
-		}
-		if (left > 0) {
-			LoadTrace.event("client: visualizer " + when + ", view face " + face + " has " + left + " cells not full:" + first);
-		}
 	}
 
 	/** {@link CubePregen} generates the spawn face first, then the neighbor faces in the order of their regions, then the opposite face. */
@@ -247,25 +213,6 @@ public final class CubeLoadingView {
 		return drawn == 0 ? 0.0F : (float) full / drawn;
 	}
 
-	/** Cells drawn in each status, as {@link LoadTrace#histogram} takes them. */
-	public static int[] shownCounts(CubePregen.Progress progress) {
-		int[] counts = new int[ChunkStatus.getStatusList().size() + 1];
-		if (cachedFor != progress) {
-			return counts;
-		}
-		int faces = progress.settings.pregen() == CubeSettings.Pregen.WHOLE_CUBE ? FACES : FACES - 1;
-		for (int f = 0; f < faces; f++) {
-			int[] table = cells[f];
-			for (int at = 0; at < table.length; at += 3) {
-				if (table[at] >= 0) {
-					ChunkStatus status = progress.get(table[at], table[at + 1], table[at + 2]);
-					counts[status == null ? 0 : status.getIndex() + 1]++;
-				}
-			}
-		}
-		return counts;
-	}
-
 	/** Turns face {@code f} of the cross about its edges by {@code angle}. At a right angle, the face is in its place on the cube. */
 	private static Matrix4f fold(int f, float angle, float h) {
 		return switch (f) {
@@ -284,7 +231,7 @@ public final class CubeLoadingView {
 	 */
 	private static int[][] mapCells(CubePregen.Progress progress, int d) {
 		SeamLayout layout = progress.layout;
-		Vec3i n = progress.settings.spawnFace().getUnitVec3i();
+		Vec3i n = progress.settings.spawnFace().getNormal();
 		Vec3i[] axes = CubePregen.viewAxes(progress.settings.spawnFace());
 		Vec3i a = axes[0];
 		Vec3i b = axes[1];
@@ -321,7 +268,7 @@ public final class CubeLoadingView {
 
 	/** Face region and column offsets, as {@link CubePregen.Progress#get} takes them, of a cube surface point. */
 	private static void column(SeamLayout layout, Vec3i cube, Vec3i normal, int[] out) {
-		int face = Arrays.asList(SeamLayout.FACES).indexOf(Direction.getNearest(normal.getX(), normal.getY(), normal.getZ(), null));
+		int face = Arrays.asList(SeamLayout.FACES).indexOf(Direction.getNearest(normal.getX(), normal.getY(), normal.getZ()));
 		int[] storage = new int[3];
 		layout.toStorage(face, cube.getX(), cube.getY() + layout.centerY, cube.getZ(), storage);
 		out[0] = face;

@@ -1,5 +1,6 @@
 package dev.cubism.cube;
 
+import dev.cubism.time.CubeTime;
 import net.minecraft.world.level.levelgen.NoiseSettings;
 import dev.cubism.CubismMod;
 import dev.cubism.worldgen.CubeSettings;
@@ -54,8 +55,6 @@ public final class SeamLayout {
 	/** The layout that {@link #withActive} set for this thread. A null layout says that the code works for a generator without a cube. */
 	private record Scope(@Nullable SeamLayout layout) {}
 
-	// CubeTime.EDGE_BLEND, kept here until time is ported.
-	private static final int EDGE_BLEND = 32;
 
 	/** The cube levels that the server sent to this client, by dimension, or null before the first seam payload. */
 	private static volatile @Nullable Map<ResourceKey<Level>, SeamLayout> clientLevels;
@@ -513,9 +512,9 @@ public final class SeamLayout {
 		Vec3 p = this.cubeOffset(SPACE, storage.x, storage.y, storage.z);
 		// A face region is only this wide, whatever the build height is: a lateral coordinate past it lands in the next region.
 		double top = Math.min(this.stratosphereTop(), this.spacing / 2.0 - 1.0);
-		// Only the part past the core is scaled. The local time follows the direction of that part (see CubeTime.surfaceNormal, not yet ported),
+		// Only the part past the core is scaled. The local time follows the direction of that part (see CubeTime.surfaceNormal),
 		// so the owner position has the local time of the position, and no edge of a face lies between them.
-		double inner = this.radius - EDGE_BLEND;
+		double inner = this.radius - CubeTime.EDGE_BLEND;
 		double cx = Mth.clamp(p.x, -inner, inner);
 		double cy = Mth.clamp(p.y, -inner, inner);
 		double cz = Mth.clamp(p.z, -inner, inner);
@@ -706,8 +705,8 @@ public final class SeamLayout {
 		int b = (a + 1) % 3;
 		int d = (a + 2) % 3;
 		double sign = axis[a] > 0.0 ? 1.0 : -1.0;
-		double core = this.radius - EDGE_BLEND - HORIZON_SLACK;
-		double edge = EDGE_BLEND;
+		double core = this.radius - CubeTime.EDGE_BLEND - HORIZON_SLACK;
+		double edge = CubeTime.EDGE_BLEND;
 		for (int i = 0; i < 10; i++) {
 			double[] n = new double[3];
 			n[a] = sign;

@@ -53,6 +53,7 @@ neoForge {
 		// Boots a real server with the mod and its data packs, runs the game tests and exits. No EULA file needed.
 		gameTestServer {
 			type = 'gameTestServer'
+			gameDirectory = project.file('run-gametest')
 			systemProperty 'neoforge.enabledGameTestNamespaces', 'cubism'
 			// The seam tests need a cube world, see GameTestServerMixin.
 			systemProperty 'cubism.gametest.cube', 'true'
@@ -64,6 +65,14 @@ neoForge {
 			sourceSet sourceSets.main
 		}
 	}
+}
+
+// The server keeps its world, and the contraptions of the last run in it broke the redstone tests of the next one.
+tasks.register('deleteGameTestWorld', Delete) {
+	delete 'run-gametest/world'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+	dependsOn 'deleteGameTestWorld'
 }
 
 base {

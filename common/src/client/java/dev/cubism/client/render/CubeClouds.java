@@ -1,21 +1,23 @@
 package dev.cubism.client.render;
 
-import dev.cubism.client.mixin.sky.CloudRendererAccessor;
-import dev.cubism.seam.SeamInteraction;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.seam.SeamInteraction;
+import dev.cubism.time.CubeTime;
+import java.util.Arrays;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.renderer.CloudRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.Consumer;
+import org.joml.Vector4f;
 
 /**
  * Vanilla cloud layers, one per face, that fold over the edges of the cube. Each layer stops at the wedge of its face.
@@ -32,8 +34,6 @@ import java.util.function.Consumer;
  * <p>All state is used on the render thread only.
  */
 public final class CubeClouds {
-	public record Placement(int face, Matrix4f rotation, Vector3f cameraInFace) {}
-
 	private static final int CELL = 12;
 	/** Cells per side of the texture of a layer. A face at the cloud height is about 54 cells wide. */
 	private static final int SIZE = 64;
@@ -42,74 +42,43 @@ public final class CubeClouds {
 	/** The part of the pattern that is cloud, as in the vanilla cloud texture. */
 	private static final double COVERAGE = 0.27;
 	private static final long PATTERN_SEED = 0x636C6F7564L;
-	private static final int WHITE = 0xFFFFFFFF;
 	/**
 	 * The faces turn into each other about the center of the local block (0, 0, 0), not about its corner, as the seam
 	 * motion does. Cube positions here are measured from that center.
 	 */
 	private static final double CENTER = 0.5;
-	/**
-	 * A fade distance past every cloud distance option. The shader interpolates it across each triangle, and also reads
-	 * it as the flag for the cut at the wedge. Float.MAX_VALUE overflowed to infinity or NaN near the camera, which
-	 * turned the cut off there, so a layer showed past its face around a camera inside it.
-	 */
-	private static final float NO_FADE = 1.0E6F;
-	/** Vanilla puts the clouds this far along Z from the camera. */
-	private static final double VANILLA_Z_OFFSET = 3.96;
+	/** The thickness of the clouds. */
+	private static final float HEIGHT = 4.0F;
+	private static final float ALPHA = 0.8F;
 
-	private static final CloudRenderer[] LAYERS = new CloudRenderer[SeamLayout.FACES.length];
-	private static final @Nullable Placement[] PLACEMENTS = new Placement[SeamLayout.FACES.length];
-	/** What the texture of each layer shows, to rebuild it only when that changes. */
-	private static final long[] TEXTURE_KEYS = new long[SeamLayout.FACES.length];
-	private static final List<CloudRenderer> SHOWN = new ArrayList<>();
+	/** The clouds of each face, as a mesh from the first cell of its grid. */
+	private static final @Nullable VertexBuffer[] LAYERS = new VertexBuffer[SeamLayout.FACES.length];
+	/** What the mesh of each layer shows, to rebuild it only when that changes. */
+	private static final long[] MESH_KEYS = new long[SeamLayout.FACES.length];
+	private static @Nullable CloudStatus builtStatus;
+	private static @Nullable ShaderInstance shader;
 
 	/** The cloud cells of the unrolled belt: rows along X from {@link #firstRow}, columns along the loop. */
 	private static boolean @Nullable [][] pattern;
 	private static int firstRow;
 
 	static {
-		Arrays.fill(TEXTURE_KEYS, Long.MIN_VALUE);
+		Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
 	}
 
 	private CubeClouds() {}
 
-	/** True while the cube draws its own layers in place of the one layer of vanilla. */
-	public static boolean active() {
-		return !SHOWN.isEmpty();
+	public static void setShader(ShaderInstance loaded) {
+		shader = loaded;
 	}
 
-	public static @Nullable Placement placement(Object renderer) {
-		for (int face = 0; face < LAYERS.length; face++) {
-			if (LAYERS[face] == renderer) {
-				return PLACEMENTS[face];
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * The fade distance of the cube layers. Every layer fades with the cloud distance option alone, so no layer pops in
-	 * or out at a crossing. On a large cube the far layers lie past that distance, so they never show through ground
-	 * that is not loaded.
-	 */
-	public static float fadeEnd() {
-		return NO_FADE;
-	}
-
-	/** In the OIT passes, only the first layer copies the main depth. */
-	public static boolean copiesDepth(Object renderer) {
-		return SHOWN.isEmpty() || SHOWN.getFirst() == renderer;
-	}
-
-	/**
-	 * Prepares the layers for the frame. Returns false outside the cube, where the vanilla layer draws. The arguments
-	 * are those of {@link CloudRenderer#prepare}.
-	 */
-	public static boolean prepare(
-		@Nullable SeamLayout layout, int color, CloudStatus status, float bottomY, int range, Vec3 cameraPos, long gameTime, float partialTicks
+	/** Draws the layers of all faces. Returns false outside the cube, where the vanilla layer draws. */
+	public static boolean render(
+		@Nullable SeamLayout layout, Matrix4f turn, Matrix4f projection, Vec3 color, CloudStatus status, float bottomY, Vec3 cameraPos, float cloudsEnd,
+		long gameTime, float partialTicks
 	) {
-		SHOWN.clear();
-		if (layout == null) {
+		ShaderInstance clouds = shader;
+		if (layout == null || clouds == null) {
 			return false;
 		}
 		// The loop at the cloud height must be a whole number of cells long, so that the pattern wraps on itself.
@@ -123,57 +92,80 @@ public final class CubeClouds {
 			cells = buildPattern(rows, loopCells);
 			pattern = cells;
 			firstRow = -rows / 2;
-			Arrays.fill(TEXTURE_KEYS, Long.MIN_VALUE);
+			Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
+		}
+		if (status != builtStatus) {
+			builtStatus = status;
+			Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
 		}
 		int cameraFace = layout.regionOfX(Mth.floor(cameraPos.x));
 		long loopTicks = Math.round(8.0 * height / SPEED);
 		double drift = (Math.floorMod(gameTime, loopTicks) + partialTicks) * SPEED;
-		float layerY = (float) (layout.centerY + CENTER + height);
+		// A face spans twice the height, and the grid slides by up to a cell.
+		int size = Mth.ceil(2.0 * height / CELL) + 3;
 
+		clouds.safeGetUniform("CloudInfo").set(CubeSky.orbit(), (float) (layout.radius - CubeTime.EDGE_BLEND));
+		clouds.safeGetUniform("CloudColor").set((float) color.x, (float) color.y, (float) color.z, 1.0F);
+		clouds.safeGetUniform("CloudsEnd").set(cloudsEnd);
+		double[][] offsets = new double[LAYERS.length][];
 		for (int face = 0; face < LAYERS.length; face++) {
-			int[] toCamera = layout.motion(face, cameraFace);
-			PLACEMENTS[face] = null;
-			CloudRenderer layer = LAYERS[face];
-			if (layer == null) {
-				layer = new CloudRenderer();
-				LAYERS[face] = layer;
-			}
-			Vec3 camera = SeamInteraction.move(layout.motion(cameraFace, face), cameraPos);
-			double localX = camera.x - layout.offsetX(face);
-			double localZ = camera.z;
 			int[] m = layout.rotation(face);
 			// Each local axis runs along one pattern axis. The grid shifts so that its cell borders fall on the cell
 			// borders of the pattern, which slide with the drift along the loop.
 			double[] origin = patternAt(m, height, 0.0, 0.0);
-			double[] alongX = patternAt(m, height, 1.0, 0.0);
-			double[] alongZ = patternAt(m, height, 0.0, 1.0);
-			double shiftX = gridShift(origin, alongX, drift);
-			double shiftZ = gridShift(origin, alongZ, drift);
+			double shiftX = gridShift(origin, patternAt(m, height, 1.0, 0.0), drift);
+			double shiftZ = gridShift(origin, patternAt(m, height, 0.0, 1.0), drift);
 			int firstX = Mth.floor((-height - CELL - shiftX) / CELL);
 			int firstZ = Mth.floor((-height - CELL - shiftZ) / CELL);
 			long key = ((long) firstX << 32) ^ (firstZ & 0xFFFFFFFFL);
-			CloudRendererAccessor access = (CloudRendererAccessor) layer;
-			if (TEXTURE_KEYS[face] != key || access.cubism$texture() == null) {
-				TEXTURE_KEYS[face] = key;
-				access.cubism$setTexture(buildTexture(m, height, drift, shiftX, shiftZ, firstX, firstZ, cells));
-				layer.markForRebuild();
+			if (MESH_KEYS[face] != key || LAYERS[face] == null) {
+				MESH_KEYS[face] = key;
+				buildMesh(face, cloudsOf(m, height, drift, shiftX, shiftZ, firstX, firstZ, size, cells), size, status);
 			}
+			offsets[face] = new double[] {firstX * (double) CELL + shiftX - CENTER, height, firstZ * (double) CELL + shiftZ - CENTER};
+		}
 
-			Matrix4f rotation = new Matrix4f(
-				toCamera[0], toCamera[3], toCamera[6], 0,
-				toCamera[1], toCamera[4], toCamera[7], 0,
-				toCamera[2], toCamera[5], toCamera[8], 0,
-				0, 0, 0, 1
-			);
-			PLACEMENTS[face] = new Placement(face, rotation, new Vector3f((float) (localX - CENTER), (float) (camera.y - layout.centerY - CENTER), (float) (localZ - CENTER)));
-			// Vanilla finds the cloud cell of a point from the camera position it gets, so this position moves the grid
-			// by the shift. Vanilla adds its own drift from the game time, so the time is zero, and it adds an offset
-			// on Z.
-			Vec3 cellOrigin = new Vec3(localX - shiftX - partialTicks * SPEED, camera.y, localZ - shiftZ - VANILLA_Z_OFFSET);
-			layer.prepare(color, status, layerY, range, cellOrigin, 0L, partialTicks);
-			SHOWN.add(layer);
+		// As in vanilla, the depth of fancy clouds goes first, so that no cloud shows through a nearer one.
+		for (int pass = status == CloudStatus.FANCY ? 0 : 1; pass < 2; pass++) {
+			RenderType type = pass == 0 ? RenderType.cloudsDepthOnly() : RenderType.clouds();
+			type.setupRenderState();
+			for (int face = 0; face < LAYERS.length; face++) {
+				drawLayer(layout, face, cameraFace, offsets[face], turn, projection, cameraPos, clouds);
+			}
+			VertexBuffer.unbind();
+			type.clearRenderState();
 		}
 		return true;
+	}
+
+	private static void drawLayer(
+		SeamLayout layout, int face, int cameraFace, double[] offset, Matrix4f turn, Matrix4f projection, Vec3 cameraPos, ShaderInstance clouds
+	) {
+		VertexBuffer layer = LAYERS[face];
+		if (layer == null || layer.isInvalid()) {
+			return;
+		}
+		int[] toCamera = layout.motion(face, cameraFace);
+		Matrix4f rotation = new Matrix4f(
+			toCamera[0], toCamera[3], toCamera[6], 0,
+			toCamera[1], toCamera[4], toCamera[7], 0,
+			toCamera[2], toCamera[5], toCamera[8], 0,
+			0, 0, 0, 1
+		);
+		int[] m = layout.rotation(face);
+		Matrix4f toCube = new Matrix4f();
+		for (int row = 0; row < 3; row++) {
+			for (int column = 0; column < 3; column++) {
+				toCube.setRowColumn(row, column, m[row * 3 + column]);
+			}
+		}
+		toCube.setColumn(3, new Vector4f(CubeSky.sun(), 1.0F));
+		Vec3 camera = SeamInteraction.move(layout.motion(cameraFace, face), cameraPos);
+		clouds.safeGetUniform("CubeFrame").set(toCube);
+		clouds.safeGetUniform("CameraInFace").set((float) (camera.x - layout.offsetX(face) - CENTER), (float) (camera.y - layout.centerY - CENTER), (float) (camera.z - CENTER));
+		clouds.safeGetUniform("LayerOffset").set((float) offset[0], (float) offset[1], (float) offset[2]);
+		layer.bind();
+		layer.drawWithShader(new Matrix4f(turn).mul(rotation), projection, clouds);
 	}
 
 	/**
@@ -208,17 +200,18 @@ public final class CubeClouds {
 	 * Cell (a, b) of a face spans local X from 12a + shiftX and local Z from 12b + shiftZ. The shifts put the cell
 	 * borders on the pattern borders, so the pattern cell of each grid cell stays the same as the grid slides.
 	 */
-	private static CloudRenderer.TextureData buildTexture(
-		int[] m, double height, double drift, double shiftX, double shiftZ, int firstX, int firstZ, boolean[][] cells
+	private static boolean[][] cloudsOf(
+		int[] m, double height, double drift, double shiftX, double shiftZ, int firstX, int firstZ, int size, boolean[][] cells
 	) {
-		boolean[] cloud = new boolean[SIZE * SIZE];
-		for (int b = firstZ; b < firstZ + SIZE; b++) {
-			for (int a = firstX; a < firstX + SIZE; a++) {
-				double[] center = patternAt(m, height, a * CELL + CELL / 2.0 + shiftX, b * CELL + CELL / 2.0 + shiftZ);
-				cloud[index(a, b)] = cell(cells, Mth.floor(center[0] / CELL), Mth.floor((center[1] - drift) / CELL));
+		// One more cell on each side, for the walls at the rim.
+		boolean[][] cloud = new boolean[size + 2][size + 2];
+		for (int b = -1; b <= size; b++) {
+			for (int a = -1; a <= size; a++) {
+				double[] center = patternAt(m, height, (firstX + a) * CELL + CELL / 2.0 + shiftX, (firstZ + b) * CELL + CELL / 2.0 + shiftZ);
+				cloud[b + 1][a + 1] = cell(cells, Mth.floor(center[0] / CELL), Mth.floor((center[1] - drift) / CELL));
 			}
 		}
-		return texture(cloud, firstX, firstZ);
+		return cloud;
 	}
 
 	private static boolean cell(boolean[][] cells, int row, int column) {
@@ -226,22 +219,53 @@ public final class CubeClouds {
 		return i >= 0 && i < cells.length && cells[i][Math.floorMod(column, cells[i].length)];
 	}
 
-	private static CloudRenderer.TextureData texture(boolean[] cloud, int firstX, int firstZ) {
-		long[] packed = new long[SIZE * SIZE];
-		for (int z = firstZ; z < firstZ + SIZE; z++) {
-			for (int x = firstX; x < firstX + SIZE; x++) {
-				if (cloud[index(x, z)]) {
-					packed[index(x, z)] = CloudRendererAccessor.cubism$packCell(
-						WHITE, !cloud[index(x, z - 1)], !cloud[index(x + 1, z)], !cloud[index(x, z + 1)], !cloud[index(x - 1, z)]
-					);
+	private static void buildMesh(int face, boolean[][] cloud, int size, CloudStatus status) {
+		BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		boolean fancy = status == CloudStatus.FANCY;
+		for (int b = 0; b < size; b++) {
+			for (int a = 0; a < size; a++) {
+				if (!cloud[b + 1][a + 1]) {
+					continue;
+				}
+				float x0 = a * CELL, x1 = x0 + CELL, z0 = b * CELL, z1 = z0 + CELL;
+				// The shades of vanilla for each side.
+				quad(builder, fancy ? 0.7F : 1.0F, x0, 0, z1, x1, 0, z1, x1, 0, z0, x0, 0, z0);
+				if (!fancy) {
+					continue;
+				}
+				quad(builder, 1.0F, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x0, HEIGHT, z0);
+				if (!cloud[b + 1][a]) {
+					quad(builder, 0.9F, x0, 0, z1, x0, HEIGHT, z1, x0, HEIGHT, z0, x0, 0, z0);
+				}
+				if (!cloud[b + 1][a + 2]) {
+					quad(builder, 0.9F, x1, 0, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x1, 0, z0);
+				}
+				if (!cloud[b][a + 1]) {
+					quad(builder, 0.8F, x0, HEIGHT, z0, x1, HEIGHT, z0, x1, 0, z0, x0, 0, z0);
+				}
+				if (!cloud[b + 2][a + 1]) {
+					quad(builder, 0.8F, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, 0, z1, x0, 0, z1);
 				}
 			}
 		}
-		return new CloudRenderer.TextureData(packed, SIZE, SIZE);
+		if (LAYERS[face] != null) {
+			LAYERS[face].close();
+			LAYERS[face] = null;
+		}
+		var mesh = builder.build();
+		if (mesh != null) {
+			VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+			buffer.bind();
+			buffer.upload(mesh);
+			VertexBuffer.unbind();
+			LAYERS[face] = buffer;
+		}
 	}
 
-	private static int index(int x, int z) {
-		return Math.floorMod(x, SIZE) + Math.floorMod(z, SIZE) * SIZE;
+	private static void quad(BufferBuilder builder, float shade, float... p) {
+		for (int i = 0; i < 12; i += 3) {
+			builder.addVertex(p[i], p[i + 1], p[i + 2]).setColor(shade, shade, shade, ALPHA);
+		}
 	}
 
 	/**
@@ -281,19 +305,6 @@ public final class CubeClouds {
 		return cells;
 	}
 
-	/** Runs a draw for each layer of the frame. */
-	public static void forEachShown(Consumer<CloudRenderer> draw) {
-		SHOWN.forEach(draw);
-	}
-
-	public static void endFrame() {
-		for (CloudRenderer layer : LAYERS) {
-			if (layer != null) {
-				layer.endFrame();
-			}
-		}
-	}
-
 	public static void close() {
 		for (int face = 0; face < LAYERS.length; face++) {
 			if (LAYERS[face] != null) {
@@ -301,7 +312,6 @@ public final class CubeClouds {
 				LAYERS[face] = null;
 			}
 		}
-		Arrays.fill(TEXTURE_KEYS, Long.MIN_VALUE);
-		SHOWN.clear();
+		Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
 	}
 }

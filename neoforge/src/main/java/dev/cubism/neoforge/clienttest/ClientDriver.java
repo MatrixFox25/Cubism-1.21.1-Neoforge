@@ -34,7 +34,9 @@ public final class ClientDriver {
 	/** With {@code -Dcubism.clienttest.join=host:port}: the client joins that server and only walks over the edge there. */
 	private static final String JOIN = System.getProperty("cubism.clienttest.join");
 
+	private static boolean screens;
 	private static boolean created;
+	private static int loadingTicks;
 	private static int ticks;
 	private static int face = -2;
 	private static int groundAt;
@@ -67,12 +69,18 @@ public final class ClientDriver {
 		}
 		if (!created) {
 			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen) {
+				screens = true;
+			}
+			if (screens && ScreenDriver.tick(minecraft)) {
 				created = true;
 				createWorld(minecraft);
 			}
 			return;
 		}
 		if (minecraft.level == null || minecraft.player == null) {
+			if (minecraft.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen && ++loadingTicks % 60 == 40 && loadingTicks < 600) {
+				shot(minecraft, "0_loading_" + loadingTicks);
+			}
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);
@@ -80,7 +88,7 @@ public final class ClientDriver {
 		int now = layout == null ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
 		if (now != face) {
 			face = now;
-			LOGGER.info("CLIENT face {} at {} tick {}", face < 0 ? "none" : SeamLayout.FACES[face], player.position(), ticks);
+			LOGGER.info("CLIENT face {} at {} tick {}", face < 0 ? "none" : face == SeamLayout.SPACE ? "space" : SeamLayout.FACES[face], player.position(), ticks);
 		}
 		ticks++;
 		// Hover while the floor is made, so the player does not fall off before there is one.
@@ -108,8 +116,12 @@ public final class ClientDriver {
 			LOGGER.info("CLIENT before {}", TurnedFaces.describe());
 		} else if (ticks > 400 && ticks <= 470) {
 			minecraft.options.keyUp.setDown(true);
+			if (ticks == 406 || ticks == 411 || ticks == 413 || ticks == 415 || ticks == 418 || ticks == 424) {
+				shot(minecraft, "1_walk_" + ticks);
+			}
 			if (ticks % 5 == 0) {
-				LOGGER.info("CLIENT walk {} pos {} yaw {} pitch {} ground {}", ticks, player.position(), player.getYRot(), player.getXRot(), player.onGround());
+				LOGGER.info("CLIENT walk {} pos {} yaw {} pitch {} ground {} tilt {}", ticks, player.position(), player.getYRot(), player.getXRot(), player.onGround(),
+					Math.toDegrees(dev.cubism.client.CubeFlight.viewFrame(player, 1.0F).angle()));
 			}
 		} else if (ticks == 471) {
 			minecraft.options.keyUp.setDown(false);
@@ -174,9 +186,113 @@ public final class ClientDriver {
 			}
 		} else if (ticks == 2010) {
 			command(minecraft, "worldborder set 59999968");
-		} else if (ticks == 2020) {
+			minecraft.options.renderDistance().set(6);
+			minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			command(minecraft, "tp @s 326 200 0.5 -90 10");
+			player.getAbilities().flying = false;
+			player.onUpdateAbilities();
+		} else if (ticks == 2100) {
+			shot(minecraft, "9_third_person");
+			minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			command(minecraft, "tp @s 300 206 0.5 -90 10");
+		} else if (ticks > 2100 && ticks < 2200) {
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
+			minecraft.options.keyUp.setDown(ticks > 2110);
+			if (ticks % 10 == 0) {
+				LOGGER.info("CLIENT fly {} pos {} yaw {} pitch {} flying {} tilt {}", ticks, player.position(), player.getYRot(), player.getXRot(), player.getAbilities().flying,
+					Math.toDegrees(dev.cubism.client.CubeFlight.viewFrame(player, 1.0F).angle()));
+			}
+			if (ticks == 2160) {
+				shot(minecraft, "10_fly");
+			}
+		} else if (ticks == 2200) {
+			minecraft.options.keyUp.setDown(false);
+			shot(minecraft, "11_flown");
+		} else if (ticks == 2205) {
+			command(minecraft, "gamemode spectator");
+			command(minecraft, "time set 23500");
+			command(minecraft, "tp @s 0.5 230 0.5 -90 -5");
+		} else if (ticks == 2260) {
+			shot(minecraft, "12_morning");
+			command(minecraft, "time set 6000");
+			command(minecraft, "tp @s 200.5 260 0.5 -90 -40");
+		} else if (ticks == 2300) {
+			shot(minecraft, "13_noon");
+			command(minecraft, "time set 16000");
+		} else if (ticks == 2330) {
+			shot(minecraft, "14_night");
+			command(minecraft, "time set 6000");
+			command(minecraft, "tp @s 0.5 420 0.5 -90 60");
+		} else if (ticks == 2400) {
+			LOGGER.info("CLIENT high at {} orbit {}", player.position(), dev.cubism.client.render.CubeSky.orbit());
+			shot(minecraft, "15_high");
+			command(minecraft, "tp @s 0.5 900 0.5 -90 60");
+		} else if (ticks == 2480) {
+			LOGGER.info("CLIENT orbit at {} orbit {}", player.position(), dev.cubism.client.render.CubeSky.orbit());
+			shot(minecraft, "16_orbit");
+			command(minecraft, "gamemode creative");
+			command(minecraft, "weather rain");
+			command(minecraft, "tp @s 326 201 0.5 -90 10");
+		} else if (ticks == 2640) {
+			shot(minecraft, "17_rain");
+			command(minecraft, "weather clear");
+			minecraft.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+			command(minecraft, "time set 6000");
+			command(minecraft, "tp @s 200.5 250 0.5 -90 35");
+		} else if (ticks == 2760) {
+			shot(minecraft, "18_clouds");
+			// Clear of the test build, over the terrain at the edge.
+			command(minecraft, "tp @s 290 180 60 -90 20");
+			command(minecraft, "time set 13500");
+		} else if (ticks == 2800) {
+			shot(minecraft, "19_dusk_edge");
+			command(minecraft, "time set 18000");
+			minecraft.options.hideGui = false;
+			minecraft.gui.getDebugOverlay().toggleOverlay();
+		} else if (ticks == 2840) {
+			shot(minecraft, "20_night_edge_f3");
+			minecraft.gui.getDebugOverlay().toggleOverlay();
+			minecraft.options.hideGui = true;
+			command(minecraft, "time set 6000");
+			command(minecraft, "tp @s 322.5 201 6 -132 20");
+		} else if (ticks == 2900) {
+			minecraft.getSingleplayerServer().execute(() -> cart(minecraft));
+		} else if (ticks > 2904 && ticks < 2950) {
+			for (var entity : minecraft.level.entitiesForRendering()) {
+				if (entity instanceof net.minecraft.world.entity.vehicle.AbstractMinecart cart) {
+					LOGGER.info("CLIENT cart {} at {} yaw {} pitch {}", ticks, cart.position(), cart.getYRot(), cart.getXRot());
+				}
+			}
+			if (ticks % 3 == 0) {
+				shot(minecraft, "21_cart_" + ticks);
+			}
+		} else if (ticks == 2960) {
+			LOGGER.info("CLIENT stops");
 			minecraft.stop();
 		}
+	}
+
+	/** A cart on a rail that goes over the edge of the test build, as in SeamTests.minecartCrosses. */
+	private static void cart(Minecraft minecraft) {
+		var level = minecraft.getSingleplayerServer().overworld();
+		SeamLayout layout = SeamLayout.of(level);
+		var rail = net.minecraft.world.level.block.Blocks.RAIL.defaultBlockState();
+		var shape = net.minecraft.world.level.block.RailBlock.SHAPE;
+		var last = new net.minecraft.core.BlockPos(328, 200, 0);
+		for (int i = 1; i <= 8; i++) {
+			level.setBlock(last.west(i), rail.setValue(shape, net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST), 3);
+		}
+		var far = SeamInteraction.owner(layout, last.offset(1, -2, 0));
+		var toEdge = dev.cubism.seam.SeamRails.towardEdge(layout, last, far);
+		for (int i = 0; i < 8; i++) {
+			level.setBlock(far.relative(toEdge.getOpposite(), i), rail.setValue(shape, toEdge.getAxis() == net.minecraft.core.Direction.Axis.X
+				? net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST
+				: net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH), 3);
+		}
+		var cart = new net.minecraft.world.entity.vehicle.Minecart(level, 324.5, 200.0, 0.5);
+		level.addFreshEntity(cart);
+		cart.setDeltaMovement(0.4, 0.0, 0.0);
 	}
 
 	/**
@@ -271,7 +387,23 @@ public final class ClientDriver {
 		Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), message -> {});
 	}
 
+	/** Commands take cube coordinates. The driver counts in the storage of the up and east faces, so it turns each position. */
 	private static void command(Minecraft minecraft, String command) {
+		SeamLayout layout = SeamLayout.of(minecraft.level);
+		if (layout != null && (command.startsWith("tp @s ") || command.startsWith("fill "))) {
+			boolean block = command.startsWith("fill ");
+			String[] words = command.split(" ");
+			for (int at = block ? 1 : 2; at + 2 < words.length && at <= (block ? 4 : 2); at += 3) {
+				double half = block ? 0.5 : 0.0;
+				var cube = layout.storageToCube(new net.minecraft.world.phys.Vec3(
+					Double.parseDouble(words[at]) + half, Double.parseDouble(words[at + 1]) + half, Double.parseDouble(words[at + 2]) + half));
+				for (int i = 0; i < 3; i++) {
+					double value = i == 0 ? cube.x : i == 1 ? cube.y : cube.z;
+					words[at + i] = block ? Integer.toString(net.minecraft.util.Mth.floor(value)) : Double.toString(value);
+				}
+			}
+			command = String.join(" ", words);
+		}
 		minecraft.player.connection.sendCommand(command);
 	}
 

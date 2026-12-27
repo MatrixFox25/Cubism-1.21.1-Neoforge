@@ -30,13 +30,12 @@ public abstract class SoundEngineMixin {
 	@Shadow @Final private Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel;
 	@Unique private int cubism$cameraFace = -1;
 
-	// NeoForge moves the body of play into playWithoutEvent.
-	@ModifyExpressionValue(method = {"play", "playWithoutEvent"}, at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
+	@ModifyExpressionValue(method = "play", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 cubism$playAcrossSeam(Vec3 position, @Local(argsOnly = true) SoundInstance instance) {
 		return cubism$heardAt(position, instance);
 	}
 
-	@ModifyExpressionValue(method = "tickInGameSound", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
+	@ModifyExpressionValue(method = "tickNonPaused", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 cubism$tickAcrossSeam(Vec3 position, @Local TickableSoundInstance instance) {
 		return cubism$heardAt(position, instance);
 	}
@@ -48,7 +47,7 @@ public abstract class SoundEngineMixin {
 	@Inject(method = "updateSource", at = @At("TAIL"))
 	private void cubism$replaceOnCrossing(Camera camera, CallbackInfo ci) {
 		SeamLayout layout = SeamClient.layout;
-		int face = layout == null || !camera.isInitialized() ? -1 : layout.regionOfX(Mth.floor(camera.position().x));
+		int face = layout == null || !camera.isInitialized() ? -1 : layout.regionOfX(Mth.floor(camera.getPosition().x));
 		if (face == this.cubism$cameraFace) {
 			return;
 		}

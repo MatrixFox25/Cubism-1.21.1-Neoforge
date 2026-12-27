@@ -7,8 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
-import net.minecraft.server.level.progress.ChunkLoadStatusView;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -33,7 +32,6 @@ public final class LoadTraceClient {
 	/** What the loading screen drew last, set by the screen. */
 	public static String view = "none";
 	public static CubePregen.@Nullable Progress viewProgress;
-	public static @Nullable ChunkLoadStatusView viewStatus;
 	public static float bar;
 	public static float serverProgress;
 	private static boolean playerSectionLogged;
@@ -69,7 +67,6 @@ public final class LoadTraceClient {
 	private static void reset() {
 		view = "none";
 		viewProgress = null;
-		viewStatus = null;
 		bar = 0.0F;
 		serverProgress = 0.0F;
 		playerSectionLogged = false;
@@ -109,13 +106,12 @@ public final class LoadTraceClient {
 			frames++;
 			frameNanos += nanos;
 			maxFrameNanos = Math.max(maxFrameNanos, nanos);
-			DebugTrace.frame(nanos);
 			if (nanos >= SLOW_FRAME_NANOS) {
 				slowFrames++;
 			}
 		}
 		lastFrame = now;
-		Screen screen = minecraft.gui.screen();
+		Screen screen = minecraft.screen;
 		long millis = Util.getMillis();
 		if (millis - lastSample < (screen instanceof LevelLoadingScreen ? LOADING_SAMPLE_MS : SAMPLE_MS) || frames == 0) {
 			return;
@@ -128,22 +124,12 @@ public final class LoadTraceClient {
 		frameNanos = 0L;
 		maxFrameNanos = 0L;
 		slowFrames = 0;
-		if (screen instanceof LevelLoadingScreen) {
-			line.append(String.format(Locale.ROOT, " | view=%s bar=%.3f serverProgress=%.3f", view, bar, serverProgress));
-			if (viewProgress != null) {
-				line.append(String.format(Locale.ROOT, " pregen=%d/%d fold=%.2f shown=%s",
-					viewProgress.pregenDone, viewProgress.pregenTotal, CubeLoadingView.lastFold, LoadTrace.histogram(CubeLoadingView.shownCounts(viewProgress))));
-			} else if (viewStatus != null) {
-				line.append(" shown=").append(LoadTrace.histogram(counts(viewStatus)));
-			}
-		}
 		if (minecraft.level != null) {
-			SectionRenderDispatcher dispatcher = minecraft.levelRenderer.sectionRenderDispatcher();
+			SectionRenderDispatcher dispatcher = minecraft.levelRenderer.getSectionRenderDispatcher();
 			line.append(" | chunks=").append(minecraft.level.getChunkSource().getLoadedChunksCount())
 				.append(" chunkPackets=").append(CHUNK_PACKETS.getAndSet(0))
 				.append(" compiled=").append(COMPILED.getAndSet(0))
-				.append(" compileQueue=").append(dispatcher == null ? -1 : dispatcher.getCompileQueueSize())
-				.append(" visibleSections=").append(minecraft.levelRenderer.visibleSections().size())
+				.append(" compileQueue=").append(dispatcher == null ? -1 : dispatcher.getToBatchCount())
 				.append(" allRendered=").append(minecraft.levelRenderer.hasRenderedAllSections());
 			if (minecraft.player != null) {
 				line.append(" player=").append(minecraft.player.blockPosition().toShortString());
@@ -157,17 +143,5 @@ public final class LoadTraceClient {
 		}
 		line.append(' ').append(LoadTrace.memory());
 		LoadTrace.event(line.toString());
-	}
-
-	private static int[] counts(ChunkLoadStatusView status) {
-		int[] counts = new int[ChunkStatus.getStatusList().size() + 1];
-		int diameter = status.radius() * 2 + 1;
-		for (int x = 0; x < diameter; x++) {
-			for (int z = 0; z < diameter; z++) {
-				ChunkStatus value = status.get(x, z);
-				counts[value == null ? 0 : value.getIndex() + 1]++;
-			}
-		}
-		return counts;
 	}
 }

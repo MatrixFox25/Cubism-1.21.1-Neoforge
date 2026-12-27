@@ -134,22 +134,22 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/CrossingCarts.java` | C | todo | Track carts for old physics only; drop the new-behavior path. (23 compile errors) |
-| `common/src/client/java/dev/cubism/client/CubeFlight.java` | B | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/CubismClient.java` | B | todo | (1 compile errors) |
-| `common/src/client/java/dev/cubism/client/SeamClient.java` | B | todo | (1 compile errors) |
-| `common/src/client/java/dev/cubism/client/ClientConfig.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/SeamChunkCacheAccess.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/SeamChunkStorageAccess.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/SeamParticle.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/SectionLightAccess.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/TurnableAvatarState.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/CrossingCarts.java` | C | ported | Track carts for old physics only; drop the new-behavior path. |
+| `common/src/client/java/dev/cubism/client/CubeFlight.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/CubismClient.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/SeamClient.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/ClientConfig.java` | A | ported |  |
+| `common/src/client/java/dev/cubism/client/SeamChunkCacheAccess.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/SeamChunkStorageAccess.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/SeamParticle.java` | A | ported |  |
+| `common/src/client/java/dev/cubism/client/SectionLightAccess.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/TurnableAvatarState.java` | A | ported |  |
 
 ### client: compat
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/BarrelRoll.java` | compat | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/BarrelRoll.java` | compat | ported |  |
 | `common/src/client/java/dev/cubism/client/compat/XaeroSpace.java` | compat | todo |  |
 
 ### client: compat/distanthorizons
@@ -328,23 +328,23 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/debug/DebugLight.java` | B | todo | (7 compile errors) |
 | `common/src/client/java/dev/cubism/client/debug/DebugTrace.java` | B | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/debug/LoadTraceClient.java` | B | todo | (7 compile errors) |
+| `common/src/client/java/dev/cubism/client/debug/LoadTraceClient.java` | B | ported |  |
 
 ### client: gui
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/gui/BlockPickerScreen.java` | C | todo | Rewrite drawing with GuiGraphics render methods. (16 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/CubePreviewWidget.java` | C | todo | Rewrite 3D preview draw with PoseStack and BufferBuilder. (64 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/CustomizeCubismScreen.java` | C | todo | Rewrite drawing and widget callbacks for 1.21.1 Screen. (30 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/FilterList.java` | C | todo | Rebuild on 1.21.1 ObjectSelectionList. (24 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/PresetScreen.java` | C | todo | Rewrite drawing with GuiGraphics. (14 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/BandButton.java` | B | todo | (8 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/BiomeColors.java` | B | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/CubeLoadingView.java` | B | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/CubeSettingsScreen.java` | B | todo | (3 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/IconToggle.java` | B | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/gui/PresetStore.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/gui/BlockPickerScreen.java` | C | ported | Rewrite drawing with GuiGraphics render methods. |
+| `common/src/client/java/dev/cubism/client/gui/CubePreviewWidget.java` | C | ported | Rewrite 3D preview draw with PoseStack and BufferBuilder. |
+| `common/src/client/java/dev/cubism/client/gui/CustomizeCubismScreen.java` | C | ported | Rewrite drawing and widget callbacks for 1.21.1 Screen. |
+| `common/src/client/java/dev/cubism/client/gui/FilterList.java` | C | ported | Rebuild on 1.21.1 ObjectSelectionList. |
+| `common/src/client/java/dev/cubism/client/gui/PresetScreen.java` | C | ported | Rewrite drawing with GuiGraphics. |
+| `common/src/client/java/dev/cubism/client/gui/BandButton.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/gui/BiomeColors.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/gui/CubeLoadingView.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/gui/CubeSettingsScreen.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/gui/IconToggle.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/gui/PresetStore.java` | A | ported |  |
 
 ### client: mixin/border
 
@@ -363,118 +363,118 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/gui/EffectsInInventoryMixin.java` | C | todo | Hook EffectRenderingInventoryScreen.getEffectName. (target gone: EffectsInInventory; 2 compile errors; missing: getEffectName) |
-| `common/src/client/java/dev/cubism/client/mixin/gui/LevelLoadingScreenMixin.java` | C | todo | Hook LevelLoadingScreen.render and renderChunks. (8 compile errors; missing: reason, loadTracker, update, extractRenderState …; signature changed: <init>) |
-| `common/src/client/java/dev/cubism/client/mixin/gui/PresetEditorMixin.java` | B | todo | (missing: get) |
-| `common/src/client/java/dev/cubism/client/mixin/gui/AccessibilityOptionsScreenMixin.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/mixin/gui/CreateWorldScreenMixin.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/mixin/gui/LevelLoadingScreenAccessor.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/mixin/gui/WorldTabMixin.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/mixin/gui/EffectsInInventoryMixin.java` | C | ported | Hook EffectRenderingInventoryScreen.getEffectName. |
+| `common/src/client/java/dev/cubism/client/mixin/gui/LevelLoadingScreenMixin.java` | C | ported | Hook LevelLoadingScreen.render and renderChunks. |
+| `common/src/client/java/dev/cubism/client/mixin/gui/PresetEditorMixin.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/gui/AccessibilityOptionsScreenMixin.java` | A | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/gui/CreateWorldScreenMixin.java` | A | ported | See the other `gui` files. |
+| `common/src/client/java/dev/cubism/client/mixin/gui/LevelLoadingScreenAccessor.java` | A | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/gui/WorldTabMixin.java` | A | ported |  |
 
 ### client: mixin/navigation
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/navigation/CompassAngleStateMixin.java` | C | todo | Hook the compass ItemProperties angle function. (target gone: CompassAngleState; 4 compile errors; missing: getAngleFromEntityToPos) |
-| `common/src/client/java/dev/cubism/client/mixin/navigation/DebugEntryLookingAtMixin.java` | C | todo | Edit F3 lines in DebugScreenOverlay. (target gone: DebugEntryLookingAtState; missing: extractInfo, getX, getY, getZ) |
-| `common/src/client/java/dev/cubism/client/mixin/navigation/DebugEntryPositionMixin.java` | C | todo | Edit F3 lines in DebugScreenOverlay. (target gone: DebugEntryPosition; 8 compile errors; missing: display, addToGroup) |
-| `common/src/client/java/dev/cubism/client/mixin/navigation/KeyboardHandlerMixin.java` | B | todo | (signature changed: handleDebugKeys) |
-| `common/src/client/java/dev/cubism/client/mixin/navigation/ClientSuggestionProviderMixin.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/mixin/navigation/CompassAngleStateMixin.java` | C | ported | Hook the compass ItemProperties angle function. |
+| `common/src/client/java/dev/cubism/client/mixin/navigation/DebugEntryLookingAtMixin.java` | C | ported | Edit F3 lines in DebugScreenOverlay. |
+| `common/src/client/java/dev/cubism/client/mixin/navigation/DebugEntryPositionMixin.java` | C | ported | Edit F3 lines in DebugScreenOverlay. |
+| `common/src/client/java/dev/cubism/client/mixin/navigation/KeyboardHandlerMixin.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/navigation/ClientSuggestionProviderMixin.java` | A | ported |  |
 
 ### client: mixin/player
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/player/AvatarRendererMixin.java` | C | todo | Hook PlayerRenderer.setupRotations. (target gone: AvatarRenderer; 11 compile errors; missing: extractRenderState, setupRotations) |
-| `common/src/client/java/dev/cubism/client/mixin/player/CameraMixin.java` | C | todo | Hook Camera.setup; 1.21.1 has no camera render state. (1 compile errors; missing: tick, attributeProbe, alignWithEntity, setRotation* …) |
-| `common/src/client/java/dev/cubism/client/mixin/player/ClientAvatarStateMixin.java` | C | todo | Cape motion fields live on Player; rotate them there. (target gone: ClientAvatarState; 2 compile errors; missing: deltaMovementOnPreviousTick, xCloak, yCloak, zCloak …) |
-| `common/src/client/java/dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java` | C | todo | Elytra pose is computed in the model; rotate velocity input there. (target gone: ElytraAnimationState; 2 compile errors; missing: tick, getDeltaMovement) |
-| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | todo | Hook GameRenderer picking and Minecraft tick. (missing: pick, raycastHitResult, renderFrame; signature changed: doWorldLoad) |
-| `common/src/client/java/dev/cubism/client/mixin/player/RiddenRotationMixin.java` | C | todo | Keep existing mounts; drop HappyGhast and Nautilus. (target gone: HappyGhast, AbstractNautilus; 4 compile errors; missing: getRiddenRotation) |
-| `common/src/client/java/dev/cubism/client/mixin/player/LocalPlayerMixin.java` | B | todo | (2 compile errors; missing: pick, getEyePosition, getEntityHitResult) |
-| `common/src/client/java/dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java` | B | todo | (missing: getLocation; signature changed: interact) |
-| `common/src/client/java/dev/cubism/client/mixin/player/EntityPickMixin.java` | A | todo |  |
-| `common/src/client/java/dev/cubism/client/mixin/player/PlayerFlightMixin.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/mixin/player/AvatarRendererMixin.java` | C | ported | Hook PlayerRenderer.setupRotations. |
+| `common/src/client/java/dev/cubism/client/mixin/player/CameraMixin.java` | C | ported | Hook Camera.setup; 1.21.1 has no camera render state. |
+| `common/src/client/java/dev/cubism/client/mixin/player/ClientAvatarStateMixin.java` | C | ported | Cape motion fields live on Player; rotate them there. |
+| `common/src/client/java/dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java` | C | ported | Elytra pose is computed in the model; rotate velocity input there. |
+| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | ported | See `ClientPacketListenerMixin`, `SeamClientEvents` and the picking mixins. |
+| `common/src/client/java/dev/cubism/client/mixin/player/RiddenRotationMixin.java` | C | ported | Keep existing mounts; drop HappyGhast and Nautilus. |
+| `common/src/client/java/dev/cubism/client/mixin/player/LocalPlayerMixin.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/player/EntityPickMixin.java` | A | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/player/PlayerFlightMixin.java` | A | ported |  |
 
 ### client: mixin/render
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java` | C | todo | Hook MinecartRenderer.render. (target gone: AbstractMinecartRenderer; 4 compile errors; missing: extractRenderState) |
-| `common/src/client/java/dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java` | C | todo | Hook BlockEntityRenderDispatcher.render. (2 compile errors; missing: tryExtractRenderState*) |
-| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | todo | Hook ModelBlockRenderer AO and flat paths; check NeoForge light pipeline. (target gone: BlockModelLighter; 5 compile errors; missing: prepareQuadAmbientOcclusion, cardinalLighting, prepareQuadFlat) |
-| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | todo | Re-find inside 1.21.1 RenderSection rebuild task. (3 compile errors; missing: ; signature changed: doTask) |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | todo | Hook EntityRenderDispatcher.renderHitbox. (target gone: EntityHitboxDebugRenderer; 13 compile errors; missing: minecraft, emitGizmos) |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | todo | Hook EntityRenderDispatcher.render and shouldRender. (1 compile errors; missing: extractEntity) |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | todo | Move state extraction logic into the render call. (5 compile errors; missing: extractRenderState) |
-| `common/src/client/java/dev/cubism/client/mixin/render/FeatureRenderDispatcherMixin.java` | C | todo | No feature queue; apply transform at each draw in LevelRenderer. (target gone: FeatureRenderDispatcher; 7 compile errors; missing: prepareFrame) |
-| `common/src/client/java/dev/cubism/client/mixin/render/GlCommandEncoderMixin.java` | C | todo | No command encoder; find the GlStateManager blit, or drop. (target gone: GlCommandEncoder; 2 compile errors; missing: copyTextureToTexture, blitFrameBuffers) |
-| `common/src/client/java/dev/cubism/client/mixin/render/GlobalSettingsUniformMixin.java` | C | todo | No global uniform block; set shader uniforms directly. (target gone: GlobalSettingsUniform; 2 compile errors; missing: update) |
-| `common/src/client/java/dev/cubism/client/mixin/render/ItemPickupParticleMixin.java` | C | todo | Hook ItemPickupParticle.render. (3 compile errors; missing: itemRenderState; signature changed: <init>) |
-| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorAccessor.java` | C | todo | Accessor on LevelRenderer.setSectionDirty. (target gone: LevelExtractor; 2 compile errors; missing: setSectionDirty) |
-| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorMixin.java` | C | todo | Merge into LevelRendererMixin (setupRender, dirtying, visibility). (target gone: LevelExtractor; 15 compile errors; missing: levelRenderer, level, extract, isDirty …) |
-| `common/src/client/java/dev/cubism/client/mixin/render/LevelRendererMixin.java` | C | todo | Redesign around renderLevel and renderSectionLayer (Phase 4 spike). (49 compile errors; missing: levelRenderState, render, prepareChunkRenders, prepareChunkRendersIndirect …) |
-| `common/src/client/java/dev/cubism/client/mixin/render/LivingEntityRendererMixin.java` | C | todo | Hook LivingEntityRenderer.render. (4 compile errors; missing: extractRenderState; signature changed: setupRotations) |
-| `common/src/client/java/dev/cubism/client/mixin/render/ParticleEngineMixin.java` | C | todo | Re-find in ParticleEngine.render and tick. (3 compile errors) |
-| `common/src/client/java/dev/cubism/client/mixin/render/ParticleGroupAccessor.java` | C | todo | Accessor on ParticleEngine particle map. (missing: particles) |
-| `common/src/client/java/dev/cubism/client/mixin/render/ParticleMixin.java` | C | todo | Hook Particle light color lookup. (missing: getLightCoords) |
-| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionAccessor.java` | C | todo | Use setCompiled; no section mesh object. (3 compile errors; missing: setSectionMesh, uploadedTime) |
-| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionMixin.java` | C | todo | Hook RenderSection setOrigin and setCompiled. (4 compile errors; missing: sectionNode, releaseSectionMesh, setSectionNode, checkSectionMesh; signature changed: createVertexSorting) |
-| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | todo | Target RenderChunkRegion getBlockState, getFluidState, getLightEngine. (target gone: RenderSectionRegion; 2 compile errors; missing: level, lightEngine, getBlockState, getFluidState) |
-| `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | todo | Re-find in SectionCompiler.compile. (2 compile errors; missing: compile*, getBlockState; signature changed: getOrBeginLayer) |
-| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | todo | Hook translucency resort in LevelRenderer. (target gone: TranslucencyPointOfView; 2 compile errors; missing: of) |
-| `common/src/client/java/dev/cubism/client/mixin/render/BufferBuilderMixin.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java` | C | ported | Hook MinecartRenderer.render. |
+| `common/src/client/java/dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java` | C | ported | Hook BlockEntityRenderDispatcher.render. |
+| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | Hook ModelBlockRenderer AO and flat paths; check NeoForge light pipeline. |
+| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | ported | Move state extraction logic into the render call. |
+| `common/src/client/java/dev/cubism/client/mixin/render/FeatureRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/GlCommandEncoderMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/GlobalSettingsUniformMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/ItemPickupParticleMixin.java` | C | ported | Hook ItemPickupParticle.render. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorAccessor.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LevelExtractorMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LevelRendererMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/LivingEntityRendererMixin.java` | C | partial | See `TurnedFaces` for entities of other faces. |
+| `common/src/client/java/dev/cubism/client/mixin/render/ParticleEngineMixin.java` | C | ported | Re-find in ParticleEngine.render and tick. |
+| `common/src/client/java/dev/cubism/client/mixin/render/ParticleGroupAccessor.java` | C | dropped | No particle groups in 1.21.1. |
+| `common/src/client/java/dev/cubism/client/mixin/render/ParticleMixin.java` | C | ported | Hook Particle light color lookup. |
+| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionAccessor.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | ported | Re-find in SectionCompiler.compile. |
+| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/BufferBuilderMixin.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 
 ### client: mixin/sky
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/sky/AtmosphericFogEnvironmentMixin.java` | C | todo | Hook FogRenderer.setupColor. (target gone: AtmosphericFogEnvironment; 2 compile errors; missing: getBaseColor, dot) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/CloudRendererAccessor.java` | C | todo | No CloudRenderer; clouds are in LevelRenderer. (target gone: CloudRenderer; 4 compile errors; missing: texture, packCellData) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/CloudRendererMixin.java` | C | todo | Hook LevelRenderer.renderClouds. (target gone: CloudRenderer; 9 compile errors; missing: render, writeTransform, renderOit, draw) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/FogRendererMixin.java` | C | todo | Hook FogRenderer.setupColor and setupFog. (3 compile errors; missing: computeFogColor, getMinY; signature changed: setupFog) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/GameRendererLightmapMixin.java` | C | todo | Hook LightTexture use in GameRenderer. (4 compile errors; missing: lightmap, levelLightmap) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/LightingMixin.java` | C | todo | Set 1.21.1 Lighting light directions. (3 compile errors; missing: updateBuffer, setupFor) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/LightmapExtractorMixin.java` | C | todo | Hook LightTexture.updateLightTexture. (target gone: LightmapRenderStateExtractor; 5 compile errors; missing: needsUpdate, minecraft, extract) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/LightmapMixin.java` | C | todo | Replace with per-face LightTexture handling. (target gone: Lightmap; 7 compile errors; missing: texture, <init>, createTexture, render) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/SkyRendererMixin.java` | C | todo | Hook LevelRenderer.renderSky or DimensionSpecialEffects sky. (target gone: SkyRenderer; 40 compile errors; missing: extractRenderState, renderTarget, renderStars, render …) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/WeatherEffectRendererMixin.java` | C | todo | Hook LevelRenderer.renderSnowAndRain. (target gone: WeatherEffectRenderer; 9 compile errors; missing: extractRenderState, prepare, prepareInstances) |
-| `common/src/client/java/dev/cubism/client/mixin/sky/LevelRainMixin.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/mixin/sky/AtmosphericFogEnvironmentMixin.java` | C | ported | `sky/FogRendererMixin`. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/CloudRendererAccessor.java` | C | ported | `CubeClouds` with the shader `cubism:clouds`. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/CloudRendererMixin.java` | C | ported | `CubeClouds` with the shader `cubism:clouds`. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/FogRendererMixin.java` | C | ported | Hook FogRenderer.setupColor and setupFog. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/GameRendererLightmapMixin.java` | C | ported | `sky/LightmapMixin` and `FaceLightmaps`. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/LightingMixin.java` | C | ported | Set 1.21.1 Lighting light directions. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/LightmapExtractorMixin.java` | C | ported | `sky/LightmapMixin` and `FaceLightmaps`. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/LightmapMixin.java` | C | ported | Replace with per-face LightTexture handling. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/SkyRendererMixin.java` | C | ported | Hook LevelRenderer.renderSky or DimensionSpecialEffects sky. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/WeatherEffectRendererMixin.java` | C | ported | Hook LevelRenderer.renderSnowAndRain. |
+| `common/src/client/java/dev/cubism/client/mixin/sky/LevelRainMixin.java` | A | ported |  |
 
 ### client: mixin/sound
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/sound/RidingMinecartSoundInstanceMixin.java` | C | todo | Re-find in 1.21.1 riding sound tick. (missing: shoudlPlaySound, isOnRails, getEntitySpeed, horizontalDistance) |
-| `common/src/client/java/dev/cubism/client/mixin/sound/MinecartSoundInstanceMixin.java` | B | todo | (missing: isOnRails) |
+| `common/src/client/java/dev/cubism/client/mixin/sound/RidingMinecartSoundInstanceMixin.java` | C | dropped | They serve carts of the experimental physics, which 1.21.1 does not have. |
+| `common/src/client/java/dev/cubism/client/mixin/sound/MinecartSoundInstanceMixin.java` | B | dropped | They serve carts of the experimental physics, which 1.21.1 does not have. |
 
 ### client: mixin/world
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/world/ClientPacketListenerMixin.java` | C | todo | Rewrite for 1.21.1 teleport and move packets. (29 compile errors; missing: ensureRunningOnSameThread, setValuesFromPositionPacket, setPos, setOldPosAndRot …) |
-| `common/src/client/java/dev/cubism/client/mixin/world/ClientChunkCacheMixin.java` | B | todo | (9 compile errors; signature changed: replaceWithPacketData) |
-| `common/src/client/java/dev/cubism/client/mixin/world/ClientChunkCacheStorageMixin.java` | B | todo | (4 compile errors; missing: onChunkRemoved) |
-| `common/src/client/java/dev/cubism/client/mixin/world/ClientLevelMixin.java` | B | todo | (1 compile errors; missing: commonTick) |
-| `common/src/client/java/dev/cubism/client/mixin/world/SoundEngineMixin.java` | B | todo | (1 compile errors; missing: playWithoutEvent, , tickInGameSound; signature changed: play) |
+| `common/src/client/java/dev/cubism/client/mixin/world/ClientPacketListenerMixin.java` | C | ported | Rewrite for 1.21.1 teleport and move packets. |
+| `common/src/client/java/dev/cubism/client/mixin/world/ClientChunkCacheMixin.java` | B | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/world/ClientChunkCacheStorageMixin.java` | B | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/world/ClientLevelMixin.java` | B | ported |  |
+| `common/src/client/java/dev/cubism/client/mixin/world/SoundEngineMixin.java` | B | ported |  |
 
 ### client: platform
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/platform/ClientPlatform.java` | A | todo |  |
+| `common/src/client/java/dev/cubism/client/platform/ClientPlatform.java` | A | ported |  |
 
 ### client: render
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/render/CubeClouds.java` | C | todo | Rewrite draw with BufferBuilder. (11 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/CubeShade.java` | C | todo | Recompute face shading against 1.21.1 shade values. (5 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/CubeSky.java` | C | todo | Rewrite on BufferBuilder and VertexBuffer. (96 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/CubeWeather.java` | C | todo | Rewrite inside renderSnowAndRain. (9 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/FaceLightmaps.java` | C | todo | One LightTexture per face. (43 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/PlanetView.java` | C | todo | Rewrite with VertexBuffer and a 1.21.1 ShaderInstance. (38 compile errors) |
-| `common/src/client/java/dev/cubism/client/render/SeamRenderer.java` | C | todo | Largest rewrite; build on docs/phase4-rendering.md. |
+| `common/src/client/java/dev/cubism/client/render/CubeClouds.java` | C | ported | Rewrite draw with BufferBuilder. |
+| `common/src/client/java/dev/cubism/client/render/CubeShade.java` | C | ported | Recompute face shading against 1.21.1 shade values. |
+| `common/src/client/java/dev/cubism/client/render/CubeSky.java` | C | ported | Rewrite on BufferBuilder and VertexBuffer. |
+| `common/src/client/java/dev/cubism/client/render/CubeWeather.java` | C | ported | Rewrite inside renderSnowAndRain. |
+| `common/src/client/java/dev/cubism/client/render/FaceLightmaps.java` | C | ported | One LightTexture per face. |
+| `common/src/client/java/dev/cubism/client/render/PlanetView.java` | C | ported | Rewrite with VertexBuffer and a 1.21.1 ShaderInstance. |
+| `common/src/client/java/dev/cubism/client/render/SeamRenderer.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 
 ### fabric
 
@@ -593,7 +593,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/debug/LoadTrace.java` | B | todo | (2 compile errors) |
+| `common/src/main/java/dev/cubism/debug/LoadTrace.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/debug/StructureAudit.java` | B | todo | Debug tool. |
 
 ### main: gravity
@@ -607,7 +607,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/loot/ExtraItemSources.java` | B | todo | (7 compile errors) |
+| `common/src/main/java/dev/cubism/loot/ExtraItemSources.java` | B | ported |  |
 
 ### main: mixin/block
 
@@ -684,7 +684,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/mixin/loot/VillagerMixin.java` | B | ported | (7 compile errors; signature changed: updateTrades) |
-| `common/src/main/java/dev/cubism/mixin/loot/WanderingTraderMixin.java` | B | todo | (signature changed: updateTrades) |
+| `common/src/main/java/dev/cubism/mixin/loot/WanderingTraderMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/loot/AbstractVillagerInvoker.java` | D | dropped | DROP: replaced by NeoForge villager trade events. (2 compile errors; missing: addOffersFromTradeSet) |
 
 ### main: mixin/mob
@@ -710,20 +710,20 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/navigation/FillCommandMixin.java` | C | todo | Re-find FillCommand helpers; lambda names differ. (1 compile errors; missing: lambda$wrapWithMode$0, fromCorners, lambda$wrapWithMode$1, lambda$wrapWithMode$2 …; signature changed: fillBlocks) |
-| `common/src/main/java/dev/cubism/mixin/navigation/ForceLoadCommandMixin.java` | C | todo | Re-find ForceLoadCommand argument lambdas. (10 compile errors; missing: lambda$register$0, getColumnPos, lambda$register$1; signature changed: lambda$register$2) |
-| `common/src/main/java/dev/cubism/mixin/navigation/BlockPosArgumentMixin.java` | B | todo | (missing: hasChunkAt, getLoadedBlockPos) |
+| `common/src/main/java/dev/cubism/mixin/navigation/FillCommandMixin.java` | C | ported | Re-find FillCommand helpers; lambda names differ. |
+| `common/src/main/java/dev/cubism/mixin/navigation/ForceLoadCommandMixin.java` | C | ported | Re-find ForceLoadCommand argument lambdas. |
+| `common/src/main/java/dev/cubism/mixin/navigation/BlockPosArgumentMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/navigation/ChunkGeneratorDistanceMixin.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/mixin/navigation/CloneCommandsMixin.java` | B | todo | (10 compile errors; signature changed: clone) |
-| `common/src/main/java/dev/cubism/mixin/navigation/EyeOfEnderMixin.java` | B | todo | (signature changed: signalTo) |
-| `common/src/main/java/dev/cubism/mixin/navigation/FillBiomeCommandMixin.java` | B | todo | (1 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/navigation/LocateCommandMixin.java` | B | todo | (2 compile errors) |
-| `common/src/main/java/dev/cubism/mixin/navigation/SpreadPlayersCommandMixin.java` | B | todo | (2 compile errors; missing: teleportTo) |
-| `common/src/main/java/dev/cubism/mixin/navigation/CloneTargetAccessor.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/navigation/CommandSourceStackMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/navigation/MapItemSavedDataMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/navigation/SpreadPlayersPositionMixin.java` | A | todo |  |
-| `common/src/main/java/dev/cubism/mixin/navigation/WorldCoordinatesMixin.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/CloneCommandsMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/EyeOfEnderMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/FillBiomeCommandMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/LocateCommandMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/SpreadPlayersCommandMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/CloneTargetAccessor.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/CommandSourceStackMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/MapItemSavedDataMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/SpreadPlayersPositionMixin.java` | A | ported |  |
+| `common/src/main/java/dev/cubism/mixin/navigation/WorldCoordinatesMixin.java` | A | ported |  |
 
 ### main: mixin/nether
 
@@ -742,7 +742,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/structure/SpreadingPlacementAccessor.java` | C | todo | Only for CubeStructureMap (Phase 9). |
+| `common/src/main/java/dev/cubism/mixin/structure/SpreadingPlacementAccessor.java` | C | ported | Only for CubeStructureMap (Phase 9). |
 | `common/src/main/java/dev/cubism/mixin/structure/ChunkGeneratorMixin.java` | B | partial | Margins and folded starts. Level setup is in mixin/worldgen/ChunkGeneratorMixin. |
 | `common/src/main/java/dev/cubism/mixin/structure/ChunkGeneratorStructureStateMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/structure/JigsawStructureMixin.java` | B | ported |  |
@@ -759,10 +759,10 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/time/ServerLevelMixin.java` | C | todo | Rework sleep and time on ServerLevel tickTime. (11 compile errors; missing: moveToTimeMarker, distanceToSqr; signature changed: <init>, explode) |
-| `common/src/main/java/dev/cubism/mixin/time/PhantomSpawnerMixin.java` | B | todo | (signature changed: tick) |
-| `common/src/main/java/dev/cubism/mixin/time/ServerChunkCacheMixin.java` | B | todo | (1 compile errors; missing: tickSpawningChunk) |
-| `common/src/main/java/dev/cubism/mixin/time/ServerPlayerMixin.java` | B | todo | (4 compile errors; signature changed: startSleepInBed) |
+| `common/src/main/java/dev/cubism/mixin/time/ServerLevelMixin.java` | C | ported | Rework sleep and time on ServerLevel tickTime. |
+| `common/src/main/java/dev/cubism/mixin/time/PhantomSpawnerMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/time/ServerChunkCacheMixin.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/mixin/time/ServerPlayerMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/time/AttributeTrackSamplerAccessor.java` | D | dropped | DROP: no environment attributes; see CubeTime. (target gone: AttributeTrackSampler; 7 compile errors; missing: clock, modifier, argumentSampler) |
 | `common/src/main/java/dev/cubism/mixin/time/EnvironmentAttributeSystemMixin.java` | D | dropped | DROP: apply local time through level time getters. (target gone: EnvironmentAttributeSystem; 3 compile errors; missing: addDynamicLayers) |
 
@@ -780,21 +780,21 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/worldgen/ChunkGeneratorBiomesMixin.java` | C | todo | Target ChunkGenerator.createBiomes. (2 compile errors; missing: doCreateBiomes, createResolverForChunk) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/ChunkGeneratorBiomesMixin.java` | C | ported | Target ChunkGenerator.createBiomes. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/FeaturePlacerMixin.java` | C | dropped | Replaced by ConfiguredFeatureMixin. |
-| `common/src/main/java/dev/cubism/mixin/worldgen/MaterialSystemMixin.java` | C | todo | Cosmetic: tapers hoodoos and icebergs at the wedge wall. Blocks outside the wedge are already cleared. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/MaterialSystemMixin.java` | C | ported | Cosmetic: tapers hoodoos and icebergs at the wedge wall. Blocks outside the wedge are already cleared. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MonsterRoomFeatureMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MultiNoiseBiomeSourceMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. |
-| `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | todo | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. (target gone: RelativeToSeaLevel; missing: resolveY) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | ported | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | partial | Spawn and pre-generation. Load tracing returns with the screens. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseStateProviderMixin.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/RegionFileStorageMixin.java` | B | todo | (signature changed: getRegionFile) |
+| `common/src/main/java/dev/cubism/mixin/worldgen/RegionFileStorageMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/SpaceChunksMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/AboveBottomAnchorMixin.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/BelowTopAnchorMixin.java` | A | ported |  |
@@ -831,14 +831,14 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/seam/TurnedContainer.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/seam/ItemAim.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/seam/SeamContact.java` | A | ported |  |
-| `common/src/main/java/dev/cubism/seam/SpreadArea.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/seam/SpreadArea.java` | A | ported |  |
 
 ### main: time
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/time/CubeTime.java` | C | todo | Redesign: no world clocks; override day time per face. (25 compile errors) |
-| `common/src/main/java/dev/cubism/time/CubeTimeLevel.java` | A | todo |  |
+| `common/src/main/java/dev/cubism/time/CubeTime.java` | C | ported | Redesign: no world clocks; override day time per face. |
+| `common/src/main/java/dev/cubism/time/CubeTimeLevel.java` | A | ported |  |
 
 ### main: worldgen
 
@@ -848,9 +848,9 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
-| `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | todo | (9 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeClimate.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | todo | (3 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/VanillaHeights.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeSettings.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/FlatLayers.java` | A | ported |  |
@@ -863,9 +863,9 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/worldgen/structure/FoldedStarts.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/LegLanding.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/NetherComplexes.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureMap.java` | B | todo | Map screens (Phase 9). |
+| `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureMap.java` | B | ported | Map screens (Phase 9). |
 | `common/src/main/java/dev/cubism/worldgen/structure/StructureMargins.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/structure/StructureVerifier.java` | B | todo | (4 compile errors) |
+| `common/src/main/java/dev/cubism/worldgen/structure/StructureVerifier.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/WholeRooms.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/CubeStructureSearch.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/structure/FeatureTransaction.java` | A | ported |  |
@@ -884,8 +884,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `neoforge/src/main/java/dev/cubism/neoforge/client/CubismNeoForgeClient.java` | B | todo | (3 compile errors) |
-| `neoforge/src/main/java/dev/cubism/neoforge/client/NeoForgeClientPlatform.java` | A | todo |  |
+| `neoforge/src/main/java/dev/cubism/neoforge/client/CubismNeoForgeClient.java` | B | ported | See `SeamClientEvents` and `ShaderEvents` too. |
+| `neoforge/src/main/java/dev/cubism/neoforge/client/NeoForgeClientPlatform.java` | A | ported |  |
 
 ### neoforge: compat/chunky/mixin
 
@@ -897,8 +897,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/MinecraftMixin.java` | C | todo | Hook Minecraft.updateLevelInEngines equivalent (setLevel). (missing: updateLevelInEngines) |
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EntityMixin.java` | B | todo | (missing: restituteMovementAfterCollisions) |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/MinecraftMixin.java` | C | ported | `SeamClientEvents` uses the login and clone events. |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EntityMixin.java` | B | dropped | 1.21.1 has no `restituteMovementAfterCollisions`; `EntityContactMixin` covers the bounce on landing. |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/ClientPacketListenerMixin.java` | A | todo |  |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/EnhancedBlockModelLighterMixin.java` | compat | todo | (5 compile errors) |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/FullFaceCalculatorMixin.java` | compat | todo | (3 compile errors) |
@@ -907,140 +907,140 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/resources/assets/cubism/equipment/heavy_boots.json` | C | todo | Register an ArmorMaterial instead. |
-| `common/src/main/resources/assets/cubism/items/budding_bedrock.json` | C | todo | Use models/item instead. |
-| `common/src/main/resources/assets/cubism/items/heavy_boots.json` | C | todo | Use models/item instead. |
-| `common/src/main/resources/assets/cubism/items/heavy_upgrade_smithing_template.json` | C | todo | Use models/item instead. |
-| `common/src/main/resources/assets/cubism/shaders/core/air.fsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/cubism/shaders/core/air.vsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/cubism/shaders/core/air_blit.fsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/cubism/shaders/core/planet.fsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/cubism/shaders/core/planet.vsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/cubism/textures/entity/equipment/humanoid/heavy_boots.png` | C | todo | Register an ArmorMaterial instead. |
-| `common/src/main/resources/assets/cubism/textures/entity/equipment/humanoid_baby/heavy_boots.png` | C | todo | Register an ArmorMaterial instead. |
-| `common/src/main/resources/assets/minecraft/shaders/core/clouds.fsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/minecraft/shaders/core/clouds.vsh` | C | todo | Rewrite as a 1.21.1 shader program. |
-| `common/src/main/resources/assets/minecraft/shaders/include/sample_lightmap.glsl` | C | todo | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/equipment/heavy_boots.json` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/cubism/items/budding_bedrock.json` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/cubism/items/heavy_boots.json` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/cubism/items/heavy_upgrade_smithing_template.json` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/cubism/shaders/core/air.fsh` | C | ported | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/shaders/core/air.vsh` | C | ported | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/shaders/core/air_blit.fsh` | C | ported | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/shaders/core/planet.fsh` | C | ported | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/shaders/core/planet.vsh` | C | ported | Rewrite as a 1.21.1 shader program. |
+| `common/src/main/resources/assets/cubism/textures/entity/equipment/humanoid/heavy_boots.png` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/cubism/textures/entity/equipment/humanoid_baby/heavy_boots.png` | C | ported | Replaced by an `ArmorMaterial` and `models/item`. |
+| `common/src/main/resources/assets/minecraft/shaders/core/clouds.fsh` | C | ported | `CubeClouds` with the shader `cubism:clouds`. |
+| `common/src/main/resources/assets/minecraft/shaders/core/clouds.vsh` | C | ported | `CubeClouds` with the shader `cubism:clouds`. |
+| `common/src/main/resources/assets/minecraft/shaders/include/sample_lightmap.glsl` | C | ported | `shaders/include/light.glsl` and `FaceLightmaps`. |
 | `common/src/main/resources/data/cubism/dimension_type/cube_overworld.json` | C | ported | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_128.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_192.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_256.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_320.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_384.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_448.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_512.json` | C | todo | Rewrite in the 1.21.1 format. |
-| `common/src/main/resources/data/cubism/recipe/brewing/lingering_potion_awkward_shulker_shell.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/lingering_potion_steadfast_redstone.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/potion_awkward_shulker_shell.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/potion_long_steadfast_gunpowder.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/potion_steadfast_gunpowder.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/potion_steadfast_redstone.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_awkward_shulker_shell.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_long_steadfast_dragon_breath.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_steadfast_dragon_breath.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_steadfast_redstone.json` | C | todo | Register through RegisterBrewingRecipesEvent. |
-| `common/src/main/resources/data/cubism/trade_set/armorer/heavy_upgrade_smithing_template.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/armorer/level_2.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/armorer/level_3.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/armorer/level_4.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/armorer/level_5.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/cartographer/level_3.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/cartographer/level_4.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/fisherman/level_2.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/fisherman/level_3.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/fisherman/level_5.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/librarian/level_3.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/librarian/level_4.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/wandering_trader/common.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/wandering_trader/echo_shard.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/wandering_trader/uncommon.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/trade_set/weaponsmith/level_5.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/bolt_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/coast_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/dune_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/flow_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/heavy_upgrade_smithing_template.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/host_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/raiser_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/sentry_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/shaper_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/silence_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/tide_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/vex_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/ward_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/wayfinder_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/armorer/wild_trim.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/cartographer/flow_banner_pattern.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/cartographer/guster_banner_pattern.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/fisherman/heart_of_the_sea.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/fisherman/prismarine_crystals.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/fisherman/prismarine_shard.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/fisherman/sponge.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/librarian/swift_sneak_book.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/librarian/wind_burst_book.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/angler_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/archer_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/arms_up_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/blade_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/brewer_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/burn_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/danger_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/echo_shard.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/explorer_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/friend_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/heart_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/heartbreak_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/howl_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/miner_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/mourner_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/plenty_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/prize_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/sheaf_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/shelter_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/skull_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/sniffer_egg.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/snort_pottery_sherd.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
-| `common/src/main/resources/data/cubism/villager_trade/weaponsmith/wind_charge.json` | C | todo | Replace with VillagerTradesEvent / WandererTradesEvent code. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_128.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_192.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_256.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_320.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_384.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_448.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/dimension_type/cube_overworld_512.json` | C | ported | Rewrite in the 1.21.1 format. |
+| `common/src/main/resources/data/cubism/recipe/brewing/lingering_potion_awkward_shulker_shell.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/lingering_potion_steadfast_redstone.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/potion_awkward_shulker_shell.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/potion_long_steadfast_gunpowder.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/potion_steadfast_gunpowder.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/potion_steadfast_redstone.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_awkward_shulker_shell.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_long_steadfast_dragon_breath.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_steadfast_dragon_breath.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/recipe/brewing/splash_potion_steadfast_redstone.json` | C | ported | Registered through `RegisterBrewingRecipesEvent`. |
+| `common/src/main/resources/data/cubism/trade_set/armorer/heavy_upgrade_smithing_template.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/armorer/level_2.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/armorer/level_3.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/armorer/level_4.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/armorer/level_5.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/cartographer/level_3.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/cartographer/level_4.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/fisherman/level_2.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/fisherman/level_3.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/fisherman/level_5.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/librarian/level_3.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/librarian/level_4.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/wandering_trader/common.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/wandering_trader/echo_shard.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/wandering_trader/uncommon.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/trade_set/weaponsmith/level_5.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/bolt_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/coast_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/dune_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/flow_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/heavy_upgrade_smithing_template.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/host_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/raiser_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/sentry_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/shaper_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/silence_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/tide_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/vex_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/ward_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/wayfinder_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/armorer/wild_trim.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/cartographer/flow_banner_pattern.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/cartographer/guster_banner_pattern.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/fisherman/heart_of_the_sea.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/fisherman/prismarine_crystals.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/fisherman/prismarine_shard.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/fisherman/sponge.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/librarian/swift_sneak_book.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/librarian/wind_burst_book.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/angler_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/archer_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/arms_up_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/blade_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/brewer_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/burn_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/danger_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/echo_shard.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/explorer_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/friend_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/heart_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/heartbreak_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/howl_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/miner_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/mourner_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/plenty_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/prize_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/sheaf_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/shelter_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/skull_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/sniffer_egg.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/wandering_trader/snort_pottery_sherd.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
+| `common/src/main/resources/data/cubism/villager_trade/weaponsmith/wind_charge.json` | C | ported | A table in `ExtraItemSources`; 1.21.1 has no trade registries. The nautilus trims do not exist there. |
 | `common/src/main/resources/data/cubism/worldgen/noise_settings/seam.json` | C | ported | Rewrite in the 1.21.1 format. |
 | `common/src/main/resources/data/cubism/worldgen/noise_settings/seam_nether.json` | C | ported | Rewrite in the 1.21.1 format. |
-| `common/src/client/resources/cubism.client.mixins.json` | B | todo | Review. |
+| `common/src/client/resources/cubism.client.mixins.json` | B | ported | Review. |
 | `common/src/main/resources/META-INF/accesstransformer.cfg` | B | ported | Emptied; restore entries as code needs them. |
-| `common/src/main/resources/assets/cubism/blockstates/budding_bedrock.json` | B | todo | Review. |
+| `common/src/main/resources/assets/cubism/blockstates/budding_bedrock.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/icon.png` | B | ported |  |
 | `common/src/main/resources/assets/cubism/lang/en_us.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/lang/fr_fr.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/lang/pt_br.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/lang/ru_ru.json` | B | ported | Review. |
-| `common/src/main/resources/assets/cubism/models/block/budding_bedrock.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/models/item/heavy_boots.json` | B | todo | Review. |
-| `common/src/main/resources/assets/cubism/models/item/heavy_upgrade_smithing_template.json` | B | todo | Review. |
+| `common/src/main/resources/assets/cubism/models/block/budding_bedrock.json` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/models/item/heavy_boots.json` | B | ported | Review. |
+| `common/src/main/resources/assets/cubism/models/item/heavy_upgrade_smithing_template.json` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/textures/block/budding_bedrock.png` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/textures/item/heavy_boots.png` | B | ported | Review. |
 | `common/src/main/resources/assets/cubism/textures/item/heavy_upgrade_smithing_template.png` | B | ported | Review. |
-| `common/src/main/resources/assets/cubism/textures/mob_effect/steadfast.png` | B | todo | Review. |
+| `common/src/main/resources/assets/cubism/textures/mob_effect/steadfast.png` | B | ported | Review. |
 | `common/src/main/resources/cubism.mixins.json` | B | partial | Lists the ported mixins. |
-| `common/src/main/resources/data/cubism/recipe/heavy_boots.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/recipe/heavy_upgrade_smithing_template.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/tags/block/acts_on_any_face.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | todo | Review. |
-| `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | todo | Review. |
+| `common/src/main/resources/data/cubism/recipe/heavy_boots.json` | B | ported | Review. |
+| `common/src/main/resources/data/cubism/recipe/heavy_upgrade_smithing_template.json` | B | ported | Review. |
+| `common/src/main/resources/data/cubism/tags/block/acts_on_any_face.json` | B | ported | Review. |
+| `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | ported | Review. |
+| `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | ported |  |
+| `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | ported | Review. |
 | `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | partial | No pre-generation or extra item sources. |
-| `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/blocks_wind_charge_explosions.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/dragon_immune.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/features_cannot_replace.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/geode_invalid_blocks.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/uncarvable.json` | B | todo | Review. |
-| `common/src/main/resources/data/minecraft/tags/block/wither_immune.json` | B | todo | Review. |
+| `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/blocks_wind_charge_explosions.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/dragon_immune.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/features_cannot_replace.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/geode_invalid_blocks.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/uncarvable.json` | B | ported | Review. |
+| `common/src/main/resources/data/minecraft/tags/block/wither_immune.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json` | B | ported | Review. |
 | `neoforge/src/main/resources/META-INF/neoforge.mods.toml` | B | partial | Rewritten for 1.21.1; mixin configs to add back. |
-| `neoforge/src/main/resources/META-INF/services/dev.cubism.client.platform.ClientPlatform` | B | todo | Review. |
+| `neoforge/src/main/resources/META-INF/services/dev.cubism.client.platform.ClientPlatform` | B | ported | Review. |
 | `neoforge/src/main/resources/META-INF/services/dev.cubism.platform.Platform` | B | ported |  |
 | `neoforge/src/main/resources/cubism.neoforge.mixins.json` | B | todo | Review. |
-| `neoforge/src/main/resources/data/cubism/neoforge/biome_modifier/core_cavern.json` | B | todo | Review. |
+| `neoforge/src/main/resources/data/cubism/neoforge/biome_modifier/core_cavern.json` | B | ported | Review. |
 | `common/src/client/resources/cubism.client.compat.voicechat.mixins.json` | later | todo |  |
 | `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | todo |  |

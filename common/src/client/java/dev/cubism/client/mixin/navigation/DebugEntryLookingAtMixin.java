@@ -1,45 +1,45 @@
 package dev.cubism.client.mixin.navigation;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.cubism.client.SeamClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
+import java.util.List;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** The targeted block and fluid lines of the F3 screen show cube coordinates, as the position lines do (see {@link DebugEntryPositionMixin}). */
-@Mixin(targets = "net.minecraft.client.gui.components.debug.DebugEntryLookingAt$DebugEntryLookingAtState")
+@Mixin(DebugScreenOverlay.class)
 public abstract class DebugEntryLookingAtMixin {
-	@ModifyExpressionValue(method = "extractInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;getX()I"))
-	private int cubism$cubeX(int x, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) BlockPos pos) {
-		int[] cube = cubism$cube(pos);
-		return cube == null ? x : cube[0];
-	}
+	@Shadow private HitResult block;
+	@Shadow private HitResult liquid;
 
-	@ModifyExpressionValue(method = "extractInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;getY()I"))
-	private int cubism$cubeY(int y, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) BlockPos pos) {
-		int[] cube = cubism$cube(pos);
-		return cube == null ? y : cube[1];
-	}
-
-	@ModifyExpressionValue(method = "extractInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;getZ()I"))
-	private int cubism$cubeZ(int z, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) BlockPos pos) {
-		int[] cube = cubism$cube(pos);
-		return cube == null ? z : cube[2];
+	@ModifyReturnValue(method = "getSystemInformation", at = @At("RETURN"))
+	private List<String> cubism$cubeTargets(List<String> lines) {
+		lines.replaceAll(line -> line.contains("Targeted Block: ") ? cubism$cube(line, this.block)
+			: line.contains("Targeted Fluid: ") ? cubism$cube(line, this.liquid) : line);
+		return lines;
 	}
 
 	@Unique
-	private static int @org.jspecify.annotations.Nullable [] cubism$cube(BlockPos pos) {
+	private static String cubism$cube(String line, HitResult hit) {
 		SeamLayout layout = SeamClient.layout;
-		int face = layout == null ? -1 : SeamInteraction.regionFace(layout, pos.getX(), pos.getZ());
+		if (layout == null || !(hit instanceof BlockHitResult target)) {
+			return line;
+		}
+		BlockPos pos = target.getBlockPos();
+		int face = SeamInteraction.regionFace(layout, pos.getX(), pos.getZ());
 		if (face < 0) {
-			return null;
+			return line;
 		}
 		int[] cube = new int[3];
 		layout.toCube(face, pos.getX(), pos.getY(), pos.getZ(), cube);
-		cube[1] -= layout.centerY;
-		return cube;
+		return line.substring(0, line.indexOf(": ") + 2) + cube[0] + ", " + (cube[1] - layout.centerY) + ", " + cube[2];
 	}
 }

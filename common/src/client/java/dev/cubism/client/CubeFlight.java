@@ -1,7 +1,6 @@
 package dev.cubism.client;
 
 import dev.cubism.client.compat.BarrelRoll;
-import dev.cubism.client.render.SeamRenderer;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.debug.LoadTrace;
 import dev.cubism.gravity.GravityEntityAccess;
@@ -15,7 +14,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -480,8 +479,8 @@ public final class CubeFlight {
 		// The server crosses a vehicle that the player does not steer, so no client crossing starts the tick lines.
 		Entity vehicle = player.getVehicle();
 		if (vehicle != null) {
-			LoadTrace.event(line + String.format(Locale.ROOT, " vehicle=%d %.3f %.3f %.3f rot=%.1f %.1f interpolating=%b",
-				vehicle.getId(), vehicle.getX(), vehicle.getY(), vehicle.getZ(), vehicle.getYRot(), vehicle.getXRot(), vehicle.isInterpolating()));
+			LoadTrace.event(line + String.format(Locale.ROOT, " vehicle=%d %.3f %.3f %.3f rot=%.1f %.1f",
+				vehicle.getId(), vehicle.getX(), vehicle.getY(), vehicle.getZ(), vehicle.getYRot(), vehicle.getXRot()));
 			return;
 		}
 		if (traceTicksLeft > 0) {
@@ -592,7 +591,7 @@ public final class CubeFlight {
 		SeamLayout layout = SeamLayout.of(player.level());
 		int region = layout == null || !layout.hasSpace() ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
 		if (freeRegion >= 0 && region >= 0 && region != freeRegion) {
-			Quaternionf motion = SeamRenderer.motionRotation(layout.motion(freeRegion, region));
+			Quaternionf motion = SeamClient.motionRotation(layout.motion(freeRegion, region));
 			freeFrame.premul(motion);
 			lastView.premul(motion);
 		}
@@ -1015,7 +1014,7 @@ public final class CubeFlight {
 		// roll and the light of entities and the held item that turns with it, then eased it out.
 		screenUpO.set(turnLook(m, screenUpO));
 		syncedLook.set(look(player.getYRot(), player.getXRot()));
-		((TurnableAvatarState) player.avatarState()).cubism$turn(m, player.getBbHeight() / 2.0);
+		((TurnableAvatarState) player).cubism$turn(m, player.getBbHeight() / 2.0);
 		if (LoadTrace.active()) {
 			RECENT_TICKS.forEach(LoadTrace::event);
 			RECENT_TICKS.clear();

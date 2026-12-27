@@ -4,16 +4,21 @@ import dev.cubism.gravity.GravityLock;
 import dev.cubism.core.CoreBlocks;
 import dev.cubism.core.CoreCavern;
 import dev.cubism.cube.CubePlanetMath;
+import dev.cubism.loot.ExtraItemSources;
 import dev.cubism.seam.SeamTrackingView;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -63,6 +68,8 @@ public final class CubismMod {
 	public static void register(ResourceKey<? extends Registry<?>> registry) {
 		if (registry.equals(BuiltInRegistries.FEATURE.key())) {
 			Registry.register(BuiltInRegistries.FEATURE, ResourceLocation.fromNamespaceAndPath(MOD_ID, "core_cavern"), CoreCavern.INSTANCE);
+		} else if (registry.equals(BuiltInRegistries.LOOT_CONDITION_TYPE.key())) {
+			ExtraItemSources.register();
 		} else if (registry.equals(BuiltInRegistries.ARMOR_MATERIAL.key())) {
 			GravityLock.registerArmorMaterials();
 		} else if (registry.equals(BuiltInRegistries.MOB_EFFECT.key())) {
@@ -75,6 +82,22 @@ public final class CubismMod {
 			CoreBlocks.registerItems();
 			GravityLock.registerItems();
 		}
+	}
+
+	/** An item that the creative inventory shows after another one of a vanilla tab. */
+	public record TabEntry(ResourceKey<CreativeModeTab> tab, Item after, Item item) {}
+
+	/** Vanilla keeps the keys of its tabs private; only NeoForge opens them. */
+	private static ResourceKey<CreativeModeTab> vanillaTab(String name) {
+		return ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace(name));
+	}
+
+	public static List<TabEntry> tabEntries() {
+		return List.of(
+			new TabEntry(vanillaTab("natural_blocks"), Items.BUDDING_AMETHYST, CoreBlocks.BUDDING_BEDROCK_ITEM),
+			new TabEntry(vanillaTab("combat"), Items.TURTLE_HELMET, GravityLock.HEAVY_BOOTS),
+			new TabEntry(vanillaTab("ingredients"), Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, GravityLock.HEAVY_UPGRADE_TEMPLATE)
+		);
 	}
 
 	private CubismMod() {}

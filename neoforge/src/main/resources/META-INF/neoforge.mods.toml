@@ -11,7 +11,7 @@ displayURL = "https://github.com/minerguy341/Cubism-1.21.1-Neoforge"
 logoFile = "assets/cubism/icon.png"
 authors = "Coolpick (original mod), minerguy341 (backport)"
 description = '''
-Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: an early test build. The sky, the setup screens and cube commands are missing.
+Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: a test build. Support for other mods, such as Sodium, Iris and Distant Horizons, is missing.
 '''
 
 [[accessTransformers]]
@@ -39,3 +39,6 @@ config = "cubism.gametest.mixins.json"
 
 [[mixins]]
 config = "cubism.turned.mixins.json"
+
+[[mixins]]
+config = "cubism.client.mixins.json"

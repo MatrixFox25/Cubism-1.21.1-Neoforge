@@ -224,7 +224,7 @@ public final class CubeStructureMap {
 		CubeBiomeMap.Sampler sampler, CubeSettings cube, HolderLookup<StructureSet> sets, MultiNoiseBiomeSource biomes,
 		List<Holder<StructureSet>> open, @Nullable StructureVerifier verifier, boolean wholeCube, BooleanSupplier stop, Hit hit
 	) {
-		ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForNormal(sampler.randomState(), sampler.seed(), ChunkPos.ZERO, biomes, sets);
+		ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForNormal(sampler.randomState(), sampler.seed(), biomes, sets);
 		SeamLayout layout = SeamLayout.of(cube);
 		StructureMargins.register(state, layout);
 		SeamLayout.withActive(layout, () -> {
@@ -280,7 +280,7 @@ public final class CubeStructureMap {
 					// A structure of a cave biome, such as an ancient city, has no surface biome that fits it. Only the cave
 					// biomes count: the ground under most spots has the same plain biome as the surface, which would let
 					// every structure of that biome pass where the surface biome does not fit.
-					return (fits(set, List.of(here)) || fits(set, caveOnly(sampler.caveBiomesBelow(cube3, SeamLayout.FACES[face].getUnitVec3i()))))
+					return (fits(set, List.of(here)) || fits(set, caveOnly(sampler.caveBiomesBelow(cube3, SeamLayout.FACES[face].getNormal()))))
 						&& (verifier == null || verifier.generates(set, chunkX, chunkZ))
 						&& (hit.accept(set, cube3) || wholeCube && ++places[0] >= PIN_PLACES);
 				};
@@ -296,9 +296,9 @@ public final class CubeStructureMap {
 						Math.floorDiv(minChunkZ, spacing) - moved, Math.floorDiv(maxChunkZ, spacing) + moved,
 						(cellX, cellZ) -> {
 							ChunkPos potential = spread.getPotentialStructureChunk(state.getLevelSeed(), cellX * spacing, cellZ * spacing);
-							return potential.x() >= minChunkX && potential.x() <= maxChunkX && potential.z() >= minChunkZ && potential.z() <= maxChunkZ
-								&& tried.add((long) potential.x() << 32 | (potential.z() & 0xFFFFFFFFL))
-								&& chunk.visit(potential.x(), potential.z());
+							return potential.x >= minChunkX && potential.x <= maxChunkX && potential.z >= minChunkZ && potential.z <= maxChunkZ
+								&& tried.add((long) potential.x << 32 | (potential.z & 0xFFFFFFFFL))
+								&& chunk.visit(potential.x, potential.z);
 						}
 					);
 				} else {

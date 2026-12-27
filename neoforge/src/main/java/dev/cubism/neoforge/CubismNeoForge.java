@@ -1,14 +1,34 @@
 package dev.cubism.neoforge;
 
+import dev.cubism.client.CubismClient;
+import dev.cubism.seam.ItemAim;
+import dev.cubism.worldgen.PlanetMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ConfigurationTask;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+import java.util.function.Consumer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import dev.cubism.gravity.GravityLock;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+import dev.cubism.time.CubeTime;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
@@ -40,7 +60,32 @@ public final class CubismNeoForge {
 
 	public CubismNeoForge(IEventBus modBus) {
 		modBus.addListener((RegisterEvent event) -> CubismMod.register(event.getRegistryKey()));
+		modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+			for (CubismMod.TabEntry entry : CubismMod.tabEntries()) {
+				if (entry.tab().equals(event.getTabKey())) {
+					event.insertAfter(new ItemStack(entry.after()), new ItemStack(entry.item()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+				}
+			}
+		});
 		modBus.addListener(CubismNeoForge::registerPayloads);
+		modBus.addListener((RegisterConfigurationTasksEvent event) -> {
+			if (CubeNetworking.hasCube(ServerLifecycleHooks.getCurrentServer())) {
+				event.register(new ProtocolTask(event.getListener()));
+			}
+		});
+		NeoForge.EVENT_BUS.addListener((SleepFinishedTimeEvent event) -> {
+			ServerLevel level = (ServerLevel) event.getLevel();
+			int ticks = CubeTime.ticksToSleeperMorning(level, level.getDayTime());
+			if (ticks >= 0) {
+				event.setTimeAddition(level.getDayTime() + ticks);
+			}
+		});
+		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> PlanetMap.clear());
+		NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+			if (event.getEntity() instanceof ServerPlayer player) {
+				CubeNetworking.onJoin(player, player.getServer());
+			}
+		});
 		NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> GravityLock.tickBoots(event.getEntity()));
 		// Gunpowder and dragon breath turn these into splash and lingering potions, as for every potion.
 		NeoForge.EVENT_BUS.addListener((RegisterBrewingRecipesEvent event) -> {
@@ -68,23 +113,42 @@ public final class CubismNeoForge {
 		}
 	}
 
-	/** Both sides need the mod, and the version of the registrar keeps different formats apart. */
+	/**
+	 * The payloads are optional so that a client without Cubism can still join a server without a cube, as on Fabric.
+	 * {@link ProtocolTask} turns it away from a cube world with a message.
+	 */
 	private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-		PayloadRegistrar registrar = event.registrar("1");
-		registrar.playToClient(CubeNetworking.SeamPayload.TYPE, CubeNetworking.SeamPayload.CODEC,
-			(payload, context) -> SeamLayout.setClient(payload.layouts()));
-		registrar.playToClient(CubeNetworking.MovingBlockPayload.TYPE, CubeNetworking.MovingBlockPayload.CODEC, (payload, context) -> {
-			Level level = context.player().level();
-			BlockPos pos = payload.pos();
-			// A move that the client ran itself already has its moving block. A new one would restart the animation.
-			if (level.getBlockEntity(pos) instanceof PistonMovingBlockEntity own && own.getMovedState() == payload.movedState()
-				&& own.getDirection() == payload.direction() && own.isExtending() == payload.extending()) {
+		PayloadRegistrar registrar = event.registrar("1").optional();
+		registrar.configurationToClient(CubeNetworking.ProtocolPayload.TYPE, CubeNetworking.ProtocolPayload.CODEC, (payload, context) -> {
+			Component reason = CubismClient.protocolMismatch(payload);
+			if (reason != null) {
+				context.disconnect(reason);
+			}
+		});
+		registrar.playToServer(CubeNetworking.ItemEyePayload.TYPE, CubeNetworking.ItemEyePayload.CODEC,
+			(payload, context) -> ItemAim.receive(context.player(), payload.sequence(), payload.offset()));
+		registrar.playToClient(CubeNetworking.SeamPayload.TYPE, CubeNetworking.SeamPayload.CODEC, (payload, context) -> CubismClient.onSeam(payload));
+		registrar.playToClient(CubeNetworking.MovingBlockPayload.TYPE, CubeNetworking.MovingBlockPayload.CODEC, (payload, context) -> CubismClient.onMovingBlock(payload));
+		registrar.playToClient(CubeNetworking.PlanetPayload.TYPE, CubeNetworking.PlanetPayload.CODEC, (payload, context) -> CubismClient.onPlanet(payload));
+	}
+
+	/** Sends the protocol version while the client configures, or turns away a client without Cubism. */
+	private record ProtocolTask(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
+		private static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type(ResourceLocation.fromNamespaceAndPath(CubismMod.MOD_ID, "protocol"));
+
+		@Override
+		public void run(Consumer<CustomPacketPayload> sender) {
+			if (!this.listener.hasChannel(CubeNetworking.ProtocolPayload.TYPE)) {
+				this.listener.disconnect(CubeNetworking.missingModMessage());
 				return;
 			}
-			// The payload comes before the block update of the same tick.
-			level.setBlock(pos, payload.pistonState(), Block.UPDATE_CLIENTS);
-			level.setBlockEntity(MovingPistonBlock.newMovingBlockEntity(
-				pos, payload.pistonState(), payload.movedState(), payload.direction(), payload.extending(), payload.source()));
-		});
+			sender.accept(CubeNetworking.protocolPayload());
+			this.listener.finishCurrentTask(TYPE);
+		}
+
+		@Override
+		public ConfigurationTask.Type type() {
+			return TYPE;
+		}
 	}
 }

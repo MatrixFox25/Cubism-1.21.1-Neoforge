@@ -16,6 +16,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.cubism.CubismMod;
+import dev.cubism.client.render.FaceLightmaps;
+import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
+import dev.cubism.neoforge.clientmixin.ViewAreaInvoker;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -52,6 +55,12 @@ import java.util.List;
 public final class TurnedFaces {
 	/** Time that building sections may take in one frame, in nanoseconds. At least one is built. */
 	private static final long BUILD_BUDGET = 4_000_000L;
+
+	/**
+	 * This close to a diagonal the sections of the face of the camera are built here too. At a crossing the view area of
+	 * vanilla starts over on the new face, and the old face becomes a neighbor. Both then show from here at once.
+	 */
+	private static final double CROSSING_REACH = 40.0;
 
 	private static final Long2ObjectMap<SectionRenderDispatcher.RenderSection> SECTIONS = new Long2ObjectOpenHashMap<>();
 	private static final LongSet DIRTY = new LongOpenHashSet();
@@ -109,12 +118,13 @@ public final class TurnedFaces {
 		Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
 		int face = SeamInteraction.regionFace(layout, camera.x, camera.z);
 		home = face >= 0 && face < SeamLayout.FACES.length ? face : -1;
+		boolean crossing = home >= 0 && nearEdge(camera);
 		LongSet wanted = new LongOpenHashSet();
 		if (home >= 0) {
 			for (LevelChunk chunk : ((SeamChunks) level.getChunkSource()).cubism$chunks()) {
 				ChunkPos pos = chunk.getPos();
 				int other = SeamInteraction.regionFace(layout, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
-				if (other < 0 || other >= SeamLayout.FACES.length || !layout.sharesSeam(home, other)) {
+				if (other < 0 || other >= SeamLayout.FACES.length || !(other == home ? crossing : layout.sharesSeam(home, other))) {
 					continue;
 				}
 				for (int i = 0; i < chunk.getSections().length; i++) {
@@ -142,11 +152,21 @@ public final class TurnedFaces {
 		}
 	}
 
+	private static boolean nearEdge(Vec3 camera) {
+		double over = camera.y - layout.centerY - Math.max(Math.abs(camera.x - layout.offsetX(home)), Math.abs(camera.z));
+		return over < CROSSING_REACH;
+	}
+
 	private static void build(Vec3 camera) {
 		if (DIRTY.isEmpty()) {
 			return;
 		}
 		List<Long> order = new ArrayList<>(DIRTY);
+		// The face of the camera shows from the view area for now, so its sections wait for those of the neighbors.
+		order.sort(java.util.Comparator.comparing(key -> {
+			BlockPos origin = SECTIONS.get((long) key).getOrigin();
+			return SeamInteraction.regionFace(layout, origin.getX() + 8, origin.getZ() + 8) == home;
+		}));
 		RenderRegionCache cache = new RenderRegionCache();
 		Vec3 before = dispatcher.getCameraPosition();
 		long start = System.nanoTime();
@@ -187,6 +207,11 @@ public final class TurnedFaces {
 			return;
 		}
 		Vec3 camera = event.getCamera().getPosition();
+		int now = SeamInteraction.regionFace(layout, camera.x, camera.z);
+		// A crossing between two ticks: the frame would draw the faces around the face the camera left.
+		if (now >= 0 && now < SeamLayout.FACES.length) {
+			home = now;
+		}
 		if (type == RenderType.solid()) {
 			drawn = 0;
 			build(camera);
@@ -198,7 +223,7 @@ public final class TurnedFaces {
 		FogShape shape = RenderSystem.getShaderFogShape();
 		RenderSystem.setShaderFogShape(FogShape.SPHERE);
 		for (int face = 0; face < SeamLayout.FACES.length; face++) {
-			if (layout.sharesSeam(home, face)) {
+			if (face == home || layout.sharesSeam(home, face)) {
 				draw(event, type, camera, face);
 			}
 		}
@@ -258,7 +283,7 @@ public final class TurnedFaces {
 		pose.pushPose();
 		pose.translate(corner.x - camera.x, corner.y - camera.y, corner.z - camera.z);
 		pose.mulPose(rotation(m));
-		renderer.render(blockEntity, partial, pose, buffers, LevelRenderer.getLightColor(level, pos), OverlayTexture.NO_OVERLAY);
+		renderer.render(blockEntity, partial, pose, buffers, FaceLightmaps.tag(LevelRenderer.getLightColor(level, pos), pos), OverlayTexture.NO_OVERLAY);
 		pose.popPose();
 		drawnBodies++;
 	}
@@ -271,6 +296,18 @@ public final class TurnedFaces {
 
 	private static Quaternionf rotation(int[] m) {
 		return new Quaternionf().setFromNormalized(new Matrix3f(m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]));
+	}
+
+	/** Whether the view area of vanilla has built the section at a position of the camera face. */
+	private static boolean shownByVanilla(BlockPos origin) {
+		var viewArea = ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer).cubism$viewArea();
+		if (viewArea == null) {
+			return false;
+		}
+		var section = ((ViewAreaInvoker) viewArea).cubism$sectionAt(origin);
+		// A section past the view area shows nowhere in vanilla, and it should not show here only near an edge.
+		return section == null || !section.getOrigin().equals(origin)
+			|| section.getCompiled() != SectionRenderDispatcher.CompiledSection.UNCOMPILED;
 	}
 
 	private static void draw(RenderLevelStageEvent event, RenderType type, Vec3 camera, int face) {
@@ -289,7 +326,8 @@ public final class TurnedFaces {
 		Uniform offset = shader.CHUNK_OFFSET;
 		for (var section : SECTIONS.values()) {
 			BlockPos origin = section.getOrigin();
-			if (SeamInteraction.regionFace(layout, origin.getX() + 8, origin.getZ() + 8) != face || section.getCompiled().isEmpty(type)) {
+			if (SeamInteraction.regionFace(layout, origin.getX() + 8, origin.getZ() + 8) != face || section.getCompiled().isEmpty(type)
+				|| face == home && shownByVanilla(origin)) {
 				continue;
 			}
 			Vec3 moved = SeamInteraction.move(m, Vec3.atLowerCornerOf(origin));

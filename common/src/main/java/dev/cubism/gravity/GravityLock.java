@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.MutableComponent;
@@ -66,7 +67,7 @@ public final class GravityLock {
 	// Diamond values with the knockback resistance of netherite.
 	public static void registerArmorMaterials() {
 		HEAVY = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, id("heavy_boots"), new ArmorMaterial(
-			Map.of(ArmorItem.Type.BOOTS, 3), 10, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Items.IRON_INGOT),
+			Map.of(ArmorItem.Type.BOOTS, 3), 10, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(TagKey.create(Registries.ITEM, id("repairs_heavy_boots"))),
 			List.of(new ArmorMaterial.Layer(id("heavy_boots"))), 2.0F, 0.1F));
 	}
 

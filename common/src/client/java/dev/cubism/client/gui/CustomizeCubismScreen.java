@@ -2,6 +2,7 @@ package dev.cubism.client.gui;
 
 import dev.cubism.worldgen.FlatLayers;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,7 +15,7 @@ import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.structure.CubeStructureMap;
 import dev.cubism.worldgen.structure.StructureVerifier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -22,11 +23,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -37,7 +35,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -117,16 +115,16 @@ public class CustomizeCubismScreen extends Screen {
 	/** How long a new map waits for its structures. A slower scan, as with the structures of many mods, shows the map first. */
 	private static final long MAP_WAIT_MILLIS = 1000;
 	private static final float SIDE_SHARE = 0.32F;
-	private static final Identifier COMPASS_ICON = Identifier.withDefaultNamespace("textures/item/compass_16.png");
-	private static final Identifier PICKAXE_ICON = Identifier.withDefaultNamespace("textures/item/iron_pickaxe.png");
-	private static final Identifier FLAT_PICKAXE_ICON = Identifier.withDefaultNamespace("textures/item/golden_pickaxe.png");
-	private static final Identifier LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
+	private static final ResourceLocation COMPASS_ICON = ResourceLocation.withDefaultNamespace("textures/item/compass_16.png");
+	private static final ResourceLocation PICKAXE_ICON = ResourceLocation.withDefaultNamespace("textures/item/iron_pickaxe.png");
+	private static final ResourceLocation FLAT_PICKAXE_ICON = ResourceLocation.withDefaultNamespace("textures/item/golden_pickaxe.png");
+	private static final ResourceLocation LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_list_background.png");
 
 	static final List<Preset> PRESETS = List.of(
 		Preset.of("none", Items.BARRIER, List.of(), List.of()),
 		Preset.faces("six_realms", Items.GRASS_BLOCK, CubeSettings.ClimateMode.EVEN, Map.of(
 			Direction.UP, List.of("plains", "sunflower_plains", "meadow"),
-			Direction.DOWN, List.of("dark_forest", "pale_garden"),
+			Direction.DOWN, List.of("dark_forest"),
 			Direction.NORTH, List.of("snowy_plains", "ice_spikes", "frozen_peaks"),
 			Direction.SOUTH, List.of("desert", "badlands"),
 			Direction.EAST, List.of("jungle", "bamboo_jungle"),
@@ -145,7 +143,7 @@ public class CustomizeCubismScreen extends Screen {
 		Preset.faces("polar_planet", Items.BLUE_ICE, CubeSettings.ClimateMode.POLES, Map.of()),
 		Preset.of("wonderland", Items.CHERRY_SAPLING, List.of("cherry_grove", "flower_forest", "sunflower_plains", "meadow"), List.of()),
 		Preset.of("mushroom_island", Items.RED_MUSHROOM_BLOCK, List.of("mushroom_fields"), List.of()),
-		Preset.of("haunted_woods", Items.PALE_OAK_SAPLING, List.of("dark_forest", "pale_garden", "swamp"), List.of()),
+		Preset.of("haunted_woods", Items.DARK_OAK_SAPLING, List.of("dark_forest", "swamp"), List.of()),
 		Preset.of("giant_trees", Items.SPRUCE_LOG, List.of("old_growth_pine_taiga", "old_growth_spruce_taiga", "old_growth_birch_forest", "bamboo_jungle"), List.of()),
 		Preset.planet("desert_planet", Items.SAND, 60, -50, List.of("desert")),
 		Preset.planet("frozen_planet", Items.PACKED_ICE, -70, 0, List.of("snowy_plains", "snowy_taiga", "ice_spikes", "frozen_peaks")),
@@ -154,7 +152,7 @@ public class CustomizeCubismScreen extends Screen {
 		Preset.planet("badlands_planet", Items.RED_SAND, 70, -40, List.of("badlands", "eroded_badlands", "wooded_badlands")),
 		Preset.planet("savanna_planet", Items.ACACIA_SAPLING, 40, -20, List.of("savanna", "savanna_plateau", "windswept_savanna")),
 		Preset.of("mountains", Items.STONE, List.of("jagged_peaks", "stony_peaks", "snowy_slopes", "windswept_hills", "grove"), List.of()),
-		Preset.of("caves", Items.POINTED_DRIPSTONE, List.of("lush_caves", "dripstone_caves", "deep_dark", "sulfur_caves"), List.of()),
+		Preset.of("caves", Items.POINTED_DRIPSTONE, List.of("lush_caves", "dripstone_caves", "deep_dark"), List.of()),
 		Preset.of("every_climate", Items.COMPASS, List.of("desert", "jungle", "snowy_plains", "savanna", "taiga"), List.of()),
 		Preset.of("structure_hunter", Items.BELL, List.of(), List.of("villages", "pillager_outposts", "woodland_mansions", "ocean_monuments", "ancient_cities")),
 		Preset.of("temple_tour", Items.CHISELED_SANDSTONE, List.of(), List.of("desert_pyramids", "jungle_temples", "igloos", "swamp_huts")),
@@ -163,7 +161,7 @@ public class CustomizeCubismScreen extends Screen {
 
 	private final CreateWorldScreen parent;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 64);
-	private final HolderGetter<NormalNoise> noises;
+	private final HolderGetter<NormalNoise.NoiseParameters> noises;
 	private final HolderLookup<StructureSet> structureSets;
 	private final NoiseGeneratorSettings noiseSettings;
 	private final Holder<NoiseGeneratorSettings> noiseSettingsHolder;
@@ -252,7 +250,7 @@ public class CustomizeCubismScreen extends Screen {
 		this.structureSets = context.worldgenLoadContext().lookupOrThrow(Registries.STRUCTURE_SET);
 		this.noiseSettingsHolder = generator.generatorSettings();
 		this.noiseSettings = this.noiseSettingsHolder.value();
-		this.registries = context.worldgenRegistries().compositeAccess();
+		this.registries = context.worldgenLoadContext();
 		this.packs = context.dataConfiguration();
 		DimensionType dimension = context.selectedDimensions().get(LevelStem.OVERWORLD).orElseThrow().type().value();
 		this.heights = LevelHeightAccessor.create(dimension.minY(), dimension.height());
@@ -276,7 +274,7 @@ public class CustomizeCubismScreen extends Screen {
 			this.minecraft, this.structureCandidates.stream().flatMap(set -> set.unwrapKey().stream()).toList(), this.requiredStructures,
 			CustomizeCubismScreen::structureName, null, this::clearRates
 		));
-		this.structureList.setIds(key -> Component.literal(key.identifier().toString()));
+		this.structureList.setIds(key -> Component.literal(key.location().toString()));
 		this.structureList.addFixed(BuiltinStructureSets.STRONGHOLDS);
 		this.biomeList.setMarkAction(this::highlight);
 		this.structureList.setMarkAction(this::pin);
@@ -319,7 +317,7 @@ public class CustomizeCubismScreen extends Screen {
 			Component name = Component.translatable("cubism.customize.flat.band." + band);
 			this.bandButtons[i] = this.addRenderableWidget(new BandButton(name, () -> {
 				FlatLayers flat = this.settings.flat().orElse(FlatLayers.DEFAULT);
-				this.minecraft.gui.setScreen(new BlockPickerScreen(this, Component.translatable("cubism.customize.flat.pick", name), flat.band(band), block -> {
+				this.minecraft.setScreen(new BlockPickerScreen(this, Component.translatable("cubism.customize.flat.pick", name), flat.band(band), block -> {
 					this.settings = this.settings.withFlat(Optional.of(flat.withBand(band, block)));
 				}));
 			}));
@@ -356,11 +354,11 @@ public class CustomizeCubismScreen extends Screen {
 		LinearLayout topButtons = footer.addChild(LinearLayout.horizontal().spacing(8));
 		LinearLayout bottomButtons = footer.addChild(LinearLayout.horizontal().spacing(8));
 		topButtons.addChild(Button.builder(Component.translatable("cubism.customize.settings"), button ->
-			this.minecraft.gui.setScreen(new CubeSettingsScreen(this, this.settings, this.seedText.isBlank() ? Long.toString(this.seed) : this.seedText,
+			this.minecraft.setScreen(new CubeSettingsScreen(this, this.settings, this.seedText.isBlank() ? Long.toString(this.seed) : this.seedText,
 				settings -> this.settings = settings))
 		).build());
 		topButtons.addChild(Button.builder(Component.translatable("cubism.customize.presets"), button ->
-			this.minecraft.gui.setScreen(new PresetScreen(this, PRESETS, this.currentPreset(), this::usePreset))
+			this.minecraft.setScreen(new PresetScreen(this, PRESETS, this.currentPreset(), this::usePreset))
 		).build());
 		bottomButtons.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
 			this.applySettings();
@@ -434,16 +432,18 @@ public class CustomizeCubismScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+		super.renderBackground(graphics, mouseX, mouseY, a);
 		// The lists draw their own background and separators. This is the same for the middle column.
 		int side = Math.round(this.width * SIDE_SHARE);
 		int top = this.layout.getHeaderHeight();
 		int height = this.layout.getContentHeight();
 		int middle = this.width - 2 * side;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, LIST_BACKGROUND, side, top, (float) side, (float) top, middle, height, 32, 32);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, side, top - 2, 0.0F, 0.0F, middle, 2, 32, 2);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, side, top + height, 0.0F, 0.0F, middle, 2, 32, 2);
+		RenderSystem.enableBlend();
+		graphics.blit(LIST_BACKGROUND, side, top, (float) side, (float) top, middle, height, 32, 32);
+		graphics.blit(Screen.HEADER_SEPARATOR, side, top - 2, 0.0F, 0.0F, middle, 2, 32, 2);
+		graphics.blit(Screen.FOOTER_SEPARATOR, side, top + height, 0.0F, 0.0F, middle, 2, 32, 2);
+		RenderSystem.disableBlend();
 	}
 
 	@Override
@@ -481,10 +481,10 @@ public class CustomizeCubismScreen extends Screen {
 
 	/** The filters and the climate on the screen, as a preset without a name. */
 	private Preset currentPreset() {
-		Set<Identifier> biomes = new HashSet<>();
-		this.requiredBiomes.forEach(biome -> biome.unwrapKey().ifPresent(key -> biomes.add(key.identifier())));
-		Set<Identifier> structures = new HashSet<>();
-		this.requiredStructures.forEach(key -> structures.add(key.identifier()));
+		Set<ResourceLocation> biomes = new HashSet<>();
+		this.requiredBiomes.forEach(biome -> biome.unwrapKey().ifPresent(key -> biomes.add(key.location())));
+		Set<ResourceLocation> structures = new HashSet<>();
+		this.requiredStructures.forEach(key -> structures.add(key.location()));
 		return new Preset(
 			Component.empty(), Preset.SAVED_ICON, biomes, structures, this.settings.temperature(), this.settings.humidity(), this.settings.land(), this.settings.climate(), this.settings.faceBiomes()
 		);
@@ -497,13 +497,13 @@ public class CustomizeCubismScreen extends Screen {
 		this.editFace(null);
 		this.requiredBiomes.clear();
 		for (Holder<Biome> biome : this.biomeSource.possibleBiomes()) {
-			if (biome.unwrapKey().map(key -> preset.biomes.contains(key.identifier())).orElse(false)) {
+			if (biome.unwrapKey().map(key -> preset.biomes.contains(key.location())).orElse(false)) {
 				this.requiredBiomes.add(biome);
 			}
 		}
 		this.requiredStructures.clear();
 		for (Holder<StructureSet> set : this.structureCandidates) {
-			set.unwrapKey().filter(key -> preset.structures.contains(key.identifier())).ifPresent(this.requiredStructures::add);
+			set.unwrapKey().filter(key -> preset.structures.contains(key.location())).ifPresent(this.requiredStructures::add);
 		}
 		if (!this.requiredBiomes.isEmpty() || !this.requiredStructures.isEmpty()) {
 			this.startSearch();
@@ -1023,26 +1023,26 @@ public class CustomizeCubismScreen extends Screen {
 
 		/** Vanilla moves the handle a pixel per arrow key, which skips values when the range is wider than the slider. */
 		@Override
-		public boolean keyPressed(KeyEvent event) {
-			if (this.canChangeValue && (event.isLeft() || event.isRight())) {
-				int shift = Math.clamp(this.current + (event.isLeft() ? -1 : 1), CubeSettings.MIN_CLIMATE_SHIFT, CubeSettings.MAX_CLIMATE_SHIFT);
+		public boolean keyPressed(int key, int scanCode, int modifiers) {
+			if (this.canChangeValue && (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT)) {
+				int shift = Math.clamp(this.current + (key == InputConstants.KEY_LEFT ? -1 : 1), CubeSettings.MIN_CLIMATE_SHIFT, CubeSettings.MAX_CLIMATE_SHIFT);
 				this.set(shift);
 				this.show(shift);
 				return true;
 			}
-			return super.keyPressed(event);
+			return super.keyPressed(key, scanCode, modifiers);
 		}
 
 		/** A right click puts the shift back to normal, as a right click on a layer puts the layer back. */
 		@Override
-		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-			if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.active && this.isMouseOver(event.x(), event.y())) {
+		public boolean mouseClicked(double mouseX, double mouseY, int button) {
+			if (button == InputConstants.MOUSE_BUTTON_RIGHT && this.active && this.isMouseOver(mouseX, mouseY)) {
 				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.6F, 0.2F));
 				this.set(0);
 				this.show(0);
 				return true;
 			}
-			return super.mouseClicked(event, doubleClick);
+			return super.mouseClicked(mouseX, mouseY, button);
 		}
 
 		private void set(int shift) {
@@ -1082,7 +1082,7 @@ public class CustomizeCubismScreen extends Screen {
 		Map<Direction, List<ResourceKey<Biome>>> faces = new EnumMap<>(Direction.class);
 		faces.putAll(this.settings.faceBiomes());
 		List<ResourceKey<Biome>> keys = this.editedBiomes.stream().flatMap(biome -> biome.unwrapKey().stream())
-			.sorted(Comparator.comparing(key -> key.identifier().toString())).toList();
+			.sorted(Comparator.comparing(key -> key.location().toString())).toList();
 		if (keys.isEmpty()) {
 			faces.remove(this.editedFace);
 		} else {
@@ -1118,12 +1118,12 @@ public class CustomizeCubismScreen extends Screen {
 	}
 
 	private static Component structureName(ResourceKey<StructureSet> key) {
-		String translationKey = "cubism.customize.structure." + key.identifier().getPath();
+		String translationKey = "cubism.customize.structure." + key.location().getPath();
 		if (Language.getInstance().has(translationKey)) {
 			return Component.translatable(translationKey);
 		}
 		StringBuilder name = new StringBuilder();
-		for (String word : key.identifier().getPath().split("_")) {
+		for (String word : key.location().getPath().split("_")) {
 			name.append(name.isEmpty() ? "" : " ").append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
 		}
 		return Component.literal(name.toString());
@@ -1157,7 +1157,7 @@ public class CustomizeCubismScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
+		this.minecraft.setScreen(this.parent);
 	}
 
 	/**
@@ -1246,7 +1246,7 @@ public class CustomizeCubismScreen extends Screen {
 	 * preset that the player saves has the name that the player gave it.
 	 */
 	record Preset(
-		Component name, Item icon, Set<Identifier> biomes, Set<Identifier> structures, int temperature, int humidity, int land,
+		Component name, Item icon, Set<ResourceLocation> biomes, Set<ResourceLocation> structures, int temperature, int humidity, int land,
 		CubeSettings.ClimateMode climate, Map<Direction, List<ResourceKey<Biome>>> faceBiomes
 	) {
 		static final Item SAVED_ICON = Items.FILLED_MAP;
@@ -1254,8 +1254,8 @@ public class CustomizeCubismScreen extends Screen {
 		/** A saved preset, and the share code of the Presets screen. */
 		static final Codec<Preset> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.optionalFieldOf("name", "").forGetter(preset -> preset.name.getString()),
-			Identifier.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(preset -> List.copyOf(preset.biomes)),
-			Identifier.CODEC.listOf().optionalFieldOf("structures", List.of()).forGetter(preset -> List.copyOf(preset.structures)),
+			ResourceLocation.CODEC.listOf().optionalFieldOf("biomes", List.of()).forGetter(preset -> List.copyOf(preset.biomes)),
+			ResourceLocation.CODEC.listOf().optionalFieldOf("structures", List.of()).forGetter(preset -> List.copyOf(preset.structures)),
 			CubeSettings.CLIMATE_SHIFT_CODEC.optionalFieldOf("temperature", 0).forGetter(Preset::temperature),
 			CubeSettings.CLIMATE_SHIFT_CODEC.optionalFieldOf("humidity", 0).forGetter(Preset::humidity),
 			CubeSettings.CLIMATE_SHIFT_CODEC.optionalFieldOf("land", 0).forGetter(Preset::land),
@@ -1287,7 +1287,7 @@ public class CustomizeCubismScreen extends Screen {
 		static Preset faces(String key, Item icon, CubeSettings.ClimateMode climate, Map<Direction, List<String>> faces) {
 			Map<Direction, List<ResourceKey<Biome>>> faceBiomes = new EnumMap<>(Direction.class);
 			faces.forEach((face, paths) -> faceBiomes.put(face, paths.stream()
-				.map(path -> ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(path))).toList()));
+				.map(path -> ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(path))).toList()));
 			return builtIn(key, icon, List.of(), List.of(), 0, 0, 0, climate, faceBiomes);
 		}
 
@@ -1301,8 +1301,8 @@ public class CustomizeCubismScreen extends Screen {
 			);
 		}
 
-		private static Set<Identifier> ids(List<String> paths) {
-			return Set.copyOf(paths.stream().map(Identifier::withDefaultNamespace).toList());
+		private static Set<ResourceLocation> ids(List<String> paths) {
+			return Set.copyOf(paths.stream().map(ResourceLocation::withDefaultNamespace).toList());
 		}
 
 		Preset named(String name) {

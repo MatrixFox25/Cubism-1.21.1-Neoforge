@@ -42,8 +42,8 @@ public abstract class ForceLoadCommandMixin {
 	/** The storage position of each column argument, by its column, until the forceload that reads it. */
 	@Unique private static final ThreadLocal<Map<Long, BlockPos>> CORNERS = ThreadLocal.withInitial(HashMap::new);
 
-	// The command lambdas that read two corners, by their names in the unobfuscated jar.
-	@WrapOperation(method = {"lambda$register$0", "lambda$register$1", "lambda$register$2", "lambda$register$3"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/coordinates/ColumnPosArgument;getColumnPos(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Lnet/minecraft/server/level/ColumnPos;"))
+	// The command lambdas that read a column. The compiler numbers them, so they have no stable names.
+	@WrapOperation(method = "/^lambda\\$register\\$\\d+$/", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/arguments/coordinates/ColumnPosArgument;getColumnPos(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)Lnet/minecraft/server/level/ColumnPos;"))
 	private static ColumnPos cubism$keepHeight(CommandContext<CommandSourceStack> context, String name, Operation<ColumnPos> original) {
 		ColumnPos column = original.call(context, name);
 		BlockPos pos = context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
@@ -73,7 +73,7 @@ public abstract class ForceLoadCommandMixin {
 		Set<ChunkPos> chunks = new LinkedHashSet<>();
 		for (int x = minX; ; x = Math.min(x + 8, maxX)) {
 			for (int z = minZ; ; z = Math.min(z + 8, maxZ)) {
-				chunks.add(ChunkPos.containing(BlockPos.containing(layout.cubeToStorage(x + 0.5, y, z + 0.5))));
+				chunks.add(new ChunkPos(BlockPos.containing(layout.cubeToStorage(x + 0.5, y, z + 0.5))));
 				if (chunks.size() > MAX_CHUNKS) {
 					throw TOO_MANY.create(MAX_CHUNKS, (long) ((maxX - minX) / 16 + 1) * ((maxZ - minZ) / 16 + 1));
 				}
@@ -85,14 +85,14 @@ public abstract class ForceLoadCommandMixin {
 				break;
 			}
 		}
-		ChunkPos first = ChunkPos.containing(new BlockPos(from.x(), 0, from.z())), last = ChunkPos.containing(new BlockPos(to.x(), 0, to.z()));
-		long vanilla = (long) (Math.abs(first.x() - last.x()) + 1) * (Math.abs(first.z() - last.z()) + 1);
+		ChunkPos first = new ChunkPos(new BlockPos(from.x(), 0, from.z())), last = new ChunkPos(new BlockPos(to.x(), 0, to.z()));
+		long vanilla = (long) (Math.abs(first.x - last.x) + 1) * (Math.abs(first.z - last.z) + 1);
 		if (chunks.size() == vanilla && chunks.contains(first) && chunks.contains(last)) {
 			return;
 		}
 		int changed = 0;
 		for (ChunkPos chunk : chunks) {
-			if (level.setChunkForced(chunk.x(), chunk.z(), add)) {
+			if (level.setChunkForced(chunk.x, chunk.z, add)) {
 				changed++;
 			}
 		}
@@ -103,7 +103,7 @@ public abstract class ForceLoadCommandMixin {
 		// As vanilla, the chunks of the two corners, which /forceload query lists in the same storage numbers.
 		source.sendSuccess(() -> Component.translatable(
 			add ? "commands.forceload.added.multiple" : "commands.forceload.removed.multiple",
-			count, Component.translationArg(level.dimension().identifier()), Component.translationArg(first), Component.translationArg(last)
+			count, Component.translationArg(level.dimension().location()), Component.translationArg(first), Component.translationArg(last)
 		), true);
 		cir.setReturnValue(count);
 	}
