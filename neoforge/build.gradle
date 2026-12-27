@@ -41,6 +41,10 @@ neoForge {
 			if (providers.gradleProperty('join').present) {
 				systemProperty 'cubism.clienttest.join', providers.gradleProperty('join').get()
 			}
+			// -Ptour=file takes screenshots of the world "tour" at the places in that file, see TourDriver.
+			if (providers.gradleProperty('tour').present) {
+				systemProperty 'cubism.clienttest.tour', providers.gradleProperty('tour').get()
+			}
 			programArguments.addAll('--width', '1280', '--height', '720')
 		}
 		// Generates a whole cube on a dedicated server in run-verify and checks it, see WorldVerifier.

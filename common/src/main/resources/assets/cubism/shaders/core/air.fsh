@@ -35,17 +35,19 @@ const vec3 AXIS = vec3(0.57735027);
 // across the surface this slowly or slower. Over the middle of a face that is the 14 degrees around noon and midnight,
 // where the two colors are nearly the same.
 const float SIDE_BLEND = 0.2;
-const int STEPS = 48;
-// The color of the air changes slowly along a ray, so it is read once every AIR_INTERVAL steps and kept between. 1 reads
-// it at every step, as before. The step that reaches the ground always reads it, as it carries the rest of the light.
-const int AIR_INTERVAL = 4;
-// The rest of the light is under this once the air is thick enough, and the remaining steps can no longer be seen.
-const float OPAQUE = 0.004;
+// Steps from the camera to the lowest point of the ray, and from there on. Both get shorter toward the lowest point, where
+// the air is thickest. With steps from the camera only, a ray past the edge of a small planet went through all of its
+// thick air between two of them, and more or less of it was missed from one pixel to the next, which showed as bands.
+const int STEPS_DOWN = 32;
+const int STEPS_UP = 56;
+const int SEARCH = 18;
+// The rest of the light is under this once the air is thick enough, and the remaining steps can no longer be seen. The last
+// step takes the rest. At 0.004 the rest was a whole step of an 8 bit color, and it showed as ripples in the sky.
+const float OPAQUE = 0.0004;
 
 // Forms of the constants above that a multiplication can use in place of a division or an exp.
 const float LOG2E = 1.4426950408889634;
 const float INV_DAY = 1.0 / DAY;
-const float INV_STEPS = 1.0 / float(STEPS);
 const float RISE_PER_RADIAN = 12000.0 / PI;
 const float NEG_K_HEIGHT = -LOG2E / SCALE_HEIGHT;   // exp(-h / SCALE_HEIGHT) == exp2(h * NEG_K_HEIGHT)
 const float NEG_DENSITY_LOG2E = -DENSITY * LOG2E;   // exp(-DENSITY * x) == exp2(x * NEG_DENSITY_LOG2E)
@@ -79,6 +81,12 @@ float meanDensity(float h0, float h1) {
         mean += (expInt - TOP_DENSITY * (bH - aH)) * INV_ONE_MINUS_TOP * invSpan;
     }
     return mean;
+}
+
+// The squared distance from a position to the core box. Along a ray it falls to one lowest point and rises again.
+float coreDistance(vec3 p, float inner) {
+    vec3 q = p - clamp(p, -inner, inner);
+    return dot(q, q);
 }
 
 void main() {
@@ -136,59 +144,92 @@ void main() {
     vec3 pStart = camera + direction * near;
     vec3 qStart = pStart - clamp(pStart, -inner, inner);
     float heightBefore = length(qStart) - EDGE;
-    for (int i = 1; i <= STEPS; i++) {
-        // Short steps near the camera, where the air is thick and the colors change.
-        float f = float(i) * INV_STEPS;
-        float distance = far * f * f;
+    // Golden section search for the lowest point.
+    float lo = 0.0;
+    float hi = far;
+    float a = hi - 0.618034 * (hi - lo);
+    float b = lo + 0.618034 * (hi - lo);
+    float da = coreDistance(pStart + direction * a, inner);
+    float db = coreDistance(pStart + direction * b, inner);
+    for (int i = 0; i < SEARCH; i++) {
+        if (da <= db) {
+            hi = b;
+            b = a;
+            db = da;
+            a = hi - 0.618034 * (hi - lo);
+            da = coreDistance(pStart + direction * a, inner);
+        } else {
+            lo = a;
+            a = b;
+            da = db;
+            b = lo + 0.618034 * (hi - lo);
+            db = coreDistance(pStart + direction * b, inner);
+        }
+    }
+    // The search only comes close to an end of the span.
+    float lowest = 0.5 * (lo + hi);
+    if (coreDistance(pStart, inner) <= coreDistance(pStart + direction * lowest, inner)) {
+        lowest = 0.0;
+    }
+    for (int i = 1; i <= STEPS_DOWN + STEPS_UP; i++) {
+        float distance;
+        if (i <= STEPS_DOWN) {
+            float f = 1.0 - float(i) / float(STEPS_DOWN);
+            distance = lowest * (1.0 - f * f);
+        } else {
+            float f = float(i - STEPS_DOWN) / float(STEPS_UP);
+            distance = lowest + (far - lowest) * f * f;
+        }
         float step = distance - previous;
-        vec3 p = camera + direction * (near + distance);
+        if (step <= 0.0) {
+            continue;
+        }
+        vec3 p = pStart + direction * distance;
+        vec3 middle = p - direction * (0.5 * step);
         previous = distance;
 
         vec3 q = p - clamp(p, -inner, inner);
-        // One inversesqrt, and the length and the normal follow with multiplications.
-        float d2 = dot(q, q);
-        float rInv = inversesqrt(d2);
-        float r = d2 > 0.0 ? d2 * rInv : 0.0;
-        float height = r - EDGE;
+        float height = length(q) - EDGE;
         bool underGround = height < ground;
 
-        if (underGround || (i - 1) % AIR_INTERVAL == 0) {
-            vec3 normal = d2 > 0.0 ? q * rInv : vec3(0.0, 1.0, 0.0);
+        // The color is that at the middle of the step, except for the step into the ground, which carries the rest of the light.
+        vec3 n = underGround ? q : middle - clamp(middle, -inner, inner);
+        float n2 = dot(n, n);
+        vec3 normal = n2 > 0.0 ? n * inversesqrt(n2) : vec3(0.0, 1.0, 0.0);
 
-            // The local time is the vanilla time with the same height of the sun over this bit of air, against the
-            // highest it gets there, as in CubeTime.offsetTicks.
-            float sunDot = dot(sun, normal);
-            float axial = dot(AXIS, normal);
-            float reach = max(sqrt(max(1.0 - axial * axial, 0.0)), CORNER_REACH);
-            float rise = acos(clamp(sunDot / reach, -1.0, 1.0)) * RISE_PER_RADIAN;
-            // Near the two corners on the axis of the sun, the sun stays lower than CORNER_REACH, its highest is not
-            // noon, and the time flips there from morning to afternoon. The colors of the two sides blend across the
-            // flip. At the corners the sun circles the horizon, and the air keeps the mean of the two.
-            float morning = smoothstep(-SIDE_BLEND, SIDE_BLEND, dot(sunMotion, normal));
-            float u = (morning >= 0.5 ? 6000.0 - rise : 6000.0 + rise) * INV_DAY;
-            sky = textureLod(Sampler0, vec2(u, 1.0 / 6.0), 0.0);
-            vec3 fog = textureLod(Sampler0, vec2(u, 0.5), 0.0).rgb;
-            // Vanilla tints the fog with the glow by how much the view looks toward the sun along the horizon. Here that
-            // is the horizon of the surface under this bit of air.
-            vec4 glow = textureLod(Sampler0, vec2(u, 5.0 / 6.0), 0.0);
-            float otherSide = min(morning, 1.0 - morning);
-            if (otherSide > 0.0) {
-                float v = (morning >= 0.5 ? 6000.0 + rise : 6000.0 - rise) * INV_DAY;
-                sky = mix(sky, textureLod(Sampler0, vec2(v, 1.0 / 6.0), 0.0), otherSide);
-                fog = mix(fog, textureLod(Sampler0, vec2(v, 0.5), 0.0).rgb, otherSide);
-                glow = mix(glow, textureLod(Sampler0, vec2(v, 5.0 / 6.0), 0.0), otherSide);
-            }
-            vec3 sunAlong = sun - normal * sunDot;
-            float sunAlongSq = dot(sunAlong, sunAlong);
-            float toSun = sunAlongSq > 1.0E-8 ? max(dot(direction, sunAlong * inversesqrt(sunAlongSq)), 0.0) : 0.0;
-            fog = max(mix(fog, glow.rgb, toSun * glow.a) + fogTint, 0.0);
-            // Vanilla draws the sky as a disc 16 blocks over the camera, faded into the fog by distance, so the sky turns
-            // to fog toward the horizon. Here the horizon is that of the surface under this bit of air, so the haze bends
-            // over the edges with the air.
-            float elevation = dot(direction, normal);
-            float haze = elevation <= 0.0 ? 1.0 : clamp(16.0 / (elevation * skyEnd), 0.0, 1.0);
-            air = mix(sky.rgb, fog, haze * fogAlpha);
+        // The local time is the vanilla time with the same height of the sun over this bit of air, against the
+        // highest it gets there, as in CubeTime.offsetTicks.
+        float sunDot = dot(sun, normal);
+        float axial = dot(AXIS, normal);
+        float reach = max(sqrt(max(1.0 - axial * axial, 0.0)), CORNER_REACH);
+        float rise = acos(clamp(sunDot / reach, -1.0, 1.0)) * RISE_PER_RADIAN;
+        // Near the two corners on the axis of the sun, the sun stays lower than CORNER_REACH, its highest is not
+        // noon, and the time flips there from morning to afternoon. The colors of the two sides blend across the
+        // flip. At the corners the sun circles the horizon, and the air keeps the mean of the two.
+        float morning = smoothstep(-SIDE_BLEND, SIDE_BLEND, dot(sunMotion, normal));
+        float u = (morning >= 0.5 ? 6000.0 - rise : 6000.0 + rise) * INV_DAY;
+        sky = textureLod(Sampler0, vec2(u, 1.0 / 6.0), 0.0);
+        vec3 fog = textureLod(Sampler0, vec2(u, 0.5), 0.0).rgb;
+        // Vanilla tints the fog with the glow by how much the view looks toward the sun along the horizon. Here that
+        // is the horizon of the surface under this bit of air.
+        vec4 glow = textureLod(Sampler0, vec2(u, 5.0 / 6.0), 0.0);
+        float otherSide = min(morning, 1.0 - morning);
+        if (otherSide > 0.0) {
+            float v = (morning >= 0.5 ? 6000.0 + rise : 6000.0 - rise) * INV_DAY;
+            sky = mix(sky, textureLod(Sampler0, vec2(v, 1.0 / 6.0), 0.0), otherSide);
+            fog = mix(fog, textureLod(Sampler0, vec2(v, 0.5), 0.0).rgb, otherSide);
+            glow = mix(glow, textureLod(Sampler0, vec2(v, 5.0 / 6.0), 0.0), otherSide);
         }
+        vec3 sunAlong = sun - normal * sunDot;
+        float sunAlongSq = dot(sunAlong, sunAlong);
+        float toSun = sunAlongSq > 1.0E-8 ? max(dot(direction, sunAlong * inversesqrt(sunAlongSq)), 0.0) : 0.0;
+        fog = max(mix(fog, glow.rgb, toSun * glow.a) + fogTint, 0.0);
+        // Vanilla draws the sky as a disc 16 blocks over the camera, faded into the fog by distance, so the sky turns
+        // to fog toward the horizon. Here the horizon is that of the surface under this bit of air, so the haze bends
+        // over the edges with the air.
+        float elevation = dot(direction, normal);
+        float haze = elevation <= 0.0 ? 1.0 : clamp(16.0 / (elevation * skyEnd), 0.0, 1.0);
+        air = mix(sky.rgb, fog, haze * fogAlpha);
 
         float opacity = 1.0;
         if (!underGround) {
@@ -197,11 +238,14 @@ void main() {
             opacity = 1.0 - exp2(optical * -LOG2E);
         }
         heightBefore = height;
+        if (transmittance * (1.0 - opacity) < OPAQUE) {
+            opacity = 1.0;
+        }
         float weight = transmittance * opacity;
         color += weight * air;
         starlight += weight * sky.a * invStarMax;
         transmittance -= weight;
-        if (underGround || transmittance < OPAQUE) {
+        if (transmittance <= 0.0) {
             break;
         }
     }

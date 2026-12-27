@@ -51,6 +51,10 @@ public final class ClientDriver {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
+		if (TourDriver.FILE != null) {
+			TourDriver.tick(minecraft);
+			return;
+		}
 		if (JOIN != null) {
 			if (!created && (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen)) {
 				created = true;
@@ -383,12 +387,12 @@ public final class ClientDriver {
 		LOGGER.info("CLIENT built, the wall reads {}", level.getBlockState(new net.minecraft.core.BlockPos(328, 180, 0)));
 	}
 
-	private static void shot(Minecraft minecraft, String name) {
+	static void shot(Minecraft minecraft, String name) {
 		Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), message -> {});
 	}
 
 	/** Commands take cube coordinates. The driver counts in the storage of the up and east faces, so it turns each position. */
-	private static void command(Minecraft minecraft, String command) {
+	static void command(Minecraft minecraft, String command) {
 		SeamLayout layout = SeamLayout.of(minecraft.level);
 		if (layout != null && (command.startsWith("tp @s ") || command.startsWith("fill "))) {
 			boolean block = command.startsWith("fill ");

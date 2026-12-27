@@ -420,9 +420,9 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/render/ParticleMixin.java` | C | ported | Hook Particle light color lookup. |
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionAccessor.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
-| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | ported | The class is RenderChunkRegion, and the light comes from the level. |
 | `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | ported | Re-find in SectionCompiler.compile. |
-| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | replaced | neoforge/clientmixin/TurnedSectionMixin sorts from the camera in the frame of the face. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BufferBuilderMixin.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 
 ### client: mixin/sky

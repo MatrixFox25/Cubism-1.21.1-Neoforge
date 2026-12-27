@@ -48,21 +48,40 @@ warning in play, a moving border, the Nether, and the drawing with Fabulous grap
 ## Phase 8: rendering
 
 `TurnedFaces` and `ClientChunkCacheMixin` are new code for the 1.21.1 renderer, not a port of `SeamRenderer`. The faces
-next to the camera are drawn turned, with their entities and block entities.
+next to the camera are drawn turned, with their entities, block entities, block outline and cracks, the water of the
+farthest face first. The opposite face shows where the view distance reaches it. In space every face shows that the
+planet does not hide.
+
+A section by an edge reads the blocks and the light past its diagonal from the face that owns them, and draws only its own
+blocks. It is built again when a chunk or a block across the edge changes.
+
+Two limits of the 1.21.1 renderer needed a change that upstream does not have:
+
+- Vanilla draws no section further below the camera than the view distance. `TurnedFaces` draws those of the camera face.
+- Vanilla looks for the sections in view again only when the yaw or the pitch changes. The camera also turns with the
+  pull near an edge, and whole parts of a face stayed away until the player looked around. `LevelRendererMixin` compares
+  the rotation of the camera.
 
 `CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
 A shader pack or a mod with its own terrain renderer does not know it (Phase 10).
 
-The stepped bands in the sky far below an edge, where no terrain is loaded, come from the 48 steps of the air shader,
-whose code is that of upstream.
+The air shader differs from upstream in where it samples a ray. Upstream takes 48 steps from the camera on. On a small
+planet a ray past the edge went through all of the thick air between two of them, which showed as bands and hard edges in
+the sky. The shader now finds the lowest point of the ray and places its steps around it, up to 88. It also follows the
+light until less than a tenth of an 8 bit color step is left, because the old limit showed as fine ripples. Rendered
+outside the game on seven views, it is within 1 of 255 of a march with 3000 steps. The cost on a real GPU was not measured.
 
 Known limits of the turned faces:
 
-- Sections are built on the render thread, at most 4 ms a tick, so a large view fills in over some seconds.
-- Translucent blocks are sorted once, when the section is built.
 - Every chunk of a cube world that the server sends stays in one client map.
-- Frame rate was not measured.
+- Only the view frustum culls the sections of other faces, not the ground in front of them.
+- Frame rate was not measured. A scripted tour, see below, ran near its limit of 120 frames a second on a planet of radius 56,
+  before the air shader got its last steps.
+
+`./gradlew :neoforge:runClientTest -Ptour=<file>` flies the world `tour` in `neoforge/run-clienttest/saves` past a list of
+stops and takes a screenshot at each. `TourDriver` describes the format. Such tours showed water, stained glass, the block
+outline and the cracks of a breaking block right across the up to east edge. The other edges were not looked at.
 
 ## Phase 9: content
 

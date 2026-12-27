@@ -10,4 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface LevelRendererAccessor {
 	@Accessor("viewArea")
 	@Nullable ViewArea cubism$viewArea();
+
+	@Accessor("destructionProgress")
+	it.unimi.dsi.fastutil.longs.Long2ObjectMap<java.util.SortedSet<net.minecraft.server.level.BlockDestructionProgress>> cubism$destructionProgress();
 }

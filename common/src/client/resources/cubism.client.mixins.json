@@ -35,6 +35,7 @@
 		"world.SoundEngineMixin",
 		"render.EntityRendererMixin",
 		"render.LevelEntitiesMixin",
+		"render.RenderSectionRegionMixin",
 		"render.SectionCompilerMixin",
 		"sky.LightingMixin",
 		"sky.LightmapMixin",
