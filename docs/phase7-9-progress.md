@@ -70,6 +70,10 @@ Known limits of the turned faces:
 - Every chunk of a cube world that the server sends stays in one client map.
 - Frame rate was not measured.
 
+The client test took screenshots of water, ice, glass, the outline, the cracks, a name tag and a horse at an edge, and of the
+ground from space. Not tested: the opposite face near the core, tripwire on another face, a reload of the resources, and
+the drawing with Fabulous graphics.
+
 ## Phase 9: content
 
 Done: Nether portals keep the face, Steadfast potions brew, Heavy Boots and their template work, and a level 2 armorer
