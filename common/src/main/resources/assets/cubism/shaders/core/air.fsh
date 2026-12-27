@@ -35,12 +35,14 @@ const vec3 AXIS = vec3(0.57735027);
 // across the surface this slowly or slower. Over the middle of a face that is the 14 degrees around noon and midnight,
 // where the two colors are nearly the same.
 const float SIDE_BLEND = 0.2;
-// Steps from the camera to the lowest point of the ray, and from there on. Both get shorter toward the lowest point, where
-// the air is thickest. With steps from the camera only, a ray past the edge of a small planet went through all of its
-// thick air between two of them, and more or less of it was missed from one pixel to the next, which showed as bands.
-const int STEPS_DOWN = 32;
-const int STEPS_UP = 56;
-const int SEARCH = 18;
+// Each step takes a small part of the light, STEP_OPTICAL, or a small part of the way over which the height and the up of
+// the surface change, STEP_CURVE. Upstream spreads 48 steps by the length of the ray. A ray past an edge then went through
+// thick air between two of them, more or less of it from one pixel to the next, which showed as bands.
+const int STEPS = 112;
+const float STEP_OPTICAL = 0.15;
+const float STEP_CURVE = 0.12;
+// From this step on the steps also grow so that the last one reaches the end of the ray.
+const int STRETCH_FROM = 84;
 // The rest of the light is under this once the air is thick enough, and the remaining steps can no longer be seen. The last
 // step takes the rest. At 0.004 the rest was a whole step of an 8 bit color, and it showed as ripples in the sky.
 const float OPAQUE = 0.0004;
@@ -81,12 +83,6 @@ float meanDensity(float h0, float h1) {
         mean += (expInt - TOP_DENSITY * (bH - aH)) * INV_ONE_MINUS_TOP * invSpan;
     }
     return mean;
-}
-
-// The squared distance from a position to the core box. Along a ray it falls to one lowest point and rises again.
-float coreDistance(vec3 p, float inner) {
-    vec3 q = p - clamp(p, -inner, inner);
-    return dot(q, q);
 }
 
 void main() {
@@ -144,46 +140,14 @@ void main() {
     vec3 pStart = camera + direction * near;
     vec3 qStart = pStart - clamp(pStart, -inner, inner);
     float heightBefore = length(qStart) - EDGE;
-    // Golden section search for the lowest point.
-    float lo = 0.0;
-    float hi = far;
-    float a = hi - 0.618034 * (hi - lo);
-    float b = lo + 0.618034 * (hi - lo);
-    float da = coreDistance(pStart + direction * a, inner);
-    float db = coreDistance(pStart + direction * b, inner);
-    for (int i = 0; i < SEARCH; i++) {
-        if (da <= db) {
-            hi = b;
-            b = a;
-            db = da;
-            a = hi - 0.618034 * (hi - lo);
-            da = coreDistance(pStart + direction * a, inner);
-        } else {
-            lo = a;
-            a = b;
-            da = db;
-            b = lo + 0.618034 * (hi - lo);
-            db = coreDistance(pStart + direction * b, inner);
+    for (int i = 0; i < STEPS && previous < far; i++) {
+        float density = DENSITY * exp2(clamp(heightBefore, 0.0, TOP) * NEG_K_HEIGHT);
+        float stride = min(STEP_CURVE * (heightBefore + EDGE + 8.0), STEP_OPTICAL / density);
+        if (i >= STRETCH_FROM) {
+            stride = max(stride, (far - previous) / float(STEPS - i));
         }
-    }
-    // The search only comes close to an end of the span.
-    float lowest = 0.5 * (lo + hi);
-    if (coreDistance(pStart, inner) <= coreDistance(pStart + direction * lowest, inner)) {
-        lowest = 0.0;
-    }
-    for (int i = 1; i <= STEPS_DOWN + STEPS_UP; i++) {
-        float distance;
-        if (i <= STEPS_DOWN) {
-            float f = 1.0 - float(i) / float(STEPS_DOWN);
-            distance = lowest * (1.0 - f * f);
-        } else {
-            float f = float(i - STEPS_DOWN) / float(STEPS_UP);
-            distance = lowest + (far - lowest) * f * f;
-        }
+        float distance = min(previous + stride, far);
         float step = distance - previous;
-        if (step <= 0.0) {
-            continue;
-        }
         vec3 p = pStart + direction * distance;
         vec3 middle = p - direction * (0.5 * step);
         previous = distance;
@@ -233,8 +197,9 @@ void main() {
 
         float opacity = 1.0;
         if (!underGround) {
-            // The air of the step is that between the height where it starts and the one where it ends.
-            float optical = DENSITY * meanDensity(heightBefore, height) * step;
+            // The air of the step is that between the heights where it starts and where it ends, over the one in the middle.
+            float between = length(middle - clamp(middle, -inner, inner)) - EDGE;
+            float optical = DENSITY * 0.5 * (meanDensity(heightBefore, between) + meanDensity(between, height)) * step;
             opacity = 1.0 - exp2(optical * -LOG2E);
         }
         heightBefore = height;

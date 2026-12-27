@@ -66,11 +66,15 @@ Two limits of the 1.21.1 renderer needed a change that upstream does not have:
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
 A shader pack or a mod with its own terrain renderer does not know it (Phase 10).
 
-The air shader differs from upstream in where it samples a ray. Upstream takes 48 steps from the camera on. On a small
-planet a ray past the edge went through all of the thick air between two of them, which showed as bands and hard edges in
-the sky. The shader now finds the lowest point of the ray and places its steps around it, up to 88. It also follows the
+The air shader differs from upstream in where it samples a ray. Upstream spreads 48 steps by the length of the ray. A ray
+past an edge went through thick air between two of them, which showed as bands and hard edges in the sky. A step now covers
+a fixed small part of the light, up to 112 steps, most of them only for rays through thin air. The shader also follows the
 light until less than a tenth of an 8 bit color step is left, because the old limit showed as fine ripples. Rendered
-outside the game on seven views, it is within 1 of 255 of a march with 3000 steps. The cost on a real GPU was not measured.
+outside the game on ten views, with a radius from 56 to 65536, it is within about 1 of 255 of a march with 3000 steps, where
+the steps of upstream were up to 82 off. The cost on a real GPU was not measured.
+
+The colors of the day come from a table of 96 entries. An upload in 1.21.1 turns the linear filter of a texture off, and the
+sky then showed each entry as a band. `CubeSky` sets the filter after each upload.
 
 Known limits of the turned faces:
 
