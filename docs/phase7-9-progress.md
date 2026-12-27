@@ -111,6 +111,14 @@ physics, the nautilus and its armor trims do not exist in 1.21.1.
 Leaving a world while chunks still generated could hang on "Saving worlds": the unload of such a chunk put itself back in
 the queue that the server thread emptied. `ChunkMapMixin` now takes each waiting unload once in a pass.
 
+### Old light across an edge
+
+A chunk of the next face could keep the light that it had when it was sent, for example a black patch around a glowstone.
+Vanilla sends later light changes only to players that have the chunk at the rim of their view. `ChunkMapMixin` now sends
+the changes near an edge to every player that has the chunk. Before this, the block light of the client differed from the
+server in two of three runs of the client test; with it, all light was the same in four of four. Not tested: the extra
+network traffic with many players.
+
 ## How the client was checked
 
 ```bash
