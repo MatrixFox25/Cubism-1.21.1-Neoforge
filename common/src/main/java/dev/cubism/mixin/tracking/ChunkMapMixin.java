@@ -24,6 +24,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -35,6 +36,8 @@ public abstract class ChunkMapMixin {
 	// Only the ground just across a seam skips the queue of the square. More of it held back the chunks under the player,
 	// as a chunk is sent only when its neighbors are generated too.
 	private static final int SEAM_NEAR_CHUNKS = 2;
+	// Light reaches 15 blocks from a seam, and half a chunk is 8.
+	private static final int LIGHT_REACH = 24;
 
 	@Shadow @Final ServerLevel level;
 
@@ -157,5 +160,20 @@ public abstract class ChunkMapMixin {
 	)
 	private boolean cubism$exactCheckAcrossSeams(boolean nearby) {
 		return nearby || SeamLayout.of(this.level) != null;
+	}
+
+	/**
+	 * Vanilla sends a light change only to players that have the chunk at the rim of their view. The clients of the others
+	 * work it out from the block changes. Next to an edge the light also comes in from another face, and a chunk that was
+	 * sent before that light arrived kept its old light. So a change there goes to every player that has the chunk.
+	 */
+	@ModifyVariable(method = "getPlayers(Lnet/minecraft/world/level/ChunkPos;Z)Ljava/util/List;", at = @At("HEAD"), argsOnly = true)
+	private boolean cubism$sendLightAtEdge(boolean rimOnly, ChunkPos pos) {
+		if (!rimOnly) {
+			return false;
+		}
+		SeamLayout layout = SeamLayout.of(this.level);
+		return layout == null || !layout.inRegion(pos.getMiddleBlockX(), pos.getMiddleBlockZ())
+			|| !layout.nearEdge(pos.getMiddleBlockX(), pos.getMiddleBlockZ(), LIGHT_REACH);
 	}
 }

@@ -4,6 +4,7 @@ import org.joml.Quaternionf;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -28,6 +29,8 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
@@ -41,6 +44,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -61,8 +65,11 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = CubismMod.MOD_ID, value = Dist.CLIENT)
 public final class TurnedFaces {
-	/** Time that building sections may take in one frame, in nanoseconds. At least one is built. */
-	private static final long BUILD_BUDGET = 4_000_000L;
+	/** Time that handing sections to the compile threads may take in one frame, in nanoseconds, and as much for building at once. At least one of each is done. */
+	private static final long BUILD_BUDGET = 2_000_000L;
+
+	/** More tasks than this in the queue of the compile threads would hold back the sections of the face of the camera. */
+	private static final int QUEUE_LIMIT = 48;
 
 	/**
 	 * This close to a diagonal the sections of the face of the camera are built here too. At a crossing the view area of
@@ -70,7 +77,10 @@ public final class TurnedFaces {
 	 */
 	private static final double CROSSING_REACH = 40.0;
 
-	/** A changed section this close to the camera is built again before the sections that were never built. */
+	/**
+	 * A changed section this close to the camera is built again at once, on the render thread. On the compile threads it came
+	 * later than the section across the edge, and a dug hole showed the sky between them.
+	 */
 	private static final double AT_ONCE = 32.0;
 
 	/** Translucent sections that may sort again in one frame, as in vanilla. */
@@ -78,6 +88,10 @@ public final class TurnedFaces {
 
 	private static final Long2ObjectMap<SectionRenderDispatcher.RenderSection> SECTIONS = new Long2ObjectOpenHashMap<>();
 	private static final LongSet DIRTY = new LongOpenHashSet();
+	/** The sections handed to the compile threads, with the mesh that each had then. */
+	private static final Reference2ObjectMap<SectionRenderDispatcher.RenderSection, SectionRenderDispatcher.CompiledSection> BUILDING = new Reference2ObjectOpenHashMap<>();
+	/** Sections that show under ground of the camera face that did not arrive yet, see {@link #groundMissing}. */
+	private static final LongSet UNDER_MISSING = new LongOpenHashSet();
 	private static ClientLevel level;
 	private static SeamLayout layout;
 	private static SectionRenderDispatcher dispatcher;
@@ -91,7 +105,6 @@ public final class TurnedFaces {
 	public static int drawn;
 	private static int drawnBodies;
 	private static int built;
-	private static long buildTime;
 
 	static {
 		for (int face = 0; face < VISIBLE.length; face++) {
@@ -112,7 +125,7 @@ public final class TurnedFaces {
 			}
 		}
 		return "home " + home + " chunks " + faces + " sections " + SECTIONS.size() + " dirty " + DIRTY.size() + " drawn " + drawn + " bodies " + drawnBodies
-			+ " built " + built + " in " + buildTime / 1_000_000L + " ms";
+			+ " built " + built;
 	}
 
 	public static void setDirty(int x, int y, int z) {
@@ -126,6 +139,8 @@ public final class TurnedFaces {
 		SECTIONS.values().forEach(SectionRenderDispatcher.RenderSection::releaseBuffers);
 		SECTIONS.clear();
 		DIRTY.clear();
+		BUILDING.clear();
+		UNDER_MISSING.clear();
 		for (var visible : VISIBLE) {
 			visible.clear();
 		}
@@ -152,19 +167,26 @@ public final class TurnedFaces {
 		Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
 		home = SeamInteraction.regionFace(layout, camera.x, camera.z);
 		boolean crossing = home >= 0 && nearEdge(camera);
+		UNDER_MISSING.clear();
 		LongSet wanted = new LongOpenHashSet();
 		if (home >= 0) {
 			for (LevelChunk chunk : ((SeamChunks) level.getChunkSource()).cubism$chunks()) {
 				ChunkPos pos = chunk.getPos();
 				int other = SeamInteraction.regionFace(layout, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
-				if (other < 0 || other >= SeamLayout.FACES.length || !(other == home ? crossing : inView(camera, other))) {
+				if (other < 0 || other >= SeamLayout.FACES.length || other != home && !inView(camera, other)) {
 					continue;
 				}
 				for (int i = 0; i < chunk.getSections().length; i++) {
 					if (!chunk.getSections()[i].hasOnlyAir()) {
 						int y = level.getSectionYFromSectionIndex(i);
+						if (other == home && !crossing && !pastVanilla(camera, y << 4)) {
+							continue;
+						}
 						long key = SectionPos.asLong(pos.x, y, pos.z);
 						wanted.add(key);
+						if (other != home && groundMissing(camera, pos.x, y, pos.z, other)) {
+							UNDER_MISSING.add(key);
+						}
 						if (!SECTIONS.containsKey(key)) {
 							// Index -1 keeps the section out of the occlusion graph of the view area.
 							SECTIONS.put(key, dispatcher.new RenderSection(-1, pos.x << 4, y << 4, pos.z << 4));
@@ -180,7 +202,11 @@ public final class TurnedFaces {
 			if (!wanted.contains(entry.getLongKey())) {
 				entry.getValue().releaseBuffers();
 				DIRTY.remove(entry.getLongKey());
+				BUILDING.remove(entry.getValue());
 				iterator.remove();
+			} else if (entry.getValue().isDirty()) {
+				// The compile threads drop a section when a neighbor chunk unloaded before its turn.
+				DIRTY.add(entry.getLongKey());
 			}
 		}
 	}
@@ -198,17 +224,51 @@ public final class TurnedFaces {
 			|| SeamClient.seesOpposite(layout, camera, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0);
 	}
 
+	/**
+	 * True when a section of another face shows in a chunk column of the camera face that the server sends but the client
+	 * does not have yet. The terrain of the other face shows below that ground, and showed through the hole while it loads.
+	 */
+	private static boolean groundMissing(Vec3 camera, int x, int y, int z, int face) {
+		if (home == SeamLayout.SPACE) {
+			return false;
+		}
+		Vec3 shown = SeamInteraction.move(layout.motion(face, home), new Vec3((x << 4) + 8, (y << 4) + 8, (z << 4) + 8));
+		// Past the flat part the camera face has no ground of its own that could cover the other face.
+		if (Math.max(Math.abs(shown.x - layout.offsetX(home)), Math.abs(shown.z)) > layout.radius) {
+			return false;
+		}
+		int shownX = SectionPos.blockToSectionCoord(Mth.floor(shown.x));
+		int shownZ = SectionPos.blockToSectionCoord(Mth.floor(shown.z));
+		// The chunks at the rim of the square may never come.
+		int radius = Math.max(2, Minecraft.getInstance().options.getEffectiveRenderDistance()) - 1;
+		return ChunkTrackingView.isInViewDistance(SectionPos.blockToSectionCoord(Mth.floor(camera.x)), SectionPos.blockToSectionCoord(Mth.floor(camera.z)), radius, shownX, shownZ)
+			&& level.getChunkSource().getChunk(shownX, shownZ, ChunkStatus.FULL, false) == null;
+	}
+
+	/**
+	 * Vanilla draws its sections where they are stored, which is right only on the face of the camera. On a small cube the
+	 * strips of two faces lie close together, and a large view distance reaches into the next one.
+	 */
+	public static void hideOtherFaces(List<SectionRenderDispatcher.RenderSection> visible, Vec3 camera) {
+		SeamLayout now = SeamClient.layout;
+		if (now != null) {
+			int region = now.regionOfX(Mth.floor(camera.x));
+			visible.removeIf(section -> now.regionOfX(section.getOrigin().getX()) != region);
+		}
+	}
+
 	/** How far a section is from the camera as its face sees it, squared. */
 	private static double distance(SectionRenderDispatcher.RenderSection section, Vec3 cameraInFace) {
 		BlockPos origin = section.getOrigin();
 		return cameraInFace.distanceToSqr(origin.getX() + 8, origin.getY() + 8, origin.getZ() + 8);
 	}
 
+	/** Hands the sections that wait to the compile threads of vanilla, the nearest first. */
 	private static void build(Vec3 camera) {
 		if (DIRTY.isEmpty()) {
 			return;
 		}
-		record Waiting(double distance, long key) {
+		record Waiting(double distance, long key, boolean atOnce) {
 		}
 		List<Waiting> order = new ArrayList<>();
 		// The camera as each face sees it, or null for a face that the planet hides.
@@ -221,29 +281,54 @@ public final class TurnedFaces {
 			int face = faceOf(section);
 			if (inFace[face] != null) {
 				double distance = distance(section, inFace[face]);
-				if (distance > AT_ONCE * AT_ONCE && section.getCompiled() != SectionRenderDispatcher.CompiledSection.UNCOMPILED) {
+				boolean changed = section.getCompiled() != SectionRenderDispatcher.CompiledSection.UNCOMPILED;
+				boolean atOnce = changed && face != home && distance <= AT_ONCE * AT_ONCE;
+				if (changed && !atOnce) {
 					// While chunks load, each one marks the sections around it again. What shows already waits for what does not.
 					distance += 1.0E9;
 				}
 				// The face of the camera shows from the view area for now, so its sections wait for those of the neighbors.
-				order.add(new Waiting(face == home ? distance + 1.0E12 : distance, key));
+				order.add(new Waiting(face == home ? distance + 1.0E12 : distance, key, atOnce));
 			}
 		}
 		order.sort(Comparator.comparingDouble(Waiting::distance));
 		RenderRegionCache cache = new RenderRegionCache();
-		long start = System.nanoTime();
+		int room = QUEUE_LIMIT - dispatcher.getToBatchCount();
+		// The sections of the camera face can keep the queue full for long on a slow machine, and the next face never showed.
+		boolean queueFull = room <= 0;
+		long atOnceTime = 0;
+		long handTime = 0;
 		for (Waiting next : order) {
+			SectionRenderDispatcher.RenderSection section = SECTIONS.get(next.key);
+			boolean atOnce = next.atOnce || queueFull && faceOf(section) != home;
+			boolean full = atOnce ? atOnceTime > BUILD_BUDGET : room <= 0 || handTime > BUILD_BUDGET;
+			// The task of a section without all its neighbor chunks cancels itself.
+			if (full || !section.hasAllNeighbors()) {
+				continue;
+			}
+			long start = System.nanoTime();
 			DIRTY.remove(next.key);
-			SECTIONS.get(next.key).compileSync(cache);
+			if (atOnce) {
+				section.compileSync(cache);
+				BUILDING.remove(section);
+			} else {
+				BUILDING.put(section, section.getCompiled());
+				section.rebuildSectionAsync(dispatcher, cache);
+				room--;
+			}
+			section.setNotDirty();
 			built++;
-			if (System.nanoTime() - start > BUILD_BUDGET) {
-				break;
+			long time = System.nanoTime() - start;
+			if (atOnce) {
+				atOnceTime += time;
+			} else {
+				handTime += time;
 			}
 		}
-		buildTime += System.nanoTime() - start;
-		// A section takes its new mesh at the upload. Sorted again before that, it put the order of its old quads on the new
-		// mesh, and quads were missing from its water.
-		dispatcher.uploadAllPendingUploads();
+		if (atOnceTime > 0) {
+			// A section takes its new mesh at the upload.
+			dispatcher.uploadAllPendingUploads();
+		}
 	}
 
 	private static int faceOf(SectionRenderDispatcher.RenderSection section) {
@@ -259,9 +344,11 @@ public final class TurnedFaces {
 		for (int face = 0; face < shows.length; face++) {
 			shows[face] = inView(camera, face) && !SeamClient.faceHidden(layout, camera, face);
 		}
-		for (var section : SECTIONS.values()) {
+		for (var entry : SECTIONS.long2ObjectEntrySet()) {
+			var section = entry.getValue();
 			int face = faceOf(section);
-			if (!shows[face] || section.getCompiled().hasNoRenderableLayers() || face == home && shownByVanilla(section.getOrigin())) {
+			if (!shows[face] || section.getCompiled().hasNoRenderableLayers() || UNDER_MISSING.contains(entry.getLongKey())
+				|| face == home && shownByVanilla(camera, section.getOrigin())) {
 				continue;
 			}
 			int[] m = layout.motion(face, home);
@@ -349,6 +436,11 @@ public final class TurnedFaces {
 		for (int face : faces) {
 			SectionPos there = SectionPos.of(SeamInteraction.move(layout.motion(home, face), camera));
 			for (var section : VISIBLE[face]) {
+				// A section takes its new mesh at the upload. Sorted again before that, it put the order of its old quads on
+				// the new mesh, and quads were missing from its water. The new mesh comes sorted.
+				if (BUILDING.get(section) == section.getCompiled()) {
+					continue;
+				}
 				if (left > 0 && (otherSection || section.isAxisAlignedWith(there.x(), there.y(), there.z()))
 					&& section.resortTransparency(RenderType.translucent(), dispatcher)) {
 					left--;
@@ -379,6 +471,7 @@ public final class TurnedFaces {
 			pose.translate(moved.x - camera.x, moved.y - camera.y, moved.z - camera.z);
 			Quaternionf rotation = SeamClient.motionRotation(m);
 			pose.mulPose(rotation);
+			keepOwnLight(pose, rotation);
 			// Name tags and sprites turn to face the camera inside the moved pose, so they get the camera turned back.
 			entities.overrideCameraOrientation(rotation.conjugate(new Quaternionf()).mul(orientation));
 			entities.render(entity, 0.0, 0.0, 0.0, Mth.lerp(partial, entity.yRotO, entity.getYRot()), partial, pose, buffers,
@@ -402,6 +495,14 @@ public final class TurnedFaces {
 		buffers.endBatch();
 	}
 
+	/**
+	 * Lights a body by the up of its own face, as its terrain is. The lights turn with the camera near an edge, and the
+	 * normals take that turn too, or a chest across the edge went black.
+	 */
+	private static void keepOwnLight(PoseStack pose, Quaternionf rotation) {
+		pose.last().normal().rotate(rotation.conjugate(new Quaternionf())).rotateLocal(SeamClient.lightFrame);
+	}
+
 	private static <T extends BlockEntity> void drawBlockEntity(RenderLevelStageEvent event, int[] m, T blockEntity, float partial,
 			PoseStack pose, MultiBufferSource buffers) {
 		var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
@@ -414,7 +515,9 @@ public final class TurnedFaces {
 		Vec3 camera = event.getCamera().getPosition();
 		pose.pushPose();
 		pose.translate(corner.x - camera.x, corner.y - camera.y, corner.z - camera.z);
-		pose.mulPose(SeamClient.motionRotation(m));
+		Quaternionf rotation = SeamClient.motionRotation(m);
+		pose.mulPose(rotation);
+		keepOwnLight(pose, rotation);
 		renderer.render(blockEntity, partial, pose, cracked(pos, pose, buffers), FaceLightmaps.tag(LevelRenderer.getLightColor(level, pos), pos), OverlayTexture.NO_OVERLAY);
 		pose.popPose();
 		drawnBodies++;
@@ -439,9 +542,17 @@ public final class TurnedFaces {
 		return region < 0 || SeamClient.faceHidden(layout, camera, region) ? null : SeamClient.motionToCamera(x, z);
 	}
 
+	/**
+	 * Vanilla draws no section further than the view distance above or below the camera, so from high up the face of the
+	 * camera had no ground while its neighbors had theirs. Its sections past that height show from here.
+	 */
+	private static boolean pastVanilla(Vec3 camera, int originY) {
+		return Math.abs((Mth.floor(camera.y) & ~15) - originY) > Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
+	}
+
 	/** Whether the view area of vanilla has built the section at a position of the camera face. */
-	private static boolean shownByVanilla(BlockPos origin) {
-		if (viewArea == null) {
+	private static boolean shownByVanilla(Vec3 camera, BlockPos origin) {
+		if (viewArea == null || pastVanilla(camera, origin.getY())) {
 			return false;
 		}
 		var section = ((ViewAreaInvoker) viewArea).cubism$sectionAt(origin);

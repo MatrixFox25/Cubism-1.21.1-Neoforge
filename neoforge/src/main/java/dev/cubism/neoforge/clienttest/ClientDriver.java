@@ -54,6 +54,10 @@ public final class ClientDriver {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
+		if (TourDriver.FILE != null) {
+			TourDriver.tick(minecraft);
+			return;
+		}
 		if (JOIN != null) {
 			if (!created && (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen)) {
 				created = true;

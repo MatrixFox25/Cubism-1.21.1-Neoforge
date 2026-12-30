@@ -374,6 +374,8 @@ public final class CubeSky {
 			}
 		}
 		texture.upload();
+		// Each upload of 1.21.1 turns the filter off again, and the sky then showed each color of the table as a band.
+		texture.setFilter(true, false);
 		starMax = Math.max(maxStars, 0.01F);
 		daySkyMax = maxSky;
 	}
@@ -420,7 +422,6 @@ public final class CubeSky {
 		if (texture == null) {
 			texture = new DynamicTexture(TABLE_SIZE, 3, false);
 			table = texture;
-			texture.setFilter(true, false);
 		}
 		if (level.getGameTime() != tableTick || orbit != tableOrbit || level != tableLevel) {
 			tableTick = level.getGameTime();
@@ -540,7 +541,7 @@ public final class CubeSky {
 		BufferUploader.drawWithShader(quad.buildOrThrow());
 	}
 
-	/** The air at a part of the resolution, as its 48 steps per pixel cost much on a full screen. False where it can not be made. */
+	/** The air at a part of the resolution, as its many steps per pixel cost much on a full screen. False where it can not be made. */
 	private static boolean renderAirOffscreen(Matrix4f turn, Matrix4f projection, float skyEnd) {
 		RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
 		int scale = orbit > 0.1F ? 2 : 4;
