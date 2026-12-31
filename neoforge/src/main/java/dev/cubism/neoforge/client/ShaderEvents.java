@@ -13,7 +13,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 /** Loads the shaders of the cube with those of vanilla, again at each reload of the resources. */
-@EventBusSubscriber(modid = CubismMod.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = CubismMod.MOD_ID, value = Dist.CLIENT)
 public final class ShaderEvents {
 	private ShaderEvents() {
 	}
