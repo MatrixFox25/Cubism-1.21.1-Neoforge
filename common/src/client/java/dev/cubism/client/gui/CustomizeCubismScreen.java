@@ -865,6 +865,11 @@ public class CustomizeCubismScreen extends Screen {
 		return Component.translatable("cubism.customize.size.custom", diameter);
 	}
 
+	/** A whole small cube generates in moments. A larger cube loads like a vanilla world unless the player picks pre-generation. */
+	private static CubeSettings.Pregen defaultPregen(int diameter) {
+		return diameter <= 32 ? CubeSettings.Pregen.WHOLE_CUBE : CubeSettings.Pregen.OFF;
+	}
+
 	private AbstractSliderButton sizeSlider() {
 		List<Integer> sizes = sizes(this.settings.diameterChunks());
 		int last = sizes.size() - 1;
@@ -889,7 +894,7 @@ public class CustomizeCubismScreen extends Screen {
 				int diameter = this.diameter();
 				if (diameter != CustomizeCubismScreen.this.settings.diameterChunks()) {
 					CubeSettings settings = CustomizeCubismScreen.this.settings;
-					CubeSettings sized = settings.withDiameterChunks(diameter);
+					CubeSettings sized = settings.withDiameterChunks(diameter).withPregen(defaultPregen(diameter));
 					// Layers at the defaults of the old size move to the defaults of the new size.
 					if (Arrays.equals(settings.layerDepths(), CubeSettings.defaultLayerDepths(settings.diameterChunks()))) {
 						int[] depths = CubeSettings.defaultLayerDepths(diameter);

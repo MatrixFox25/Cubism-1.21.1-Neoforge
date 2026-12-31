@@ -4,6 +4,7 @@ import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.client.TurnedFaces;
 import dev.cubism.seam.SeamInteraction;
+import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -427,7 +428,12 @@ public final class ClientDriver {
 		var settings = new LevelSettings("clienttest" + System.currentTimeMillis(), GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
 			new GameRules(), WorldDataConfiguration.DEFAULT);
 		minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(8675309L, true, false),
-			registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(CubismMod.CUBE_PRESET).value()
-				.createWorldDimensions(), minecraft.screen);
+			registries -> {
+				var dimensions = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(CubismMod.CUBE_PRESET).value().createWorldDimensions();
+				// The preset generates the whole cube first, which takes minutes, and the scenes need only parts of it.
+				var generator = (CubeSettings.Holder) (Object) dimensions.overworld();
+				generator.cubism$setSettings(generator.cubism$settings().withPregen(CubeSettings.Pregen.OFF));
+				return dimensions;
+			}, minecraft.screen);
 	}
 }
