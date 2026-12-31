@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.irisshaders.iris.pipeline.transform.TransformPatcher;
@@ -27,7 +26,7 @@ abstract class IrisDhRegionMixin {
 
 	@WrapMethod(method = "patchDHTerrain")
 	private static Map<?, String> cubism$clipToRegion(String name, String vertex, String tessControl, String tessEval, String geometry, String fragment,
-			Object2ObjectMap<?, String> textureMap, Set<String> overrides, Operation<Map<?, String>> original) {
+			Object2ObjectMap<?, String> textureMap, Operation<Map<?, String>> original) {
 		if (vertex != null && fragment != null && tessControl == null && tessEval == null && geometry == null
 				&& MAIN.matcher(vertex).find() && MAIN.matcher(fragment).find()) {
 			String out = cubism$version(vertex) < 130 ? "varying" : "out", in = cubism$version(fragment) < 130 ? "varying" : "in";
@@ -46,7 +45,7 @@ abstract class IrisDhRegionMixin {
 				+ "\t\t\t|| cubism_voxel.y - abs(cubism_voxel.z) < cubism_loseZ)) {\n"
 				+ "\t\tdiscard;\n\t}\n\tcubism_dhMain();\n}\n");
 		}
-		return original.call(name, vertex, tessControl, tessEval, geometry, fragment, textureMap, overrides);
+		return original.call(name, vertex, tessControl, tessEval, geometry, fragment, textureMap);
 	}
 
 	@Unique

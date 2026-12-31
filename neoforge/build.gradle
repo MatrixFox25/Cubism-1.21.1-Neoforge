@@ -83,30 +83,53 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 
 // -P and a name of this list, as in -Psodium, run the client test and the game tests with that mod. A mod loads only from
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
-// Cubism, and Entity Culling and BadOptimizations are only for the client.
-['sodium', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
+// Cubism, and Iris, Entity Culling and BadOptimizations are only for the client.
+// They share a folder, and Gradle ran two at once: one then failed on a jar that the other had just deleted.
+def earlier = [runClientTest: [], runGameTestServer: []]
+['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
 	'servercore'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
-	if (!(mod in ['distanthorizons', 'entityculling', 'badoptimizations'])) {
+	if (!(mod in ['iris', 'distanthorizons', 'entityculling', 'badoptimizations'])) {
 		runs.runGameTestServer = 'run-gametest'
 	}
 	runs.each { run, folder ->
 		def file = "cubism-test-${mod}.jar".toString()
+		def before = earlier[run].toList()
 		def remove = tasks.register("remove${mod.capitalize()}For${run.capitalize()}", Delete) {
+			mustRunAfter before
 			delete "${folder}/mods/${file}"
 		}
 		def install = tasks.register("install${mod.capitalize()}For${run.capitalize()}", Copy) {
 			dependsOn remove
+			mustRunAfter before
 			from(configurations.named(mod)) {
 				rename { file }
 			}
 			into "${folder}/mods"
 		}
+		earlier[run] += [remove, install]
 		tasks.matching { it.name == run }.configureEach {
 			dependsOn(wanted ? install : remove)
 		}
 	}
+}
+
+// -Pshaders runs the client test with the shader pack that Cubism edits. It needs -Piris too.
+def shaders = providers.gradleProperty('shaders').present
+def installShaders = tasks.register('installShadersForRunClientTest', Copy) {
+	from(configurations.complementary) {
+		rename { 'complementary.zip' }
+	}
+	into 'run-clienttest/shaderpacks'
+}
+def chooseShaders = tasks.register('chooseShadersForRunClientTest', WriteProperties) {
+	destinationFile = file('run-clienttest/config/iris.properties')
+	property 'enableShaders', shaders
+	property 'shaderPack', 'complementary.zip'
+}
+tasks.matching { it.name == 'runClientTest' }.configureEach {
+	dependsOn installShaders, chooseShaders
 }
 
 base {

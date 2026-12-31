@@ -31,6 +31,9 @@ import org.joml.Vector3fc;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
+import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.CubeShaderPatch;
+import dev.cubism.client.compat.iris.IrisLink;
 import dev.cubism.time.CubeTime;
 import dev.cubism.time.CubeTimeLevel;
 import dev.cubism.cube.SeamLayout;
@@ -604,6 +607,18 @@ public final class CubeSky {
 	}
 
 	/**
+	 * Draws the planet over the sky of a shader pack, which has no program for it. The mesh leaves no depth, so the pack
+	 * keeps it as the color of the sky.
+	 */
+	public static void renderPlanetWithPack(Matrix4f turn, Matrix4f projection) {
+		if (planetShader != null) {
+			RenderSystem.enableBlend();
+			drawPlanet(turn, projection);
+			RenderSystem.disableBlend();
+		}
+	}
+
+	/**
 	 * Draws the coarse planet over the stars, when the camera is in orbit. The sky draws first, so the planet can sort its
 	 * own columns with the depth buffer, which is cleared again for the terrain.
 	 */
@@ -620,11 +635,19 @@ public final class CubeSky {
 		mesh.bind();
 		// The depth alone first: while the planet fades in, a column must not show through the one in front of it.
 		RenderSystem.colorMask(false, false, false, false);
-		mesh.drawWithShader(turn, projection, planetShader);
+		drawPlanet(mesh, turn, projection);
 		RenderSystem.colorMask(true, true, true, true);
-		mesh.drawWithShader(turn, projection, planetShader);
+		drawPlanet(mesh, turn, projection);
 		VertexBuffer.unbind();
 		RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+	}
+
+	private static void drawPlanet(VertexBuffer mesh, Matrix4f turn, Matrix4f projection) {
+		if (SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+			IrisLink.drawIntoSky(mesh, turn, projection, planetShader);
+		} else {
+			mesh.drawWithShader(turn, projection, planetShader);
+		}
 	}
 
 	/** A box around the camera. The shader turns each pixel of it into a view ray. */

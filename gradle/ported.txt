@@ -319,6 +319,24 @@ dev/cubism/client/compat/sodium/mixin/SectionCollectorMixin.java
 dev/cubism/client/compat/sodium/mixin/ShaderLoaderMixin.java
 dev/cubism/client/compat/sodium/mixin/SodiumWorldRendererMixin.java
 dev/cubism/client/compat/sodium/mixin/ViewportAccessor.java
+# Phase 10: Iris
+cubism.compat.iris.mixins.json
+dev/cubism/client/compat/iris/CubeShaderPatch.java
+dev/cubism/client/compat/iris/FrameCrossing.java
+dev/cubism/client/compat/iris/IrisFaceUniforms.java
+dev/cubism/client/compat/iris/IrisLink.java
+dev/cubism/client/compat/iris/mixin/IrisCelestialUniformsMixin.java
+dev/cubism/client/compat/iris/mixin/IrisCrossingMatrixMixin.java
+dev/cubism/client/compat/iris/mixin/IrisCrossingPositionMixin.java
+dev/cubism/client/compat/iris/mixin/IrisDhRegionMixin.java
+dev/cubism/client/compat/iris/mixin/IrisExtendedShaderMixin.java
+dev/cubism/client/compat/iris/mixin/IrisIncludeGraphMixin.java
+dev/cubism/client/compat/iris/mixin/IrisLodDepthMixin.java
+dev/cubism/client/compat/iris/mixin/IrisLodProgramMixin.java
+dev/cubism/client/compat/iris/mixin/IrisShaderPackMixin.java
+dev/cubism/client/compat/iris/mixin/IrisShadowMatricesMixin.java
+dev/cubism/client/compat/iris/mixin/IrisSkyBufferAccessor.java
+dev/cubism/client/compat/iris/mixin/IrisSodiumShaderMixin.java
 # Phase 10: Distant Horizons
 cubism.compat.distanthorizons.mixins.json
 cubism.compat.distanthorizons.client.mixins.json

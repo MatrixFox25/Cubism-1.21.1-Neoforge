@@ -72,7 +72,7 @@ Two limits of the 1.21.1 renderer needed a change that upstream does not have:
 
 `CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
-A shader pack or a mod with its own terrain renderer does not know it (Phase 10).
+A shader pack does not know it, and a mod with its own terrain renderer needs a patch (Phase 10).
 
 The air shader differs from upstream in where it samples a ray. Upstream spreads 48 steps by the length of the ray. A ray
 past an edge went through thick air between two of them, which showed as bands and hard edges in the sky. A step now covers

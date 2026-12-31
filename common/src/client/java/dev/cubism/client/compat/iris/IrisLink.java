@@ -1,56 +1,61 @@
 package dev.cubism.client.compat.iris;
 
-import com.mojang.renderpearl.api.textures.GpuTextureView;
-import dev.cubism.compat.CompatMixinPlugin;
-import net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager;
-import net.caffeinemc.mods.sodium.client.render.chunk.UniformBufferManager;
-import net.irisshaders.iris.mixinterface.ShadowRenderListAccess;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.cubism.client.compat.iris.mixin.IrisSkyBufferAccessor;
+import net.irisshaders.iris.Iris;
+import net.irisshaders.iris.gl.blending.DepthColorStorage;
+import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
+import net.irisshaders.iris.pipeline.programs.ShaderKey;
 import net.irisshaders.iris.shadows.ShadowRenderingState;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 
-/**
- * Iris swaps the render lists and the uniform buffer of the manager that Sodium holds into a shadow set while it renders
- * shadows. The managers of the other faces need the same swap, or the shadow pass would overwrite their lists.
- * Only load this class when Iris is present.
- */
+/** What the rest of the mod asks of Iris. Only load this class when Iris is present. */
 public final class IrisLink {
 	private IrisLink() {}
-
-	private static final boolean LEGACY = CompatMixinPlugin.irisBefore112();
-
-	/**
-	 * The color buffer that the sky program of the pack writes, or null when no pack draws the world. Iris 1.12 draws a
-	 * pipeline in the world only with a program of the pack, which can neither place nor shade the planet, so the planet
-	 * draws into this buffer in a pass of its own with its own program. Iris 1.11 draws the planet with its own program.
-	 */
-	public static @Nullable GpuTextureView skyColor() {
-		return LEGACY ? null : IrisSkyColor.get();
-	}
-
-	/** Iris 1.11 keeps the program of the mod for a pipeline that it has no program for, so the planet draws in the sky pass. */
-	public static boolean planetInOwnPass() {
-		return !LEGACY;
-	}
 
 	public static boolean shadowsActive() {
 		return ShadowRenderingState.areShadowsCurrentlyBeingRendered();
 	}
 
-	/** Both calls of Iris do nothing when the manager is already in the wanted state. */
-	public static void setShadowScope(RenderSectionManager[] managers, UniformBufferManager[] uniforms, boolean shadow) {
-		for (int f = 0; f < managers.length; f++) {
-			if (managers[f] == null) {
-				continue;
-			}
-			ShadowRenderListAccess lists = (ShadowRenderListAccess) managers[f];
-			ShadowRenderListAccess buffer = (ShadowRenderListAccess) uniforms[f];
-			if (shadow) {
-				lists.iris$beginShadowRenderListScope();
-				buffer.iris$beginShadowRenderListScope();
-			} else {
-				lists.iris$endShadowRenderListScope();
-				buffer.iris$endShadowRenderListScope();
-			}
+	/** Some packs want the rain in the depth buffer. Iris asks the vanilla method for it, which the rain of the cube replaces. */
+	public static boolean rainWritesDepth() {
+		WorldRenderingPipeline pipeline = Iris.getPipelineManager().getPipelineNullable();
+		return pipeline != null && pipeline.shouldWriteRainAndSnowToDepthBuffer();
+	}
+
+	/**
+	 * Draws a bound mesh into the color buffer that the sky program of the pack writes, with a shader of this mod. The pack
+	 * has no program that could place or shade the planet, and Iris lets a shader that it does not know write nothing.
+	 */
+	public static void drawIntoSky(VertexBuffer mesh, Matrix4f turn, Matrix4f projection, ShaderInstance shader) {
+		if (!(Iris.getPipelineManager().getPipelineNullable() instanceof IrisRenderingPipeline pipeline) || !pipeline.shouldOverrideShaders()) {
+			return;
 		}
+		shader.setDefaultUniforms(VertexFormat.Mode.TRIANGLES, turn, projection, Minecraft.getInstance().getWindow());
+		shader.apply();
+		DepthColorStorage.unlockDepthColor();
+		if (pipeline.getShaderMap().getShader(ShaderKey.SKY_BASIC_COLOR) instanceof IrisSkyBufferAccessor sky) {
+			sky.cubism$skyBuffer().bind();
+		} else {
+			pipeline.bindDefault();
+		}
+		// The sky program can write data into more buffers than the color, and this shader has no values for them.
+		int buffers = GL11.glGetInteger(GL20.GL_MAX_DRAW_BUFFERS);
+		for (int i = 1; i < buffers; i++) {
+			GL30.glColorMaski(i, false, false, false, false);
+		}
+		mesh.draw();
+		for (int i = 1; i < buffers; i++) {
+			GL30.glColorMaski(i, true, true, true, true);
+		}
+		shader.clear();
+		Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
 	}
 }
