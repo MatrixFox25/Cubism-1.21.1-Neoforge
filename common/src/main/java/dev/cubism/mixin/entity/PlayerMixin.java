@@ -3,6 +3,7 @@ package dev.cubism.mixin.entity;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cubism.seam.SeamInteraction;
+import dev.cubism.compat.sable.Ships;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +32,10 @@ public abstract class PlayerMixin extends LivingEntity {
 	/** A block across a seam is stored in another face region, but the player reaches it where it shows. */
 	@Inject(method = "canInteractWithBlock", at = @At("RETURN"), cancellable = true)
 	private void cubism$reachAcrossSeams(BlockPos pos, double distance, CallbackInfoReturnable<Boolean> cir) {
+		if (!cir.getReturnValue() && Ships.reaches((Player) (Object) this, pos, distance)) {
+			cir.setReturnValue(true);
+			return;
+		}
 		SeamLayout layout = cir.getReturnValueZ() ? null : SeamLayout.of(this.level());
 		BlockPos shown = layout == null ? null : SeamInteraction.inRegionOf(layout, pos, this.getBlockX());
 		if (shown != null) {

@@ -132,6 +132,7 @@ dev/cubism/seam/SeamRails.java
 dev/cubism/mixin/block/MushroomSpreadMixin.java
 dev/cubism/mixin/block/ExplosionMixin.java
 data/cubism/tags/block/acts_on_any_face.json
+dev/cubism/neoforge/testmixin/GameTestHelperMixin.java
 dev/cubism/neoforge/testmixin/GameTestServerMixin.java
 cubism.gametest.mixins.json
 dev/cubism/neoforge/test/SeamTests.java
@@ -304,6 +305,7 @@ dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java
 dev/cubism/client/mixin/render/LevelRendererMixin.java
 dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
+dev/cubism/neoforge/clientmixin/RenderSectionDistanceMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
 # Phase 10: Sodium
@@ -396,3 +398,27 @@ cubism.compat.alternate_current.mixins.json
 dev/cubism/compat/alternate_current/mixin/*.java
 cubism.compat.servercore.mixins.json
 dev/cubism/compat/servercore/mixin/ActivationRangeMixin.java
+# Phase 10: Sable
+cubism.compat.sable.client.mixins.json
+cubism.compat.sable.mixins.json
+dev/cubism/client/compat/sable/*.java
+dev/cubism/client/compat/sable/mixin/*.java
+dev/cubism/compat/CoreMixinPlugin.java
+dev/cubism/compat/sable/*.java
+dev/cubism/compat/sable/mixin/*.java
+dev/cubism/neoforge/test/ShipTestCases.java
+dev/cubism/neoforge/test/ShipTests.java
+dev/cubism/neoforge/clienttest/ShipDriver.java
+# Phase 10: Create
+cubism.compat.create.client.mixins.json
+cubism.compat.create.mixins.json
+cubism.transfer.mixins.json
+dev/cubism/neoforge/clienttest/MachineDriver.java
+dev/cubism/neoforge/client/compat/create/*.java
+dev/cubism/neoforge/client/compat/create/mixin/*.java
+dev/cubism/neoforge/compat/create/*.java
+dev/cubism/neoforge/compat/create/mixin/*.java
+dev/cubism/neoforge/transfermixin/*.java
+dev/cubism/seam/CrossesItself.java
+dev/cubism/neoforge/test/CreateTestCases.java
+dev/cubism/neoforge/test/CreateTests.java

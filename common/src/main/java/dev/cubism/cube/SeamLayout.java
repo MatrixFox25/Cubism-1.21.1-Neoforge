@@ -282,6 +282,13 @@ public final class SeamLayout {
 		return SERVER_LEVELS.get(dimension);
 	}
 
+	/** The same for code that runs on both sides, such as the tracks of a train mod. A client of another server knows its levels from there. */
+	public static @Nullable SeamLayout ofAnyLevel(ResourceKey<Level> dimension) {
+		SeamLayout layout = SERVER_LEVELS.get(dimension);
+		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
+		return layout != null || levels == null ? layout : levels.get(dimension);
+	}
+
 	public static void registerServerLevel(ServerLevel level) {
 		SeamLayout layout = of(level);
 		if (layout != null) {
@@ -840,11 +847,12 @@ public final class SeamLayout {
 
 	/**
 	 * True where storage holds a real block to draw: in the wedge of a face, or in space, whose chunks hold only blocks
-	 * that no face has room for. Unlike {@link #insideWedge}, it is true in space, where readers of a face block must
+	 * that no face has room for. A place in no region is far out in storage, where Sable keeps the blocks of its ships.
+	 * Unlike {@link #insideWedge}, it is true in space, where readers of a face block must
 	 * not look.
 	 */
 	public boolean drawsBlock(int sx, int sy, int sz) {
-		return this.insideWedge(sx, sy, sz) || this.inSpace(sx, sz);
+		return !this.inRegion(sx, sz) || this.insideWedge(sx, sy, sz);
 	}
 
 	/** True when the storage position is part of the wedge of the face whose region contains it. */

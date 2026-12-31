@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "dev.cubism.client.mixin",
+	"plugin": "dev.cubism.compat.CoreMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"gui.AccessibilityOptionsScreenMixin",

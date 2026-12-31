@@ -3,6 +3,7 @@
 	"package": "dev.cubism.neoforge.testmixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"GameTestHelperMixin",
 		"GameTestServerMixin"
 	],
 	"injectors": {

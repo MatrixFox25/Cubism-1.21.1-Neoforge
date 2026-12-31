@@ -1,6 +1,7 @@
 package dev.cubism.time;
 
 import dev.cubism.CubismMod;
+import dev.cubism.compat.sable.Ships;
 import dev.cubism.cube.SeamLayout;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.server.level.ServerLevel;
@@ -200,7 +201,8 @@ public final class CubeTime {
 		int previousOffset = state.offset;
 		int[] ticking = TICKING_OFFSET.get();
 		int previousTicking = ticking[0];
-		int offset = offsetTicks(layout, clockTicks(level), x, y, z);
+		Vec3 at = Ships.inWorld(level, layout, new Vec3(x, y, z));
+		int offset = offsetTicks(layout, clockTicks(level), at.x, at.y, at.z);
 		access.cubism$setSkyDarken(state.darken(offset));
 		state.offset = offset;
 		ticking[0] = offset;

@@ -141,5 +141,6 @@
   "effect.cubism.steadfast.west": "Estável (West)",
   "effect.cubism.steadfast.east": "Estável (East)",
   "block.cubism.budding_bedrock": "Drusa de Rocha Matriz",
-  "cubism.disconnect.protocol": "Este servidor usa o Cubism %s, e você tem o Cubism %s. Instale a versão do Cubism do servidor para entrar."
+  "cubism.disconnect.protocol": "Este servidor usa o Cubism %s, e você tem o Cubism %s. Instale a versão do Cubism do servidor para entrar.",
+  "create.track.cubism.straight_over_edge": "Sobre uma aresta, os trilhos só podem seguir em linha reta"
 }

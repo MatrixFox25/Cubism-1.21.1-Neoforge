@@ -38,6 +38,12 @@ public final class ClientDriver {
 	/** With {@code -Dcubism.clienttest.edges=true}: only the scenes of {@link EdgeDriver}, without the screens and the walk. */
 	private static final boolean EDGES = Boolean.getBoolean("cubism.clienttest.edges");
 
+	/** With {@code -Dcubism.clienttest.ships=true}: only the scenes of {@link ShipDriver}, which need Sable. */
+	private static final boolean SHIPS = Boolean.getBoolean("cubism.clienttest.ships");
+
+	/** With {@code -Dcubism.clienttest.machines=true}: only the scenes of {@link MachineDriver}, which need Create. */
+	private static final boolean MACHINES = Boolean.getBoolean("cubism.clienttest.machines");
+
 	private static boolean screens;
 	private static boolean created;
 	private static int loadingTicks;
@@ -79,7 +85,7 @@ public final class ClientDriver {
 			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen) {
 				screens = true;
 			}
-			if (screens && (EDGES || ScreenDriver.tick(minecraft))) {
+			if (screens && (EDGES || SHIPS || MACHINES || ScreenDriver.tick(minecraft))) {
 				created = true;
 				createWorld(minecraft);
 			}
@@ -93,6 +99,14 @@ public final class ClientDriver {
 		}
 		if (EDGES) {
 			EdgeDriver.tick(minecraft);
+			return;
+		}
+		if (SHIPS) {
+			ShipDriver.tick(minecraft);
+			return;
+		}
+		if (MACHINES) {
+			MachineDriver.tick(minecraft);
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);

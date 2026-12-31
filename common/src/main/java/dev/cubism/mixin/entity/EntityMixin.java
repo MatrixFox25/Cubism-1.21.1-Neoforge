@@ -38,7 +38,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(Entity.class)
+// Sable replaces the distance methods, and the changes below go into its versions only at a higher priority.
+@Mixin(value = Entity.class, priority = 1100)
 public abstract class EntityMixin implements GravityEntityAccess {
 	/** The same gap as for living entities: no edge pull with ground this close along it. */
 	@Unique private static final double EDGE_GRAVITY_GROUND_GAP = 3.0;

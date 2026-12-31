@@ -2,6 +2,7 @@
 	"required": true,
 	"minVersion": "0.8",
 	"package": "dev.cubism.mixin",
+	"plugin": "dev.cubism.compat.CoreMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
     "nether.NetherPortalBlockMixin", "nether.PortalForcerMixin", "loot.VillagerMixin",
