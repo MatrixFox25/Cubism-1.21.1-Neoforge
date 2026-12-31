@@ -1,5 +1,7 @@
 package dev.cubism.client.compat.sodium.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.CubeShade;
 import dev.cubism.client.compat.sodium.ShadeSlice;
@@ -8,10 +10,11 @@ import dev.cubism.cube.SeamLayout;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,40 +29,35 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = LevelSlice.class, remap = false)
 public abstract class LevelSliceMixin implements ShadeSlice {
-	@Shadow private ClientLevel level;
+	@Shadow @Final private ClientLevel level;
 
 	@Unique private final BlockPos.MutableBlockPos cubism$shadePos = new BlockPos.MutableBlockPos();
 	@Unique private boolean cubism$shadeSet;
-	@Unique private @Nullable CardinalLighting cubism$shade;
 
 	@Override
 	public void cubism$setShadePos(int x, int y, int z) {
 		this.cubism$shadePos.set(x, y, z);
 		this.cubism$shadeSet = true;
-		this.cubism$shade = null;
 	}
 
-	@Inject(method = "cardinalLighting", at = @At("HEAD"), cancellable = true)
-	private void cubism$shadeOverEdge(CallbackInfoReturnable<CardinalLighting> cir) {
-		if (this.cubism$shadeSet && SeamClient.layout != null) {
-			if (this.cubism$shade == null) {
-				this.cubism$shade = CubeShade.at(this.level.cardinalLighting(), this.cubism$shadePos);
-			}
-			cir.setReturnValue(this.cubism$shade);
-		}
+	@ModifyReturnValue(method = "getShade(Lnet/minecraft/core/Direction;Z)F", at = @At("RETURN"))
+	private float cubism$shadeOverEdge(float vanilla, @Local(argsOnly = true) Direction direction, @Local(argsOnly = true) boolean shaded) {
+		return shaded && this.cubism$shadeSet ? CubeShade.at(this.level, this.cubism$shadePos, direction, vanilla) : vanilla;
 	}
 
 	@Inject(method = "getBlockState(III)Lnet/minecraft/world/level/block/state/BlockState;", at = @At("HEAD"), cancellable = true)
 	private void cubism$readBlockAcrossSeam(int x, int y, int z, CallbackInfoReturnable<BlockState> cir) {
-		BlockPos owner = cubism$ownerPos(x, y, z);
+		// Read once: a disconnect clears the layout while the workers still build sections.
+		SeamLayout layout = SeamClient.layout;
+		BlockPos owner = cubism$ownerPos(layout, x, y, z);
 		if (owner != null) {
-			cir.setReturnValue(SeamStates.meshStateAcross(SeamClient.layout, this.level, owner, x, y, z));
+			cir.setReturnValue(SeamStates.meshStateAcross(layout, this.level, owner, x, y, z));
 		}
 	}
 
 	@Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)
 	private void cubism$readLightAcrossSeam(LightLayer layer, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-		BlockPos owner = cubism$ownerPos(pos.getX(), pos.getY(), pos.getZ());
+		BlockPos owner = cubism$ownerPos(SeamClient.layout, pos.getX(), pos.getY(), pos.getZ());
 		if (owner != null) {
 			cir.setReturnValue(this.level.getLightEngine().getLayerListener(layer).getLightValue(owner));
 		}
@@ -67,7 +65,7 @@ public abstract class LevelSliceMixin implements ShadeSlice {
 
 	@Inject(method = "getRawBrightness", at = @At("HEAD"), cancellable = true)
 	private void cubism$readRawLightAcrossSeam(BlockPos pos, int darkening, CallbackInfoReturnable<Integer> cir) {
-		BlockPos owner = cubism$ownerPos(pos.getX(), pos.getY(), pos.getZ());
+		BlockPos owner = cubism$ownerPos(SeamClient.layout, pos.getX(), pos.getY(), pos.getZ());
 		if (owner != null) {
 			cir.setReturnValue(this.level.getLightEngine().getRawBrightness(owner, darkening));
 		}
@@ -75,8 +73,7 @@ public abstract class LevelSliceMixin implements ShadeSlice {
 
 	/** The position of the real block, or null when the position is inside its wedge or in no region. */
 	@Unique
-	private static @Nullable BlockPos cubism$ownerPos(int x, int y, int z) {
-		SeamLayout layout = SeamClient.layout;
+	private static @Nullable BlockPos cubism$ownerPos(@Nullable SeamLayout layout, int x, int y, int z) {
 		if (layout == null || layout.insideWedge(x, y, z)) {
 			return null;
 		}

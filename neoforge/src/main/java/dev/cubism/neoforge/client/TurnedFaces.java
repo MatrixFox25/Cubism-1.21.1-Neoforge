@@ -20,6 +20,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.cubism.CubismMod;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
 import dev.cubism.neoforge.clientmixin.ViewAreaInvoker;
@@ -125,7 +126,7 @@ public final class TurnedFaces {
 			}
 		}
 		return "home " + home + " chunks " + faces + " sections " + SECTIONS.size() + " dirty " + DIRTY.size() + " drawn " + drawn + " bodies " + drawnBodies
-			+ " built " + built;
+			+ " built " + built + (SeamClient.SODIUM ? " " + SodiumLink.describe() : "");
 	}
 
 	public static void setDirty(int x, int y, int z) {
@@ -169,7 +170,8 @@ public final class TurnedFaces {
 		boolean crossing = home >= 0 && nearEdge(camera);
 		UNDER_MISSING.clear();
 		LongSet wanted = new LongOpenHashSet();
-		if (home >= 0) {
+		// Sodium draws the terrain of every face itself, see SeamFaces. Only the entities and block entities are left here.
+		if (home >= 0 && !SeamClient.SODIUM) {
 			for (LevelChunk chunk : ((SeamChunks) level.getChunkSource()).cubism$chunks()) {
 				ChunkPos pos = chunk.getPos();
 				int other = SeamInteraction.regionFace(layout, pos.getMiddleBlockX(), pos.getMiddleBlockZ());

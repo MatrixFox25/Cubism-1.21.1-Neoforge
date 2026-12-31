@@ -81,6 +81,22 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 	dependsOn 'deleteGameTestWorld'
 }
 
+// -Psodium runs the client test with Sodium. It loads only from the mods folder, as players install it.
+tasks.register('removeSodium', Delete) {
+	delete 'run-clienttest/mods/cubism-test-sodium.jar'
+}
+tasks.register('installSodium', Copy) {
+	dependsOn 'removeSodium'
+	from(configurations.sodium) {
+		rename { 'cubism-test-sodium.jar' }
+	}
+	into 'run-clienttest/mods'
+}
+def sodiumTask = providers.gradleProperty('sodium').present ? 'installSodium' : 'removeSodium'
+tasks.matching { it.name == 'runClientTest' }.configureEach {
+	dependsOn sodiumTask
+}
+
 base {
 	archivesName = 'cubism'
 }

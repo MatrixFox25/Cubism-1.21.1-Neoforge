@@ -1,0 +1,7 @@
+{
+	"sodium": {
+		"ignored_shaders": [
+			"light.glsl"
+		]
+	}
+}

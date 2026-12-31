@@ -1,6 +1,8 @@
 package dev.cubism.seam;
 
 import dev.cubism.cube.SeamLayout;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.SectionPos;
 
 /**
@@ -11,6 +13,39 @@ public final class SectionsAcross {
 	private static final int[][] NONE = new int[0][];
 
 	private SectionsAcross() {}
+
+	@FunctionalInterface
+	public interface SectionAction {
+		void accept(int sectionX, int sectionY, int sectionZ);
+	}
+
+	/**
+	 * Light updates mark the same sections many times while chunks load, and the ranges depend only on the position of
+	 * the section, so each section works them out once.
+	 */
+	public static final class Cache {
+		private final Long2ObjectMap<int[][]> ranges = new Long2ObjectOpenHashMap<>();
+		private SeamLayout of;
+
+		public void forEach(SeamLayout layout, int sectionX, int sectionY, int sectionZ, SectionAction action) {
+			if (layout != this.of) {
+				this.ranges.clear();
+				this.of = layout;
+			}
+			for (int[] range : this.ranges.computeIfAbsent(SectionPos.asLong(sectionX, sectionY, sectionZ), key -> SectionsAcross.of(layout, sectionX, sectionY, sectionZ))) {
+				if (range == null) {
+					continue;
+				}
+				for (int x = range[0]; x <= range[3]; x++) {
+					for (int y = range[1]; y <= range[4]; y++) {
+						for (int z = range[2]; z <= range[5]; z++) {
+							action.accept(x, y, z);
+						}
+					}
+				}
+			}
+		}
+	}
 
 	/**
 	 * Per owner face, the min and max section coordinates on each axis or null, or no ranges for a section with none. Only

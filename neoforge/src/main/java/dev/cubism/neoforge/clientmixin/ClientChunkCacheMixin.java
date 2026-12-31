@@ -1,5 +1,7 @@
 package dev.cubism.neoforge.clientmixin;
 
+import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.client.SeamChunks;
 import net.minecraft.client.multiplayer.ClientChunkCache;
@@ -55,6 +57,9 @@ public abstract class ClientChunkCacheMixin implements SeamChunks {
 		LevelChunk chunk = this.cubism$chunks.computeIfAbsent(cubism$key(x, z), key -> new LevelChunk(this.level, new ChunkPos(x, z)));
 		chunk.replaceWithPacketData(buffer, heightmaps, blockEntities);
 		this.level.onChunkLoaded(chunk.getPos());
+		if (SeamClient.SODIUM) {
+			SodiumLink.blockData(this.level, x, z);
+		}
 		NeoForge.EVENT_BUS.post(new ChunkEvent.Load(chunk, false));
 		cir.setReturnValue(chunk);
 	}

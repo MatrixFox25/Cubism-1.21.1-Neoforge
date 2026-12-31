@@ -4,8 +4,6 @@ import dev.cubism.client.SeamClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.client.TurnedFaces;
 import dev.cubism.seam.SectionsAcross;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -38,12 +36,7 @@ public abstract class LevelRendererMixin {
 	@Unique private final Quaternionf cubism$culledFor = new Quaternionf();
 
 	@Unique private boolean cubism$markingAcross;
-	/**
-	 * Light updates mark the same sections many times while chunks load, and the ranges depend only on the position of
-	 * the section, so each section works them out once.
-	 */
-	@Unique private final Long2ObjectMap<int[][]> cubism$across = new Long2ObjectOpenHashMap<>();
-	@Unique private @Nullable SeamLayout cubism$acrossOf;
+	@Unique private final SectionsAcross.Cache cubism$across = new SectionsAcross.Cache();
 
 	@Shadow
 	private void setSectionDirty(int sectionX, int sectionY, int sectionZ, boolean reRenderOnMainThread) {
@@ -55,6 +48,10 @@ public abstract class LevelRendererMixin {
 	 */
 	@Inject(method = "setSectionDirty(IIIZ)V", at = @At("HEAD"), cancellable = true)
 	private void cubism$dirtyTurned(int x, int y, int z, boolean onMainThread, CallbackInfo ci) {
+		// Sodium takes this method over and has no view area. SodiumWorldRendererMixin marks the sections there.
+		if (SeamClient.SODIUM) {
+			return;
+		}
 		TurnedFaces.setDirty(x, y, z);
 		SeamLayout layout = SeamClient.layout;
 		if (layout == null) {
@@ -64,7 +61,7 @@ public abstract class LevelRendererMixin {
 		if (!this.cubism$markingAcross) {
 			this.cubism$markingAcross = true;
 			try {
-				this.cubism$markAcross(layout, x, y, z, onMainThread);
+				this.cubism$across.forEach(layout, x, y, z, (ax, ay, az) -> this.setSectionDirty(ax, ay, az, onMainThread));
 			} finally {
 				this.cubism$markingAcross = false;
 			}
@@ -74,26 +71,6 @@ public abstract class LevelRendererMixin {
 		BlockPos origin = section == null ? null : section.getOrigin();
 		if (origin == null || origin.getX() != x << 4 || origin.getY() != y << 4 || origin.getZ() != z << 4) {
 			ci.cancel();
-		}
-	}
-
-	@Unique
-	private void cubism$markAcross(SeamLayout layout, int sectionX, int sectionY, int sectionZ, boolean onMainThread) {
-		if (layout != this.cubism$acrossOf) {
-			this.cubism$across.clear();
-			this.cubism$acrossOf = layout;
-		}
-		for (int[] range : this.cubism$across.computeIfAbsent(SectionPos.asLong(sectionX, sectionY, sectionZ), key -> SectionsAcross.of(layout, sectionX, sectionY, sectionZ))) {
-			if (range == null) {
-				continue;
-			}
-			for (int x = range[0]; x <= range[3]; x++) {
-				for (int y = range[1]; y <= range[4]; y++) {
-					for (int z = range[2]; z <= range[5]; z++) {
-						this.setSectionDirty(x, y, z, onMainThread);
-					}
-				}
-			}
 		}
 	}
 

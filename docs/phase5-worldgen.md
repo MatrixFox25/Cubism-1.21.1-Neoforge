@@ -17,8 +17,8 @@ generator-settings={"diameter_chunks":24,"spawn_face":"east","core_depth":180,"l
 
 `temperature`, `humidity`, `edge_rounding`, `deepslate_depth` and `flat` work the same way. A flat cube takes
 `{"surface":"minecraft:grass_block","top":"minecraft:dirt","lower":"minecraft:stone"}`. `pregen` is `off`,
-`spawn_face` or `whole_cube` (default), for cubes up to 128 chunks. As upstream, it does not follow the size here: set it to
-`off` for a large cube, or the server takes long to start.
+`spawn_face` (default here, where upstream has `whole_cube`) or `whole_cube`, for cubes up to 128 chunks. As upstream, it does
+not follow the size here: set it to `off` for a large cube, or the server takes long to start.
 
 In a client, pick the Cubism world type. The screen that edits these options comes with Phase 9.
 
@@ -81,8 +81,8 @@ known. Some searches took up to 40 s.
 About 390 to 410 s to generate the Tiny cube on 4 cores; vanilla took about 150 s for the same chunk positions. The
 dropped 2D caches are the likely cause.
 
-A new world generates the whole cube before the first player joins, 20184 chunk columns on a Tiny cube. That took 596 s on
-a server with 4 cores.
+A new world generates the spawn face before the first player joins, 8236 chunk columns on a Tiny cube. That took 310 s on a
+server with 4 cores. The whole cube, 20184 columns, took 596 s there, so upstream's default is not used.
 
 ### Structures past an edge
 

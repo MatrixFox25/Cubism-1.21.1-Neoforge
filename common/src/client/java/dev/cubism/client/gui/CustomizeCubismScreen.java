@@ -865,9 +865,9 @@ public class CustomizeCubismScreen extends Screen {
 		return Component.translatable("cubism.customize.size.custom", diameter);
 	}
 
-	/** A whole small cube generates in moments. A larger cube loads like a vanilla world unless the player picks pre-generation. */
+	/** The spawn face of a small cube generates in a few minutes. A larger cube loads like a vanilla world unless the player picks pre-generation. */
 	private static CubeSettings.Pregen defaultPregen(int diameter) {
-		return diameter <= 32 ? CubeSettings.Pregen.WHOLE_CUBE : CubeSettings.Pregen.OFF;
+		return diameter <= 32 ? CubeSettings.Pregen.SPAWN_FACE : CubeSettings.Pregen.OFF;
 	}
 
 	private AbstractSliderButton sizeSlider() {
