@@ -49,6 +49,9 @@ subprojects {
 		entityculling {
 			transitive = false
 		}
+		badoptimizations {
+			transitive = false
+		}
 	}
 
 	dependencies {
@@ -58,6 +61,7 @@ subprojects {
 		chunky "maven.modrinth:chunky:${chunky_version}"
 		lithostitched "maven.modrinth:lithostitched:${lithostitched_version}"
 		entityculling "maven.modrinth:entityculling:${entityculling_version}"
+		badoptimizations "maven.modrinth:badoptimizations:${badoptimizations_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
 		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"

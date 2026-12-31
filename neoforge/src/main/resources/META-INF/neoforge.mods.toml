@@ -5,6 +5,9 @@ issueTrackerURL = "https://github.com/minerguy341/Cubism-1.21.1-Neoforge/issues"
 # The Lithium options that Cubism turns off. Lithium reads this key from the top level of the file. Next to upstream, the
 # water of Lithium is off too: it looks for the way down in the storage past an edge, not on the next face.
 "lithium:options" = { "mixin.entity.collisions.movement" = false, "mixin.entity.collisions.intersection" = false, "mixin.minimal_nonvanilla.collisions.empty_space" = false, "mixin.experimental.entity.block_caching.block_support" = false, "mixin.block.hopper" = false, "mixin.block.redstone_wire" = false, "mixin.util.inventory_comparator_tracking" = false, "mixin.block.fluid.flow" = false }
+# The same for BadOptimizations. The sky reads its colors at many times of the day in one frame, and the light at the camera
+# follows the time of the face, where these options keep one color and one light for all of them.
+"badoptimizations:incompatibilities" = { options = ["enable_sky_color_caching", "enable_lightmap_caching"] }
 
 [[mods]]
 modId = "cubism"
