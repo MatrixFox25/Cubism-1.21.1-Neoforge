@@ -35,6 +35,37 @@ public final class FaceLightmaps {
 	/** Near an edge an entity this close to the camera takes the light of the camera, which is blended as the terrain is. */
 	private static final double CAMERA_REACH = 48.0;
 	private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("cubism", "face_light_map");
+	/**
+	 * Reads the stacked lightmap in a terrain shader whose vertices have no free bits for the weights that light.glsl reads.
+	 * {@code position} is the place of the vertex from the camera, {@code camera} the camera from the middle of the face in
+	 * the frame of the face, with the width of the blend, and {@code face} the face or -1. The light of the face blends into
+	 * that of the faces across its nearer edges, with a weight that grows toward the diagonal to each of them and is half at
+	 * the diagonal, so both faces of an edge get the same light there.
+	 */
+	public static final String SHADER_FUNCTION = String.join("\n",
+		"vec4 cubism_row(sampler2D lightmap, vec2 coord, int slot, int maps) {",
+		"    return texture(lightmap, vec2(coord.x, (coord.y + float(slot)) / float(maps)));",
+		"}",
+		"",
+		"vec4 cubism_light(sampler2D lightmap, vec2 coord, vec3 position, int face, vec4 camera) {",
+		"    int maps = textureSize(lightmap, 0).y / 16;",
+		"    if (maps <= 1) {",
+		"        return texture(lightmap, coord);",
+		"    }",
+		"    coord = clamp(coord, vec2(0.5 / 16.0), vec2(15.5 / 16.0));",
+		"    if (face < 0) {",
+		"        return cubism_row(lightmap, coord, 0, maps);",
+		"    }",
+		"    vec3 local = camera.xyz + position;",
+		"    vec2 weight = 0.5 * (1.0 - clamp((local.yy - abs(local.xz)) / camera.w, 0.0, 1.0));",
+		"    int base = 1 + face * 5;",
+		// The face keeps what the nearer edge leaves it.
+		"    float own = 1.0 - max(weight.x, weight.y);",
+		"    vec4 light = cubism_row(lightmap, coord, base, maps) * own",
+		"        + cubism_row(lightmap, coord, base + (local.x >= 0.0 ? 1 : 2), maps) * weight.x",
+		"        + cubism_row(lightmap, coord, base + (local.z >= 0.0 ? 3 : 4), maps) * weight.y;",
+		"    return light / (own + weight.x + weight.y);",
+		"}");
 	private static @Nullable DynamicTexture stacked;
 	private static boolean ready;
 
@@ -96,6 +127,14 @@ public final class FaceLightmaps {
 			return;
 		}
 		RenderSystem.setShaderTexture(2, LOCATION);
+		bindTexture();
+	}
+
+	/** Binds the lightmaps of the faces to the active texture unit, or nothing off the cube. */
+	public static void bindTexture() {
+		if (!ready) {
+			return;
+		}
 		Minecraft.getInstance().getTextureManager().bindForSetup(LOCATION);
 		RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
 		RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);

@@ -319,3 +319,21 @@ dev/cubism/client/compat/sodium/mixin/SectionCollectorMixin.java
 dev/cubism/client/compat/sodium/mixin/ShaderLoaderMixin.java
 dev/cubism/client/compat/sodium/mixin/SodiumWorldRendererMixin.java
 dev/cubism/client/compat/sodium/mixin/ViewportAccessor.java
+# Phase 10: Distant Horizons
+cubism.compat.distanthorizons.mixins.json
+cubism.compat.distanthorizons.client.mixins.json
+dev/cubism/compat/distanthorizons/*.java
+dev/cubism/compat/distanthorizons/mixin/LodDataBuilderMixin.java
+dev/cubism/compat/distanthorizons/mixin/RoughHeightFinderMixin.java
+dev/cubism/compat/distanthorizons/mixin/RoughSurfaceGeneratorMixin.java
+dev/cubism/compat/distanthorizons/mixin/WorldGenerationQueueMixin.java
+dev/cubism/client/compat/distanthorizons/*.java
+dev/cubism/client/compat/distanthorizons/mixin/CameraZoomMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/CaveCullingMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/CloudRenderHandlerMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/FrustumBoundsMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/GlShaderMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/GlTerrainShaderMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/GlVanillaFadeShaderMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/LodQuadTreeMixin.java
+dev/cubism/client/compat/distanthorizons/mixin/LodRendererMixin.java

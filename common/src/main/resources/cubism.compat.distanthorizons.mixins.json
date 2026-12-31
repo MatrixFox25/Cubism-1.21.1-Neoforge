@@ -2,10 +2,10 @@
 	"required": false,
 	"package": "dev.cubism.compat.distanthorizons.mixin",
 	"plugin": "dev.cubism.compat.CompatMixinPlugin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"LodDataBuilderMixin",
-		"RoughSurfaceDensitySamplerMixin",
+		"RoughHeightFinderMixin",
 		"RoughSurfaceGeneratorMixin",
 		"WorldGenerationQueueMixin"
 	],

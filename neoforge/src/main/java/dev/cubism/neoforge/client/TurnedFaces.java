@@ -20,11 +20,13 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.cubism.CubismMod;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.distanthorizons.DhFaces;
 import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
 import dev.cubism.neoforge.clientmixin.ViewAreaInvoker;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.platform.Platform;
 import dev.cubism.seam.SeamInteraction;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -126,7 +128,8 @@ public final class TurnedFaces {
 			}
 		}
 		return "home " + home + " chunks " + faces + " sections " + SECTIONS.size() + " dirty " + DIRTY.size() + " drawn " + drawn + " bodies " + drawnBodies
-			+ " built " + built + (SeamClient.SODIUM ? " " + SodiumLink.describe() : "");
+			+ " built " + built + (SeamClient.SODIUM ? " " + SodiumLink.describe() : "")
+			+ (Platform.INSTANCE.isModLoaded("distanthorizons") ? " " + DhFaces.describe() : "");
 	}
 
 	public static void setDirty(int x, int y, int z) {

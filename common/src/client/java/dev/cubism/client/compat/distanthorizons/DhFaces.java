@@ -1,5 +1,6 @@
 package dev.cubism.client.compat.distanthorizons;
 
+import com.mojang.logging.LogUtils;
 import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiTerrainBufferContainer;
 import com.seibel.distanthorizons.api.objects.math.DhApiMat4f;
 import com.seibel.distanthorizons.api.objects.util.IDhApiReadOnlyList;
@@ -7,22 +8,17 @@ import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos2D;
 import com.seibel.distanthorizons.core.render.RenderParam;
 import com.seibel.distanthorizons.core.util.math.DhVec3d;
-import dev.cubism.client.ClientConfig;
-import dev.cubism.client.SeamClient;
-import dev.cubism.client.compat.iris.IrisFaceUniforms;
-import dev.cubism.client.compat.sodium.FaceLightBlend;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.compat.distanthorizons.DhCube;
 import dev.cubism.cube.SeamLayout;
-import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import dev.cubism.time.CubeTime;
 import java.util.ArrayList;
-import net.minecraft.resources.Identifier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.function.Consumer;
+import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 /**
  * Distant Horizons on the cube. DH draws its LODs where they lie in storage, where the face regions sit side by side.
@@ -32,31 +28,25 @@ import org.joml.Matrix4f;
  * Only load this class when DH is present.
  */
 public final class DhFaces {
-	private static final Logger LOGGER = LoggerFactory.getLogger("cubism");
+	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int FACES = SeamLayout.FACES.length;
 	private static final float FAR = 1.0E30F;
-	/**
-	 * The region of the face that draws, in storage X and Z relative to the camera in that face: min X, max X, min Z, max Z.
-	 * Then, for the programs of a shader pack, that camera relative to the center of the face, see IrisDhRegionMixin.
-	 */
-	private static final float[] REGION = {-FAR, FAR, -FAR, FAR, 0, 0, 0, 0};
+	/** The region of the face that draws, in storage X and Z relative to the camera in that face: min X, max X, min Z, max Z. */
+	private static final float[] REGION = {-FAR, FAR, -FAR, FAR};
 	/**
 	 * How the face that draws drops the blocks past its wedge: 1 where it loses the blocks on the diagonal along its X,
 	 * then along its Z, to the face across (the faces share them in the order Y, X, Z, see SeamLayout.ownerFace), then
-	 * the mode of {@code /cubedh clip}.
+	 * whether it drops any.
 	 */
-	private static final float[] WEDGE = {0, 0, 1, 0};
-	/**
-	 * The folded camera relative to the center of the face that draws, and the width of the light blend at its edges, as
-	 * in TerrainShaderPatch. The width is 0 outside the faces, which turns the blend off.
-	 */
-	private static final float[] BLEND = new float[4];
+	private static final float[] WEDGE = new float[3];
+	/** The folded camera relative to the center of the face that draws, and the width of the light blend at its edges. */
+	private static final float[] CAMERA = {0, 0, 0, 1};
 	/** The camera of the last frame, in storage, for the thread that picks the detail of the LODs. */
 	private static volatile double cameraX = Double.NaN, cameraY, cameraZ;
 	/** The face that draws now, or -1. */
 	private static int face = -1;
-	/** The camera as it stands in the face that draws now, for the terrain of Iris. */
-	private static @Nullable Vec3 foldedCamera;
+	/** The buffers of each face that the last frame drew, for the scripted client run. */
+	private static final int[] DRAWN = new int[FACES];
 
 	private DhFaces() {
 	}
@@ -64,22 +54,6 @@ public final class DhFaces {
 	/** Draws the buffers once per face, each face with its own camera and matrix. */
 	public static void draw(SeamLayout layout, RenderParam param, IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> buffers,
 			Consumer<IDhApiReadOnlyList<IDhApiTerrainBufferContainer>> drawFace) {
-		List<List<IDhApiTerrainBufferContainer>> byFace = new ArrayList<>(FACES);
-		for (int f = 0; f < FACES; f++) {
-			byFace.add(new ArrayList<>());
-		}
-		for (int i = 0; i < buffers.size(); i++) {
-			IDhApiTerrainBufferContainer buffer = buffers.get(i);
-			int minX = buffer.getMinCornerBlockPos().x;
-			// The detail of a buffer is its block detail: a column is 2^detail blocks wide, and the buffer 64 columns.
-			int maxX = minX + (1 << buffer.getDetailLevel() + DhSectionPos.SECTION_BLOCK_DETAIL_LEVEL);
-			for (int f = 0; f < FACES; f++) {
-				int regionMin = layout.offsetX(f) - layout.spacing / 2;
-				if (minX < regionMin + layout.spacing && maxX > regionMin) {
-					byFace.get(f).add(buffer);
-				}
-			}
-		}
 		DhVec3d camera = param.exactCameraPosition;
 		cameraY = camera.y;
 		cameraZ = camera.z;
@@ -88,13 +62,10 @@ public final class DhFaces {
 		DhApiMat4f original = new DhApiMat4f(matrix);
 		Matrix4f base = toJoml(original);
 		int primary = layout.regionOfX((int) Math.floor(camera.x));
-		boolean iris = SeamClient.IRIS;
+		int half = layout.spacing / 2;
+		int bottom = param.worldYOffset, top = bottom + param.clientLevelWrapper.getMaxHeight();
 		try {
 			for (int f = 0; f < FACES; f++) {
-				List<IDhApiTerrainBufferContainer> list = byFace.get(f);
-				if (list.isEmpty() || ClientConfig.dhOnly >= 0 && ClientConfig.dhOnly != f) {
-					continue;
-				}
 				int[] m = layout.motion(f, primary);
 				// The camera as it stands in face f: the inverse of the motion that carries the face to the camera face.
 				double cx = camera.x - m[9], cy = camera.y - m[10], cz = camera.z - m[11];
@@ -102,31 +73,26 @@ public final class DhFaces {
 					m[0] * cx + m[3] * cy + m[6] * cz,
 					m[1] * cx + m[4] * cy + m[7] * cz,
 					m[2] * cx + m[5] * cy + m[8] * cz);
+				Matrix4f turned = new Matrix4f(base).mul(new Matrix4f(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1));
+				List<IDhApiTerrainBufferContainer> list = inView(layout, f, buffers, new FrustumIntersection(turned), folded, bottom, top);
+				DRAWN[f] = list.size();
+				if (list.isEmpty()) {
+					continue;
+				}
 				param.exactCameraPosition = folded;
-				int half = layout.spacing / 2;
+				fromJoml(turned, matrix);
 				REGION[0] = (float) (layout.offsetX(f) - half - folded.x);
 				REGION[1] = (float) (layout.offsetX(f) + half - folded.x);
 				REGION[2] = (float) (-half - folded.z);
 				REGION[3] = (float) (half - folded.z);
-				BLEND[0] = (float) (folded.x - layout.offsetX(f));
-				BLEND[1] = (float) (folded.y - layout.centerY);
-				BLEND[2] = (float) folded.z;
-				BLEND[3] = FaceLightmaps.ready() ? FaceLightBlend.WIDTH : 0.0F;
-				System.arraycopy(BLEND, 0, REGION, 4, 3);
+				CAMERA[0] = (float) (folded.x - layout.offsetX(f));
+				CAMERA[1] = (float) (folded.y - layout.centerY);
+				CAMERA[2] = (float) folded.z;
+				CAMERA[3] = (float) CubeTime.EDGE_BLEND;
 				WEDGE[0] = losesTie(layout, f, 1, 0);
 				WEDGE[1] = losesTie(layout, f, 0, 1);
-				WEDGE[2] = ClientConfig.dhClip;
-				WEDGE[3] = f;
-				// The DH programs of a pack read the same in the last value of their camera; -1 keeps every block.
-				REGION[7] = ClientConfig.dhClip == 0 ? -1.0F : WEDGE[0] + 2.0F * WEDGE[1];
-				Matrix4f turn = new Matrix4f(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1);
-				fromJoml(new Matrix4f(base).mul(turn), matrix);
+				WEDGE[2] = 1.0F;
 				face = f;
-				foldedCamera = new Vec3(folded.x, folded.y, folded.z);
-				if (iris) {
-					// The terrain programs of a shader pack take the frame from the pack uniforms, as the folded faces of Sodium do.
-					IrisFaceUniforms.beginFace(m, REGION);
-				}
 				drawFace.accept(new IDhApiReadOnlyList<>() {
 					@Override
 					public IDhApiTerrainBufferContainer get(int index) {
@@ -140,17 +106,34 @@ public final class DhFaces {
 				});
 			}
 		} finally {
-			if (iris) {
-				IrisFaceUniforms.endFaces();
-			}
 			face = -1;
-			foldedCamera = null;
 			REGION[0] = REGION[2] = -FAR;
 			REGION[1] = REGION[3] = FAR;
-			BLEND[3] = 0.0F;
+			WEDGE[2] = 0.0F;
 			param.exactCameraPosition = camera;
-			fromJoml(toJoml(original), matrix);
+			fromJoml(base, matrix);
 		}
+	}
+
+	/** The buffers that reach into the region of a face and can show on the screen, the nearest in storage first as DH gives them. */
+	private static List<IDhApiTerrainBufferContainer> inView(SeamLayout layout, int f, IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> buffers,
+			FrustumIntersection frustum, DhVec3d camera, int bottom, int top) {
+		List<IDhApiTerrainBufferContainer> list = new ArrayList<>();
+		int half = layout.spacing / 2, regionMin = layout.offsetX(f) - half, regionMax = regionMin + layout.spacing;
+		for (int i = 0; i < buffers.size(); i++) {
+			IDhApiTerrainBufferContainer buffer = buffers.get(i);
+			var corner = buffer.getMinCornerBlockPos();
+			// The detail of a buffer is its block detail: a column is 2^detail blocks wide, and the buffer 64 columns.
+			int width = 1 << buffer.getDetailLevel() + DhSectionPos.SECTION_BLOCK_DETAIL_LEVEL;
+			int minX = Math.max(corner.x, regionMin), maxX = Math.min(corner.x + width, regionMax);
+			int minZ = Math.max(corner.z, -half), maxZ = Math.min(corner.z + width, half);
+			if (minX < maxX && minZ < maxZ && frustum.testAab(
+					(float) (minX - camera.x), (float) (bottom - camera.y), (float) (minZ - camera.z),
+					(float) (maxX - camera.x), (float) (top - camera.y), (float) (maxZ - camera.z))) {
+				list.add(buffer);
+			}
+		}
+		return list;
 	}
 
 	/**
@@ -182,18 +165,25 @@ public final class DhFaces {
 		return face;
 	}
 
-	/** The camera position for the face that draws now, or {@code camera} outside the faces. */
-	public static Vec3 camera(Vec3 camera) {
-		Vec3 folded = foldedCamera;
-		return folded == null ? camera : folded;
-	}
-
 	public static float[] region() {
 		return REGION;
 	}
 
 	public static float[] wedge() {
 		return WEDGE;
+	}
+
+	public static float[] cameraInFace() {
+		return CAMERA;
+	}
+
+	/** For the scripted client run. */
+	public static String describe() {
+		StringBuilder drawn = new StringBuilder("lods");
+		for (int f = 0; f < FACES; f++) {
+			drawn.append(' ').append(SeamLayout.FACES[f].getName()).append('=').append(DRAWN[f]);
+		}
+		return drawn.toString();
 	}
 
 	/** 1 when face {@code f} loses the blocks on its diagonal along local axis {@code (dx, 0, dz)}, else 0. */
@@ -210,89 +200,64 @@ public final class DhFaces {
 		return to[1] != origin[1] ? 0 : to[0] != origin[0] ? 1 : 2;
 	}
 
-	public static float[] blend() {
-		return BLEND;
-	}
-
 	/**
 	 * Clips the terrain of DH to the region of the face that draws. The vertex shader passes the storage X and Z of each
 	 * vertex relative to the camera, before the curvature of DH bends them, and the fragment shader drops the pixels
 	 * outside the region. Outside the cube the region holds everything.
 	 */
-	public static String patchShader(Identifier location, String source) {
-		if (source == null || !location.getNamespace().equals("distanthorizons")) {
-			return source;
+	public static String patchShader(String path, String source) {
+		if (path.endsWith("/terrain/gl/vert.vert")) {
+			source = replaceOnce(path, source, "uniform sampler2D uLightMap;", """
+				uniform sampler2D uLightMap;
+				uniform vec4 cubismCamera;
+				uniform int cubismFace;
+				out vec2 vCubismXZ;
+				out vec3 vCubismVoxel;
+				// The normal index of DH, in the order of EDhDirection.
+				const vec3 CUBISM_NORMALS[6] = vec3[6](vec3(0.0, -1.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, -1.0), vec3(0.0, 0.0, 1.0), vec3(-1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0));
+				""" + FaceLightmaps.SHADER_FUNCTION);
+			source = replaceOnce(path, source, "    // apply the earth curvature if needed", """
+				    vCubismXZ = vertexWorldPos.xz;
+				    vec3 cubismPosition = vertexWorldPos;
+				    vCubismVoxel = cubismCamera.xyz + vertexWorldPos - 0.5 * CUBISM_NORMALS[min(vNormalIndex, 5u)];
+
+				    // apply the earth curvature if needed""");
+			return replaceOnce(path, source, "texture(uLightMap, vec2(skyLight, blockLight))",
+				"cubism_light(uLightMap, vec2(skyLight, blockLight), cubismPosition, cubismFace, cubismCamera)");
 		}
-		String path = location.getPath();
-		if (path.equals("shaders/terrain/blaze/vert.vsh")) {
-			source = replaceOnce(path, source, "    mat4 uCombinedMatrix;\n};", "    mat4 uCombinedMatrix;\n    vec4 cubismRegion;\n    vec4 cubismBlend;\n    vec4 cubismWedge;\n};");
-			source = replaceOnce(path, source, "uniform sampler2D uLightMap;",
-				"uniform sampler2D uLightMap;\nuniform sampler2D cubismLightTex1;\nuniform sampler2D cubismLightTex2;\nuniform sampler2D cubismLightTex3;\nuniform sampler2D cubismLightTex4;\n"
-				// DH's normal index, in the order of EDhDirection.
-				+ "const vec3 CUBISM_NORMALS[6] = vec3[6](vec3(0.0, -1.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, -1.0), vec3(0.0, 0.0, 1.0), vec3(-1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0));");
-			// The light of the face blends into the lightmaps of the four faces across its edges, as the terrain of Sodium does, see TerrainShaderPatch.
-			source = replaceOnce(path, source, "    vertexColor = vec4(texture(uLightMap, vec2(skyLight, blockLight)).xyz, 1.0);", """
-				    vec2 cubismLightCoord = vec2(skyLight, blockLight);
-				    vec4 cubismLight = texture(uLightMap, cubismLightCoord);
-				    if (cubismBlend.w > 0.0)
-				    {
-				        vec4 cubismWeights = 0.5 * (1.0 - clamp(vec4(
-				            cubismLocal.y - cubismLocal.x, cubismLocal.y + cubismLocal.x,
-				            cubismLocal.y - cubismLocal.z, cubismLocal.y + cubismLocal.z) / cubismBlend.w, 0.0, 1.0));
-				        float cubismTotal = cubismWeights.x + cubismWeights.y + cubismWeights.z + cubismWeights.w;
-				        if (cubismTotal > 0.0)
-				        {
-				            vec4 cubismOther = texture(cubismLightTex1, cubismLightCoord) * cubismWeights.x
-				                + texture(cubismLightTex2, cubismLightCoord) * cubismWeights.y
-				                + texture(cubismLightTex3, cubismLightCoord) * cubismWeights.z
-				                + texture(cubismLightTex4, cubismLightCoord) * cubismWeights.w;
-				            float cubismOwn = 1.0 - max(max(cubismWeights.x, cubismWeights.y), max(cubismWeights.z, cubismWeights.w));
-				            cubismLight = (cubismLight * cubismOwn + cubismOther) / (cubismOwn + cubismTotal);
-				        }
-				    }
-				    vertexColor = vec4(cubismLight.xyz, 1.0);""");
-			source = replaceOnce(path, source, "layout(location = 8) flat out uint vUsesModelUv;",
-				"layout(location = 8) flat out uint vUsesModelUv;\nlayout(location = 9) flat out vec4 vCubismRegion;\nlayout(location = 10) out vec2 vCubismXZ;\nlayout(location = 11) out vec3 vCubismVoxel;\nlayout(location = 12) flat out vec4 vCubismWedge;");
-			return replaceOnce(path, source, "    // apply the earth curvature if needed",
-				"    vCubismRegion = cubismRegion;\n    vCubismWedge = cubismWedge;\n    vCubismXZ = vertexWorldPos.xz;\n    vec3 cubismLocal = cubismBlend.xyz + vertexWorldPos;\n"
-					+ "    vCubismVoxel = cubismLocal - 0.5 * CUBISM_NORMALS[min(materialNormalTile.y, 5u)];\n\n    // apply the earth curvature if needed");
-		}
-		if (path.equals("shaders/terrain/blaze/frag.fsh")) {
-			source = replaceOnce(path, source, "layout(location = 8) flat in uint vUsesModelUv;",
-				"layout(location = 8) flat in uint vUsesModelUv;\nlayout(location = 9) flat in vec4 vCubismRegion;\nlayout(location = 10) in vec2 vCubismXZ;\nlayout(location = 11) in vec3 vCubismVoxel;\nlayout(location = 12) flat in vec4 vCubismWedge;");
-			source = replaceOnce(path, source, "void main()\n{", """
+		if (path.endsWith("/terrain/gl/frag.frag")) {
+			source = replaceOnce(path, source, "out vec4 fragColor;", """
+				out vec4 fragColor;
+				in vec2 vCubismXZ;
+				in vec3 vCubismVoxel;
+				uniform vec4 cubismRegion;
+				uniform vec3 cubismWedge;""");
+			return replaceOnce(path, source, "void main()\n{", """
 				void main()
 				{
-				    if (vCubismXZ.x < vCubismRegion.x || vCubismXZ.x >= vCubismRegion.y || vCubismXZ.y < vCubismRegion.z || vCubismXZ.y >= vCubismRegion.w)
+				    if (vCubismXZ.x < cubismRegion.x || vCubismXZ.x >= cubismRegion.y || vCubismXZ.y < cubismRegion.z || vCubismXZ.y >= cubismRegion.w)
 				    {
 				        discard;
 				    }
 				    // The LODs hold blocks past the wedge of the face, see LodDataBuilderMixin. The block behind each face of the
 				    // mesh tells whether it is one of them: the face of a block past the diagonal drops.
 				    ivec3 cubismVoxel = ivec3(floor(vCubismVoxel));
-				    bool cubismPast = vCubismRegion.x > -1.0e29 && vCubismWedge.z > 0.5
-				        && (cubismVoxel.y - abs(cubismVoxel.x) < int(vCubismWedge.x) || cubismVoxel.y - abs(cubismVoxel.z) < int(vCubismWedge.y));
-				    if (cubismPast && (vCubismWedge.z < 1.5 || vCubismWedge.z > 2.5))
+				    if (cubismWedge.z > 0.5
+				        && (cubismVoxel.y - abs(cubismVoxel.x) < int(cubismWedge.x) || cubismVoxel.y - abs(cubismVoxel.z) < int(cubismWedge.y)))
 				    {
 				        discard;
 				    }""");
-			// Debug, /cubedh clip 2: the blocks past the wedge show in magenta instead of dropping. Clip 3 tints each face:
-			// UP red, EAST green, DOWN blue, WEST yellow, SOUTH cyan, NORTH white.
-			return replaceOnce(path, source, "    fragColor = vertexColor;", """
-				    fragColor = cubismPast ? vec4(1.0, 0.0, 1.0, 1.0) : vertexColor;
-				    if (vCubismWedge.z > 2.5)
-				    {
-				        const vec3 CUBISM_TINTS[6] = vec3[6](vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.2, 1.0), vec3(1.0, 1.0, 0.0), vec3(0.0, 1.0, 1.0), vec3(1.0));
-				        fragColor.rgb = mix(fragColor.rgb, CUBISM_TINTS[int(vCubismWedge.w + 0.5)], 0.5);
-				    }""");
 		}
-		if (path.equals("shaders/fade/blaze/vanilla_fade.fsh")) {
-			source = replaceOnce(path, source, "    bool uDepthIsZeroToPositiveOne;\n};", "    bool uDepthIsZeroToPositiveOne;\n    float cubismCube;\n};");
+		if (path.endsWith("/fade/gl/vanilla_fade.frag")) {
+			source = replaceOnce(path, source, "uniform bool uDepthIsZeroToPositiveOne;", "uniform bool uDepthIsZeroToPositiveOne;\nuniform bool cubismCube;");
 			// The fade takes every vanilla pixel far off as terrain at the end of the render distance and paints the LOD
 			// behind it over it. On the cube the clouds of the next faces hang below the horizon, in front of the folded
-			// LODs of those faces, so they were painted over. A vanilla pixel far in front of the LOD behind it stays.
+			// LODs of those faces, so they were painted over. A vanilla pixel far in front of the LOD behind it stays. So does
+			// one with no LOD behind it, where DH has either end of the depth: the fade put the sky there, and from high up
+			// the ground was gone until its LODs came.
 			return replaceOnce(path, source, "    else if (isGround)\n    {", """
-				    else if (isGround && cubismCube > 0.5 && length(dhVertexWorldPos) > 1.25 * length(calcViewPosition(mcFragmentDepth, uMcInvMvmProj)) + 32.0)
+				    else if (isGround && cubismCube && (dhFragmentDepth <= 0.0 || dhFragmentDepth >= 1.0
+				        || length(dhVertexWorldPos) > 1.25 * length(calcViewPosition(mcFragmentDepth, uMcInvMvmProj)) + 32.0))
 				    {
 				        fragColor = vec4(combinedMcDhColor.rgb, 0.0);
 				    }
@@ -303,13 +268,12 @@ public final class DhFaces {
 	}
 
 	private static String replaceOnce(String path, String source, String target, String replacement) {
-		String text = source.replace("\r\n", "\n");
-		int at = text.indexOf(target);
-		if (at < 0 || text.indexOf(target, at + 1) >= 0) {
+		int at = source.indexOf(target);
+		if (at < 0 || source.indexOf(target, at + 1) >= 0) {
 			LOGGER.warn("Cubism could not patch the Distant Horizons shader {}: the faces may draw over each other", path);
 			return source;
 		}
-		return text.substring(0, at) + replacement + text.substring(at + target.length());
+		return source.substring(0, at) + replacement + source.substring(at + target.length());
 	}
 
 	/** DH names the fields of its matrix by row, then column. */

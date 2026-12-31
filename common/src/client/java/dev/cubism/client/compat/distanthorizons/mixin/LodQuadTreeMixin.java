@@ -70,10 +70,17 @@ abstract class LodQuadTreeMixin {
 		SORT_CAMERA.remove();
 	}
 
+	/** The first of two orders: by the parent of the section, so that the four children of one load together. */
 	@WrapOperation(method = "lambda$loadQueuedSections$0", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/pos/DhSectionPos;getChebyshevSignedBlockDistance(JLcom/seibel/distanthorizons/core/pos/blockPos/DhBlockPos2D;)I"))
 	private int cubism$cubeOrder(long section, DhBlockPos2D center, Operation<Integer> original) {
 		double distance = cubeDistance(section);
 		return Double.isNaN(distance) ? original.call(section, center) : (int) distance;
+	}
+
+	@WrapOperation(method = "lambda$loadQueuedSections$0", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/pos/blockPos/DhBlockPos2D;dist(II)D"))
+	private double cubism$cubeOrderInParent(DhBlockPos2D center, int x, int z, Operation<Double> original) {
+		double distance = cubeDistance(x, z);
+		return Double.isNaN(distance) ? original.call(center, x, z) : distance;
 	}
 
 	@WrapOperation(method = "lambda$startQueuedRetrievalTasks$0", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/pos/DhSectionPos;getManhattanBlockDistance(JLcom/seibel/distanthorizons/core/pos/blockPos/DhBlockPos2D;)I"))
@@ -84,10 +91,15 @@ abstract class LodQuadTreeMixin {
 
 	@Unique
 	private static double cubeDistance(long section) {
+		return cubeDistance(DhSectionPos.getCenterBlockPosX(section), DhSectionPos.getCenterBlockPosZ(section));
+	}
+
+	@Unique
+	private static double cubeDistance(int x, int z) {
 		double[] camera = SORT_CAMERA.get();
 		SeamLayout layout = SeamClient.layout;
 		return camera == null || layout == null ? Double.NaN
-			: DhCube.distance(layout, camera[0], camera[1], camera[2], DhSectionPos.getCenterBlockPosX(section), DhSectionPos.getCenterBlockPosZ(section));
+			: DhCube.distance(layout, camera[0], camera[1], camera[2], x, z);
 	}
 
 	@ModifyVariable(method = "tryTick", at = @At("HEAD"), argsOnly = true)

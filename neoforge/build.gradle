@@ -81,11 +81,15 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 	dependsOn 'deleteGameTestWorld'
 }
 
-// -Psodium and -Plithium run the client test and the game tests with that mod. A mod loads only from the
-// mods folder, as players install it.
-['sodium', 'lithium'].each { mod ->
+// -Psodium, -Pdistanthorizons and -Plithium run the client test and the game tests with that mod. A mod loads only from the
+// mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without Cubism.
+['sodium', 'distanthorizons', 'lithium'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
-	[runClientTest: 'run-clienttest', runGameTestServer: 'run-gametest'].each { run, folder ->
+	def runs = [runClientTest: 'run-clienttest']
+	if (mod != 'distanthorizons') {
+		runs.runGameTestServer = 'run-gametest'
+	}
+	runs.each { run, folder ->
 		def file = "cubism-test-${mod}.jar".toString()
 		def remove = tasks.register("remove${mod.capitalize()}For${run.capitalize()}", Delete) {
 			delete "${folder}/mods/${file}"

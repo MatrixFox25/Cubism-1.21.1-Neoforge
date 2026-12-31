@@ -70,8 +70,10 @@ final class TourDriver {
 			ClientDriver.command(minecraft, "gamerule doDaylightCycle false");
 			ClientDriver.command(minecraft, "gamerule doWeatherCycle false");
 			var layout = SeamLayout.of(minecraft.level);
-			LOGGER.info("TOUR radius {} center {} stratosphere {} side space {} east at {}", layout.radius, layout.centerY, layout.stratosphereTop(),
-				layout.sideSpaceLevel(), layout.offsetX(1));
+			if (layout != null) {
+				LOGGER.info("TOUR radius {} center {} stratosphere {} side space {} east at {}", layout.radius, layout.centerY, layout.stratosphereTop(),
+					layout.sideSpaceLevel(), layout.offsetX(1));
+			}
 			wait = 40;
 		}
 		player.setDeltaMovement(Vec3.ZERO);
@@ -83,7 +85,8 @@ final class TourDriver {
 			return;
 		}
 		if (stop != null) {
-			LOGGER.info("TOUR {} at {} face {} fps {} {}", stop[0], player.position(), SeamLayout.of(minecraft.level).regionOfX(player.getBlockX()),
+			SeamLayout layout = SeamLayout.of(minecraft.level);
+			LOGGER.info("TOUR {} at {} face {} fps {} {}", stop[0], player.position(), layout == null ? "none" : layout.regionOfX(player.getBlockX()),
 				minecraft.getFps(), TurnedFaces.describe());
 			ClientDriver.shot(minecraft, stop[0]);
 			stop = null;
