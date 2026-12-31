@@ -153,6 +153,25 @@ public final class SeamTests {
 		});
 	}
 
+	/** Glass does not conduct: down a step in vanilla, dust gives no power over it. */
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void redstoneDustOnGlass(GameTestHelper helper) {
+		onEdge(helper, -120, e -> {
+			BlockPos up = e.at(0, 0), east = e.real(e.at(1, -1));
+			e.set(e.at(0, -1), Blocks.GLASS.defaultBlockState());
+			e.level.setBlock(up, Blocks.REDSTONE_WIRE.defaultBlockState(), 3);
+			e.level.setBlock(east, Blocks.REDSTONE_WIRE.defaultBlockState(), 3);
+			e.set(e.at(-1, 0), Blocks.REDSTONE_BLOCK.defaultBlockState());
+			helper.runAfterDelay(10, () -> {
+				int on = e.level.getBlockState(east).getValue(RedStoneWireBlock.POWER);
+				helper.assertTrue(on == 14, "dust on the east face has power " + on + ", not 14");
+				e.set(e.at(-1, 0), Blocks.AIR.defaultBlockState());
+				helper.succeedWhen(() -> helper.assertTrue(e.level.getBlockState(east).getValue(RedStoneWireBlock.POWER) == 0,
+					"dust on the east face kept its power"));
+			});
+		});
+	}
+
 	@GameTest(template = "empty", timeoutTicks = 100000)
 	public static void repeater(GameTestHelper helper) {
 		onEdge(helper, -80, e -> {

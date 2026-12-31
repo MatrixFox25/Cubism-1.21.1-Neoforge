@@ -99,3 +99,6 @@ config = "cubism.compat.moogs_structures.mixins.json"
 
 [[mixins]]
 config = "cubism.compat.entityculling.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.alternate_current.mixins.json"

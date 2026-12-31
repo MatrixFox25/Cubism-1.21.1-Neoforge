@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "dev.cubism.compat.alternate_current.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"NodeAccessor",
+		"WireConnectionManagerMixin",
+		"WireHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

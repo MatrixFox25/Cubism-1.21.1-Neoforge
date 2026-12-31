@@ -372,3 +372,5 @@ cubism.compat.entityculling.mixins.json
 dev/cubism/client/compat/entityculling/*.java
 dev/cubism/client/compat/entityculling/mixin/CullTaskMixin.java
 dev/cubism/client/compat/moreculling/*.java
+cubism.compat.alternate_current.mixins.json
+dev/cubism/compat/alternate_current/mixin/*.java

@@ -49,6 +49,9 @@ subprojects {
 		entityculling {
 			transitive = false
 		}
+		alternatecurrent {
+			transitive = false
+		}
 		badoptimizations {
 			transitive = false
 		}
@@ -61,6 +64,7 @@ subprojects {
 		chunky "maven.modrinth:chunky:${chunky_version}"
 		lithostitched "maven.modrinth:lithostitched:${lithostitched_version}"
 		entityculling "maven.modrinth:entityculling:${entityculling_version}"
+		alternatecurrent "maven.modrinth:alternate-current:${alternate_current_version}"
 		badoptimizations "maven.modrinth:badoptimizations:${badoptimizations_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
@@ -71,6 +75,7 @@ subprojects {
 		compileOnly "maven.modrinth:moogs-structure-lib:${moogs_structure_lib_version}"
 		compileOnly "maven.modrinth:entityculling:${entityculling_version}"
 		compileOnly "maven.modrinth:moreculling:${moreculling_version}"
+		compileOnly "maven.modrinth:alternate-current:${alternate_current_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.
