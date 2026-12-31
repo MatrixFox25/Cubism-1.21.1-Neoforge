@@ -39,16 +39,27 @@ public record SeamFluidPicker(SeamLayout layout, Aquifer.FluidStatus lava, int l
 		return new Aquifer.FluidStatus(this.layout.seaLevelAt(x, z, this.seaLevel), this.fluid);
 	}
 
+	/**
+	 * The aquifer asks for an update where its own water can flow. It does not know the sea that replaces its blocks, so
+	 * that sea asks too. It also does not know the caves of the next face, so all fluid at the diagonal asks. Without the
+	 * update, water hung over the caves beside it until a block next to it changed.
+	 */
 	public Aquifer around(Aquifer aquifer) {
 		return new Aquifer() {
+			private boolean canFlow;
+
 			@Override
 			public @Nullable BlockState computeSubstance(DensityFunction.FunctionContext context, double density) {
-				return SeamFluidPicker.this.sea(context, density, aquifer.computeSubstance(context, density));
+				BlockState state = aquifer.computeSubstance(context, density);
+				BlockState sea = SeamFluidPicker.this.sea(context, density, state);
+				this.canFlow = sea != state || sea != null && !sea.isAir()
+					&& SeamFluidPicker.this.layout.nearDiagonal(context.blockX(), context.blockY(), context.blockZ(), 2);
+				return sea;
 			}
 
 			@Override
 			public boolean shouldScheduleFluidUpdate() {
-				return aquifer.shouldScheduleFluidUpdate();
+				return this.canFlow || aquifer.shouldScheduleFluidUpdate();
 			}
 		};
 	}

@@ -44,6 +44,7 @@ data/cubism/worldgen/world_preset/cube.json
 data/minecraft/tags/worldgen/world_preset/normal.json
 dev/cubism/neoforge/test/WorldVerifier.java
 dev/cubism/worldgen/SeamFluidPicker.java
+dev/cubism/mixin/worldgen/LevelChunkMixin.java
 dev/cubism/mixin/worldgen/NoiseChunkMixin.java
 assets/cubism/lang/*.json
 dev/cubism/worldgen/structure/FoldedStarts.java
