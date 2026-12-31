@@ -131,6 +131,7 @@ dev/cubism/seam/SeamRails.java
 dev/cubism/mixin/block/MushroomSpreadMixin.java
 dev/cubism/mixin/block/ExplosionMixin.java
 data/cubism/tags/block/acts_on_any_face.json
+dev/cubism/neoforge/testmixin/GameTestHelperMixin.java
 dev/cubism/neoforge/testmixin/GameTestServerMixin.java
 cubism.gametest.mixins.json
 dev/cubism/neoforge/test/SeamTests.java
@@ -388,3 +389,16 @@ dev/cubism/compat/sable/mixin/*.java
 dev/cubism/neoforge/test/ShipTestCases.java
 dev/cubism/neoforge/test/ShipTests.java
 dev/cubism/neoforge/clienttest/ShipDriver.java
+# Phase 10: Create
+cubism.compat.create.client.mixins.json
+cubism.compat.create.mixins.json
+cubism.transfer.mixins.json
+dev/cubism/neoforge/clienttest/MachineDriver.java
+dev/cubism/neoforge/client/compat/create/*.java
+dev/cubism/neoforge/client/compat/create/mixin/*.java
+dev/cubism/neoforge/compat/create/*.java
+dev/cubism/neoforge/compat/create/mixin/*.java
+dev/cubism/neoforge/transfermixin/*.java
+dev/cubism/seam/CrossesItself.java
+dev/cubism/neoforge/test/CreateTestCases.java
+dev/cubism/neoforge/test/CreateTests.java

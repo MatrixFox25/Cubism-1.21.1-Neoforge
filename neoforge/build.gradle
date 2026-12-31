@@ -45,6 +45,8 @@ neoForge {
 			systemProperty 'cubism.clienttest.edges', providers.gradleProperty('edges').present.toString()
 			// -Pships shows only the scenes of ShipDriver. They need -Psable.
 			systemProperty 'cubism.clienttest.ships', providers.gradleProperty('ships').present.toString()
+			// -Pmachines shows only the scenes of MachineDriver. They need -Pcreatemod.
+			systemProperty 'cubism.clienttest.machines', providers.gradleProperty('machines').present.toString()
 			// -Ptour=file takes screenshots of the world "tour" at the places in that file, see TourDriver.
 			if (providers.gradleProperty('tour').present) {
 				systemProperty 'cubism.clienttest.tour', providers.gradleProperty('tour').get()

@@ -1,0 +1,39 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.create.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"AbstractContraptionEntityMixin",
+		"ArmInteractionPointMixin",
+		"BeltEndMixin",
+		"BlockEntityBehaviourMixin",
+		"CarriageBogeyMixin",
+		"CarriageContraptionEntityAccessor",
+		"CarriageEntityHandlerMixin",
+		"CarriageMixin",
+		"ContraptionMixin",
+		"DimensionalCarriageEntityMixin",
+		"EjectorBlockEntityMixin",
+		"FlowSourceAccessor",
+		"FlowSourceFluidHandlerMixin",
+		"FluidPropagatorMixin",
+		"FluidTransportBehaviourMixin",
+		"ITrackBlockMixin",
+		"MachineEndMixin",
+		"MachineSideMixin",
+		"NavigationMixin",
+		"NeighborMachineMixin",
+		"PipeConnectionMixin",
+		"PumpBlockEntityMixin",
+		"RedstoneLinkNetworkHandlerMixin",
+		"RotationPropagatorMixin",
+		"TrackEdgeMixin",
+		"TrackPropagatorMixin",
+		"TrainMixin",
+		"TravellingPointMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

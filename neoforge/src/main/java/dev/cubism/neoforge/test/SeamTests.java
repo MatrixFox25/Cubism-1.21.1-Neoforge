@@ -116,7 +116,7 @@ public final class SeamTests {
 		poll(helper, positions, task);
 	}
 
-	private static void poll(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
+	static void poll(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
 		helper.runAfterDelay(2, () -> {
 			if (positions.stream().allMatch(helper.getLevel()::isPositionEntityTicking)) {
 				helper.runAfterDelay(10, task);

@@ -13,7 +13,8 @@ each face, and the planet from space. The Customize screens, the mod settings, c
 the extra item sources are ported. Sodium 0.8.12 or later, Lithium and Distant Horizons 3.5.0 or later work. So do Chunky,
 terrain mods, such as Terralith, Tectonic and Biomes O' Plenty, structure mods, such as those of YUNG, and performance mods,
 such as Entity Culling, More Culling, ImmediatelyFast, FerriteCore, ModernFix, ServerCore, Alternate Current and C2ME.
-The ships of Sable, and with them Create Aeronautics, fly over the edges. The trains and contraptions of Create itself do not.
+The ships of Sable, and with them Create Aeronautics, fly over the edges. The shafts, pipes, belts, tracks and trains of Create go
+over them too.
 ScalableLux and Moonrise do not work, and the game refuses to start with them. See
 [docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried.
 Support for other mods (Iris, Voxy, minimaps) is missing, and much is untested. See

@@ -94,6 +94,7 @@ subprojects {
 		compileOnly "maven.modrinth:alternate-current:${alternate_current_version}"
 		compileOnly "maven.modrinth:servercore:${servercore_version}"
 		compileOnly "maven.modrinth:sable:${sable_version}"
+		compileOnly "maven.modrinth:create:${create_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.
@@ -116,6 +117,16 @@ subprojects {
 		into layout.buildDirectory.dir('sable')
 	}
 
+	// And for the renderer and the library of Create.
+	def unpackCreate = tasks.register('unpackCreate', Sync) {
+		from(zipTree(configurations.createmod.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('create')
+	}
+
 	dependencies {
 		compileOnly fileTree(layout.buildDirectory.dir('sodium')) {
 			include '*.jar'
@@ -124,6 +135,10 @@ subprojects {
 		compileOnly fileTree(layout.buildDirectory.dir('sable')) {
 			include '*.jar'
 			builtBy unpackSable
+		}
+		compileOnly fileTree(layout.buildDirectory.dir('create')) {
+			include '*.jar'
+			builtBy unpackCreate
 		}
 	}
 

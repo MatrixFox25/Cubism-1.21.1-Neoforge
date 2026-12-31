@@ -304,10 +304,8 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
 ./gradlew :neoforge:runClientTest -Pships -Psable -Pcreatemod -Paeronautics
 ```
 
-Three older tests fail with these mods, because of the tests and not of the cube: `chunksacrosstheedge` and
-`clientsgettheplaceofacrossing` have a player without a client, to whom Sable and Aeronautics may not send their packets.
-`everymixinapplies` loads the mixins of all mods on the server, and those of Aeronautics or Create for the client cannot load
-there. All tests pass without the mods, and the last one also passes with Sable alone.
+One older test fails with all three mods, because of the test and not of the cube: `everymixinapplies` loads the mixins of
+all mods on the server, and those for the client cannot load there. All tests pass without the mods.
 
 ### Known limits
 
@@ -319,7 +317,7 @@ Most of these are known from the code, not from a run.
 - Raycasts of the server, such as those of arrows and mobs, do not hit a ship of another face.
 - Ropes sag straight down in the frame of their face, also over an edge.
 - A rope of Aeronautics shows in the wrong place to a player on another face than its ship.
-- Create's trains, and contraptions that are not on a ship, do not go over an edge.
+- A redstone link on a ship measures its range in storage, so it does not reach over an edge.
 
 ### Not checked
 
@@ -327,3 +325,73 @@ Most of these are known from the code, not from a run.
 - Ships in space and in the Nether, two players, a dedicated server with a client, and a restart with a ship over an edge.
 - Building and steering a ship by hand: the tests make their ships and move them with code.
 - The other blocks of Aeronautics, such as propellers, gyroscopes and wheels, and other versions of the mods.
+
+## Create
+
+Create 6.0.10 works over the edges. Its machines look at the blocks beside them, and past an edge those are stored on the
+next face, turned. The server already maps a block there to its owner, but not a block entity, which is where most of
+Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neoforge` module, as Create needs NeoForge.
+
+- **Any mod:** a lookup of a capability past an edge finds the block of the next face, with the side turned
+  (`transfermixin`). Item and fluid transfer of other mods that use it work the same way.
+- **Shafts and cogs** turn each other over an edge, and a gearbox in the corner turns the edge.
+- **Pipes and pumps** go on over an edge. A pipe that turns the edge goes in the corner.
+- **Funnels, chutes, basins, frogports, packagers and other machines** find their neighbor across an edge.
+- **Belts, drains and saws** hand an item that comes to the end at an edge around the corner to the machine there.
+- **Ejectors** throw over an edge, and **mechanical arms** reach over it. A **redstone link** measures its range on the cube.
+- **Contraptions**, such as those of a piston, put their blocks on the face that owns the place, with what is in them. A
+  block that cannot lie on its side, such as a depot, drops with its items.
+- **Tracks** join at an edge: lay them straight at it on both faces, up to the last block of the ground. The two ends are one
+  point of the cube, so no block goes in the corner. In the graph of the tracks they get a link without a length, as at a
+  portal, and stations are found over it (`CubeTracks`).
+- **Trains** drive over as one entity. A carriage hangs in the frame of the face where it lies flatter, and goes into that of
+  the next one on the way (`CarriageMixin`, `CarriageTurn`). Riders come along.
+- **Flywheel**, the renderer of Create, draws machines only where they are stored. On the other faces the renderers of Create
+  draw them. It also read the stacked lightmap of `FaceLightmaps` as one map, and all machines on a cube were black.
+
+### Checked
+
+- The game tests of `CreateTestCases` on a Tiny cube, at the edge from up to east: a shaft, a gearbox and cogs over the
+  edge; a pump that pushes and one that pulls; a chute and a funnel; a belt on each face and a depot; an ejector; an arm; a
+  redstone link; a piston that puts a barrel with items over the edge; tracks that join, and part when either end is broken;
+  a train of two carriages with a pig on it that goes over, and one that also comes back, without a jump in place or
+  heading; a train that finds its way to a station over the edge and stops there. With the mixins for Create left out, all of
+  these fail but the arm: it only aimed at the wrong place, which the test does not see.
+- The same tests with Sable and Aeronautics too.
+- A client with software rendering: the machines and the train seen from both faces and from the corner, and a player that
+  rides the train over the edge. Run with Create alone, and with Sable, Aeronautics and Sodium too. Flywheel used its
+  indirect backend. The screenshots were looked at by eye.
+- In that client some belts and shafts are missing from some views. This comes from the software renderer (llvmpipe): in the
+  culling shader of Flywheel, `textureSize` gives the size of a wrong mip level when the first machine of a group is out of
+  view, as those stored for another face are. With the size computed in the shader instead, all of them draw. Not seen on a
+  real GPU, as none was used.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pcreatemod
+./gradlew :neoforge:runClientTest -Pmachines -Pcreatemod
+```
+
+### Known limits
+
+Most of these are known from the code, not from a run.
+
+- Tracks cross an edge only straight and level. A curve, a slope or a diagonal track at an edge ends there, and so does a
+  track beside a corner of the cube.
+- A train is put together and taken apart on one face only.
+- One belt, one chain conveyor, one tank or vault, or one contraption cannot span an edge. A belt ends at the edge and the
+  next one starts behind it.
+- The blow of a fan and a display link stop at an edge.
+- A block that cannot lie on its side, such as a depot, must stand on the ground of its own face.
+- An ejector throws in the frame of its face. A player or mob that it throws falls by the pull of the cube, so it can land
+  elsewhere than an item.
+- A player who walks on the roof of a train does not stay on it while it goes over. Riders on a seat do.
+- Machines that Flywheel draws near an edge have the light of the camera, without the blend to the next face.
+
+### Not checked
+
+- A real GPU, shader packs, other edges, large cubes and other versions of Create.
+- A dedicated server with a client, two players, and a restart with a train over an edge.
+- Building by hand: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
+  that no test clicks.
+- Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
+- Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.

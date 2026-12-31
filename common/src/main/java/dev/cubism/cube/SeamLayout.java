@@ -282,6 +282,13 @@ public final class SeamLayout {
 		return SERVER_LEVELS.get(dimension);
 	}
 
+	/** The same for code that runs on both sides, such as the tracks of a train mod. A client of another server knows its levels from there. */
+	public static @Nullable SeamLayout ofAnyLevel(ResourceKey<Level> dimension) {
+		SeamLayout layout = SERVER_LEVELS.get(dimension);
+		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
+		return layout != null || levels == null ? layout : levels.get(dimension);
+	}
+
 	public static void registerServerLevel(ServerLevel level) {
 		SeamLayout layout = of(level);
 		if (layout != null) {

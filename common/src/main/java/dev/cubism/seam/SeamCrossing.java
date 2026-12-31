@@ -101,7 +101,7 @@ public final class SeamCrossing {
 			// A guided cart is past the diagonal on its way to the rail across, and stays in that face.
 			// A ship of Sable carries all who are on it over the edge (see ShipCrossing).
 			if (entity.isPassenger() || entity instanceof Player player && flies(player) || entity instanceof AbstractMinecart guided && GUIDED.containsKey(guided)
-				|| Ships.carries(entity)) {
+				|| Ships.carries(entity) || entity instanceof CrossesItself) {
 				continue;
 			}
 			Vec3 middle = entity.getBoundingBox().getCenter();
