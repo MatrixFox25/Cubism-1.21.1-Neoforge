@@ -9,10 +9,11 @@ import net.minecraft.world.entity.Entity;
 public final class ClientRider {
 	private ClientRider() {}
 
-	public static void carriedAcross(Entity vehicle, int from, int to, double pivotY) {
+	public static void carriedAcross(Entity vehicle, int from, int to) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null && player.getRootVehicle() == vehicle) {
-			CubeFlight.carriedAcross(player, from, to, pivotY);
+			// A rider sits along the up of the carriage, so its place on the cube stays the same.
+			CubeFlight.carriedAcross(player, from, to, player.getY());
 		}
 	}
 }

@@ -61,7 +61,7 @@ public final class CarriageTurn {
 		});
 		// A player turns its own look, on its client, and the server follows with the next movement.
 		if (this.carriage.level().isClientSide()) {
-			ClientRider.carriedAcross(this.carriage, this.from, this.to, this.before.y);
+			ClientRider.carriedAcross(this.carriage, this.from, this.to);
 		}
 	}
 }

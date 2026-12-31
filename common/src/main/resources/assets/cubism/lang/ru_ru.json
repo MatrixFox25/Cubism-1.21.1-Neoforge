@@ -141,5 +141,6 @@
   "effect.cubism.steadfast.west": "Непоколебимость (Запад)",
   "effect.cubism.steadfast.east": "Непоколебимость (Восток)",
   "block.cubism.budding_bedrock": "Цветущий бедрок",
-  "cubism.disconnect.protocol": "На этом сервере стоит Cubism %s, а у вас Cubism %s. Чтобы зайти, установите ту же версию Cubism, что и на сервере."
+  "cubism.disconnect.protocol": "На этом сервере стоит Cubism %s, а у вас Cubism %s. Чтобы зайти, установите ту же версию Cubism, что и на сервере.",
+  "create.track.cubism.straight_over_edge": "Через ребро рельсы можно проложить только прямо"
 }

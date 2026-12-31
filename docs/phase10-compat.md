@@ -401,8 +401,16 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
 - **Tracks** join at an edge: lay them straight at it on both faces, up to the last block of the ground. The two ends are one
   point of the cube, so no block goes in the corner. In the graph of the tracks they get a link without a length, as at a
   portal, and stations are found over it (`CubeTracks`).
+- **Curved tracks** bend over an edge in place of that sharp corner (`EdgeCurve`). Lay one as any curve of Create: click a
+  track of one face that runs straight at the edge, then a track or the ground of the next face in line with it. The curve
+  is a quarter of a circle, as wide as it fits between the two, from 3 blocks up to the longest curve that Create allows.
+  It costs what a curve of its length costs, and it breaks and drops as one. It goes below the corner, by about 0.4 of its
+  radius, and a train goes through blocks: dig the corner away, as for any curve of Create through a hill. Each end is stored
+  with its own face, and only the shape between them is turned into one frame.
 - **Trains** drive over as one entity. A carriage hangs in the frame of the face where it lies flatter, and goes into that of
-  the next one on the way (`CarriageMixin`, `CarriageTurn`). Riders come along.
+  the next one on the way (`CarriageMixin`, `CarriageTurn`). Riders come along. Near an edge the body of a carriage and its
+  riders are placed along the up of the carriage. Create places them straight up, which is another way on the next face, and
+  they jumped by up to a block there.
 - **Flywheel**, the renderer of Create, draws machines only where they are stored. On the other faces the renderers of Create
   draw them. It also read the stacked lightmap of `FaceLightmaps` as one map, and all machines on a cube were black.
 
@@ -414,10 +422,19 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
   a train of two carriages with a pig on it that goes over, and one that also comes back, without a jump in place or
   heading; a train that finds its way to a station over the edge and stops there. With the mixins for Create left out, all of
   these fail but the arm: it only aimed at the wrong place, which the test does not see.
+- Game tests of the curved track: a player without creative mode lays one by clicks from each of the two faces, pays for it,
+  breaks it from the other face and gets the tracks back; it goes when a track at its end is broken; it is the same after
+  saving and in a packet; a place beside the line is refused. It fits at all edges of the cube, from both sides. The train
+  goes over it and back, and finds a station behind it.
+- How even the ride is, at 0.4 blocks per tick, by the middle of the body of a carriage: over a curve of 7 blocks it moves
+  0.38 to 0.70 blocks in a tick, over the sharp corner 0.18 to 1.19.
 - The same tests with Sable and Aeronautics too.
 - A client with software rendering: the machines and the train seen from both faces and from the corner, and a player that
   rides the train over the edge. Run with Create alone, and with Sable, Aeronautics and Sodium too. Flywheel used its
   indirect backend. The screenshots were looked at by eye.
+- In both of these clients a curve is also shown before it is laid, laid, pointed at and broken from the face of its far
+  end, by the keys of the player. On the ride over the curve at 0.25 blocks per tick, neither the player nor a carriage
+  moves more than 0.65 blocks in a tick, and the look turns by at most 11 degrees.
 - In that client some belts and shafts are missing from some views. This comes from the software renderer (llvmpipe): in the
   culling shader of Flywheel, `textureSize` gives the size of a wrong mip level when the first machine of a group is out of
   view, as those stored for another face are. With the size computed in the shader instead, all of them draw. Not seen on a
@@ -432,8 +449,10 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
 
 Most of these are known from the code, not from a run.
 
-- Tracks cross an edge only straight and level. A curve, a slope or a diagonal track at an edge ends there, and so does a
-  track beside a corner of the cube.
+- Tracks cross an edge only in a straight line. A turn, a slope or a diagonal track at an edge ends there, and so does a
+  track beside a corner of the cube. A curved track over an edge cannot turn to the side as well.
+- Blocks in the off hand are laid under the straight tracks up to a curve over an edge, but not under the curve, and the
+  rollers of a train leave it out. Mobs do not keep off it.
 - A train is put together and taken apart on one face only.
 - One belt, one chain conveyor, one tank or vault, or one contraption cannot span an edge. A belt ends at the edge and the
   next one starts behind it.
@@ -448,7 +467,8 @@ Most of these are known from the code, not from a run.
 
 - A real GPU, Iris and shader packs, other edges, large cubes and other versions of Create.
 - A dedicated server with a client, two players, and a restart with a train over an edge.
-- Building by hand: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
+- Signals and stations on a curve over an edge, and one with girders.
+- Building by hand, but for the curved tracks: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
   that no test clicks.
 - Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
 - Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.

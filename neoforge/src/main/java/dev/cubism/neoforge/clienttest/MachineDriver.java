@@ -2,10 +2,12 @@ package dev.cubism.neoforge.clienttest;
 
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.track.TrackBlockOutline;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.CreateTestCases;
 import dev.cubism.seam.SeamInteraction;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -13,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -30,13 +33,15 @@ import org.slf4j.LoggerFactory;
 final class MachineDriver {
 	private static final Logger LOGGER = LoggerFactory.getLogger("cubism-clienttest");
 	private static final int LOOK = 300;
-	private static final int RIDE = 420;
-	private static final int RIDE_TICKS = 110;
+	private static final int LAY = LOOK + 90;
+	private static final int RIDE = LAY + 130;
+	private static final int RIDE_TICKS = 155;
 	private static final int AFTER = RIDE + RIDE_TICKS;
 
 	private static int ticks;
 	private static volatile Train train;
 	private static volatile double speed;
+	private static volatile boolean backing;
 	private static Vec3 lastPlayer;
 	private static Vec3 lastLook;
 	private static final Vec3[] LAST = new Vec3[2];
@@ -76,6 +81,11 @@ final class MachineDriver {
 						train = CreateTestCases.sceneTrain(level);
 						return;
 					}
+					CarriageContraptionEntity first = train.carriages.getFirst().anyAvailableEntity();
+					if (backing && first != null && Math.abs(first.pitch) > 35.0F) {
+						backing = false;
+						speed = 0.0;
+					}
 					train.speed = speed;
 					if (level.getGameTime() % 20 == 0) {
 						CreateTestCases.feed(level);
@@ -92,12 +102,38 @@ final class MachineDriver {
 				ClientDriver.shot(minecraft, "m1_up_face");
 				ClientDriver.command(minecraft, "tp @s 336 190 10 140 0");
 			}
+			case LOOK + 20 -> aim(minecraft, player, new Vec3(328.0, 198.0, 0.0));
 			case LOOK + 40 -> {
 				LOGGER.info("MACHINE looks from face {} at {}", region(minecraft, player.position()), player.position());
 				ClientDriver.shot(minecraft, "m2_east_face");
 				ClientDriver.command(minecraft, "tp @s 340 212 12 135 40");
 			}
 			case LOOK + 80 -> ClientDriver.shot(minecraft, "m3_corner");
+			case LAY -> ClientDriver.command(minecraft, "tp @s 329.5 194 -7.5 0 0");
+			case LAY + 20 -> server(minecraft, level -> CreateTestCases.pickTrack(level, level.players().getFirst()));
+			case LAY + 30 -> aim(minecraft, player, CreateTestCases.LAID_TO);
+			case LAY + 45 -> {
+				ClientDriver.shot(minecraft, "m5_curve_preview");
+				KeyMapping.click(minecraft.options.keyUse.getKey());
+			}
+			case LAY + 60 -> {
+				LOGGER.info("MACHINE lays from face {}: {} curves", region(minecraft, player.position()), CreateTestCases.laidCurves(minecraft.level));
+				ClientDriver.shot(minecraft, "m6_curve_laid");
+				player.getInventory().setItem(player.getInventory().selected, ItemStack.EMPTY);
+				// The outline of the curve that the player points at is a part of the display.
+				minecraft.options.hideGui = false;
+				aim(minecraft, player, CreateTestCases.LAID_ON);
+			}
+			case LAY + 70 -> {
+				LOGGER.info("MACHINE points at curve {}", TrackBlockOutline.result);
+				ClientDriver.shot(minecraft, "m7_curve_pointed_at");
+				minecraft.options.keyAttack.setDown(true);
+			}
+			case LAY + 95 -> {
+				minecraft.options.keyAttack.setDown(false);
+				minecraft.options.hideGui = true;
+				LOGGER.info("MACHINE broke it: {} curves", CreateTestCases.laidCurves(minecraft.level));
+			}
 			case RIDE - 30 -> server(minecraft, level -> {
 				CarriageContraptionEntity carriage = train.carriages.getFirst().anyAvailableEntity();
 				carriage.addSittingPassenger(level.players().getFirst(), 0);
@@ -112,18 +148,43 @@ final class MachineDriver {
 				LOGGER.info("MACHINE ride: largest step of the player {}, of a carriage {}, largest turn of the look {}", playerStep, carriageStep, lookStep);
 				server(minecraft, level -> level.players().getFirst().stopRiding());
 			}
-			case AFTER + 10 -> ClientDriver.command(minecraft, "tp @s 318 206 -10 -50 35");
-			case AFTER + 50 -> {
+			case AFTER + 10 -> {
+				// Back until a carriage stands on the middle of the curve.
+				backing = true;
+				speed = -0.5;
+				ClientDriver.command(minecraft, "tp @s 336 206 -12 0 0");
+			}
+			case AFTER + 90 -> {
+				if (backing) {
+					ticks--;
+				}
+				aim(minecraft, player, new Vec3(327.0, 199.0, 0.0));
+			}
+			case AFTER + 110 -> {
+				LOGGER.info("MACHINE looks from face {}", region(minecraft, player.position()));
+				ClientDriver.shot(minecraft, "m8_train_on_curve");
+				ClientDriver.command(minecraft, "tp @s 330 193 -9 0 0");
+			}
+			case AFTER + 130 -> aim(minecraft, player, new Vec3(327.0, 199.0, 0.0));
+			case AFTER + 140 -> {
 				LOGGER.info("MACHINE looks from face {}", region(minecraft, player.position()));
 				ClientDriver.shot(minecraft, "m9_train_across");
 			}
-			case AFTER + 60 -> {
+			case AFTER + 150 -> {
 				LOGGER.info("MACHINE stops");
 				minecraft.stop();
 			}
 			default -> {
 			}
 		}
+	}
+
+	/** Looks at a place that is given in the frame of the up face. */
+	private static void aim(Minecraft minecraft, LocalPlayer player, Vec3 target) {
+		SeamLayout layout = SeamLayout.of(minecraft.level);
+		Vec3 way = SeamInteraction.intoRegionOf(layout, target, player.getX(), player.getZ()).subtract(player.getEyePosition());
+		player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+		player.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
 	}
 
 	private static void server(Minecraft minecraft, java.util.function.Consumer<ServerLevel> task) {
@@ -148,7 +209,8 @@ final class MachineDriver {
 		StringBuilder carriages = new StringBuilder();
 		for (Entity entity : minecraft.level.entitiesForRendering()) {
 			if (entity instanceof CarriageContraptionEntity carriage) {
-				Vec3 pos = carriage.position();
+				// The middle of the body, two blocks over the first bogey.
+				Vec3 pos = carriage.toGlobalVector(new Vec3(0.5, 2.5, 0.5), 1.0F);
 				Vec3 at = layout.cubeOffset(region(minecraft, pos), pos.x, pos.y, pos.z);
 				int i = carriage.carriageIndex;
 				if (LAST[i] != null) {
@@ -168,7 +230,7 @@ final class MachineDriver {
 		}
 		lastPlayer = playerAt;
 		lastLook = look;
-		if (tick % 5 == 0) {
+		if (tick % 5 == 0 || tick > 30 && tick < 60) {
 			LOGGER.info("MACHINE tick {} rides {} face {} at {} look {}{}", tick, player.isPassenger(), face, playerAt, look, carriages);
 		}
 		if (tick % 15 == 0) {

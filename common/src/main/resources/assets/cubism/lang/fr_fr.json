@@ -141,5 +141,6 @@
   "effect.cubism.steadfast.west": "Ancrage (Ouest)",
   "effect.cubism.steadfast.east": "Ancrage (Est)",
   "block.cubism.budding_bedrock": "Bedrock bourgeonnante",
-  "cubism.disconnect.protocol": "Ce serveur utilise Cubism %s, et vous avez Cubism %s. Installez la version de Cubism du serveur pour le rejoindre."
+  "cubism.disconnect.protocol": "Ce serveur utilise Cubism %s, et vous avez Cubism %s. Installez la version de Cubism du serveur pour le rejoindre.",
+  "create.track.cubism.straight_over_edge": "Par-dessus une arête, les rails ne peuvent que continuer tout droit"
 }

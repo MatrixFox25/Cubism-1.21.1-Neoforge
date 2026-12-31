@@ -142,5 +142,6 @@
   "effect.cubism.steadfast.west": "Steadfast (West)",
   "effect.cubism.steadfast.east": "Steadfast (East)",
   "block.cubism.budding_bedrock": "Budding Bedrock",
-  "cubism.disconnect.protocol": "This server runs Cubism %s, and you have Cubism %s. Install the server's version of Cubism to join."
+  "cubism.disconnect.protocol": "This server runs Cubism %s, and you have Cubism %s. Install the server's version of Cubism to join.",
+  "create.track.cubism.straight_over_edge": "Over an edge, tracks can only bend straight on"
 }

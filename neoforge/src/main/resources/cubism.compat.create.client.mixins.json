@@ -5,12 +5,15 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ArmInteractionPointHandlerMixin",
+		"CarriageBodyMixin",
 		"CarriageCouplingRendererMixin",
 		"EjectorTargetHandlerMixin",
 		"LightTextureAccessor",
 		"PassengerRotationMixin",
 		"TargetOutlineMixin",
 		"TextureBinderMixin",
+		"TrackBlockOutlineMixin",
+		"TrackPlacementPreviewMixin",
 		"VisualizationManagerMixin"
 	],
 	"injectors": {

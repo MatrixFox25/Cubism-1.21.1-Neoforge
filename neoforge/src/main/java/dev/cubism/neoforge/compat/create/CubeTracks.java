@@ -1,5 +1,7 @@
 package dev.cubism.neoforge.compat.create;
 
+import com.simibubi.create.content.contraptions.OrientedContraptionEntity;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackEdge;
 import com.simibubi.create.content.trains.graph.TrackNode;
@@ -10,6 +12,7 @@ import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +27,11 @@ import org.jetbrains.annotations.Nullable;
 public final class CubeTracks {
 	/** This far from an edge, in blocks, the up of a track starts to lean over, so that a bogey rolls around the corner. */
 	private static final double LEAN = 2.0;
+
+	/** How high the point that a carriage turns about is over its place. */
+	private static final double PIVOT = 0.5;
+	private static final double CLOSE = 16.0;
+	private static final double FAR = 32.0;
 
 	private CubeTracks() {}
 
@@ -147,6 +155,23 @@ public final class CubeTracks {
 		}
 		double part = 1.0 - Math.max(distance, 0.0) / reach;
 		return up.add(out.scale(part)).normalize();
+	}
+
+	/** 1 for a place close to an edge, where a train can lean over it, and less with the distance down to 0. */
+	public static double nearEdge(SeamLayout layout, Vec3 pos) {
+		int face = face(layout, pos);
+		return face < 0 || face == SeamLayout.SPACE ? 0.0 : Mth.clamp((FAR + layout.pastWedge(face, pos.x, pos.y, pos.z)) / (FAR - CLOSE), 0.0, 1.0);
+	}
+
+	/**
+	 * Create turns the body of a carriage about a point straight above the place of its first bogey. In the frame of the next
+	 * face that point lies another way, and the body jumped at an edge. There the point lies along the up of the carriage, as
+	 * the bogey under it does. This is how far it moves for that.
+	 */
+	public static Vec3 pivot(OrientedContraptionEntity contraption, float partialTicks) {
+		SeamLayout layout = contraption instanceof CarriageContraptionEntity ? AcrossEdges.layout(contraption.level()) : null;
+		double part = layout == null ? 0.0 : nearEdge(layout, contraption.position());
+		return part == 0.0 ? Vec3.ZERO : contraption.applyRotation(EdgeCurve.UP, partialTicks).subtract(EdgeCurve.UP).scale(part * PIVOT);
 	}
 
 	/** A place of a train in the frame of the face of {@code near}. Both are in {@code dimension}. */
