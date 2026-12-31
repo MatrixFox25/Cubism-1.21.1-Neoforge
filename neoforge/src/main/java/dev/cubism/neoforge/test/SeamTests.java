@@ -442,6 +442,8 @@ public final class SeamTests {
 	}
 
 	/** A player near an edge gets the chunks that it sees on the next face. */
+	// The only mock player in 1.21.1 that the chunk map tracks. Its replacement comes with the test framework of NeoForge.
+	@SuppressWarnings("removal")
 	@GameTest(template = "empty", timeoutTicks = 100000)
 	public static void chunksAcrossTheEdge(GameTestHelper helper) {
 		onEdge(helper, 100, e -> {

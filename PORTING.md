@@ -156,22 +156,22 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/DhFaces.java` | compat | todo | (31 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/DhFaces.java` | compat | ported | For the OpenGL renderer: patches its GLSL and gives it the light of each face. Without the parts for Iris. |
 
 ### client: compat/distanthorizons/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/BlazeTerrainRendererMixin.java` | compat | todo | (10 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/BlazeVanillaFadeRendererMixin.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/CaveCullingMixin.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/CloudRenderHandlerMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/DhShaderManagerMixin.java` | compat | todo | (target gone: ShaderManager; 2 compile errors; missing: loadShader, readAllAsString) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/FrustumBoundsMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/IrisDhCameraMixin.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodQuadTreeMixin.java` | compat | todo | (15 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodRendererMixin.java` | compat | todo | (14 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/RenderPassWrapperMixin.java` | compat | todo | (11 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/BlazeTerrainRendererMixin.java` | compat | dropped | DH draws with OpenGL on 1.21.1, see `GlTerrainShaderMixin`. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/BlazeVanillaFadeRendererMixin.java` | compat | dropped | See `GlVanillaFadeShaderMixin`. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/CaveCullingMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/CloudRenderHandlerMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/DhShaderManagerMixin.java` | compat | dropped | See `GlShaderMixin`. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/FrustumBoundsMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/IrisDhCameraMixin.java` | compat | todo | Port with Iris. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodQuadTreeMixin.java` | compat | ported | The load order of DH 3.5 has two steps. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodRendererMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/RenderPassWrapperMixin.java` | compat | dropped | See `GlTerrainShaderMixin`. |
 
 ### client: compat/entityculling
 
@@ -528,16 +528,16 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/compat/distanthorizons/DhCube.java` | compat | todo |  |
+| `common/src/main/java/dev/cubism/compat/distanthorizons/DhCube.java` | compat | ported |  |
 
 ### main: compat/distanthorizons/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/LodDataBuilderMixin.java` | compat | todo | (28 compile errors) |
-| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/RoughSurfaceDensitySamplerMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/RoughSurfaceGeneratorMixin.java` | compat | todo | (17 compile errors) |
-| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/WorldGenerationQueueMixin.java` | compat | todo | (11 compile errors) |
+| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/LodDataBuilderMixin.java` | compat | ported |  |
+| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/RoughSurfaceDensitySamplerMixin.java` | compat | dropped | DH 3.5 has a height finder, see `RoughHeightFinderMixin`. |
+| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/RoughSurfaceGeneratorMixin.java` | compat | ported | DH 3.5 counts the heights from the bottom of the level. |
+| `common/src/main/java/dev/cubism/compat/distanthorizons/mixin/WorldGenerationQueueMixin.java` | compat | ported |  |
 
 ### main: compat/lithostitched/mixin
 
@@ -1025,7 +1025,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | ported | Review. |
 | `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | ported |  |
 | `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | ported | Review. |
-| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | ported |  |
+| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | ported | Without `pregen`: upstream generates the whole cube first, this port nothing. |
 | `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | ported | Review. |
@@ -1042,7 +1042,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `neoforge/src/main/resources/cubism.neoforge.mixins.json` | B | todo | Review. |
 | `neoforge/src/main/resources/data/cubism/neoforge/biome_modifier/core_cavern.json` | B | ported | Review. |
 | `common/src/client/resources/cubism.client.compat.voicechat.mixins.json` | later | todo |  |
-| `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | todo |  |
+| `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.flashback.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | todo |  |
@@ -1053,7 +1053,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/resources/cubism.compat.xaerominimap.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.xaeroworldmap.mixins.json` | later | todo |  |
 | `common/src/main/resources/cubism.compat.chunky.mixins.json` | compat | todo |  |
-| `common/src/main/resources/cubism.compat.distanthorizons.mixins.json` | compat | todo |  |
+| `common/src/main/resources/cubism.compat.distanthorizons.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.lithostitched.mixins.json` | compat | todo |  |
 | `common/src/main/resources/cubism.compat.server_replay.mixins.json` | later | todo |  |
 | `common/src/main/resources/cubism.compat.voicechat.mixins.json` | later | todo |  |

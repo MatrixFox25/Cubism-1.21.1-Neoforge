@@ -29,5 +29,67 @@ All runs used a Tiny cube and software rendering. The screenshots were compared 
 ### Not checked
 
 - Frame rate and memory. Each face that loads starts build threads of its own, as upstream.
-- A real GPU, a large cube, edges other than up to east, two players, shader packs, and other mods next to Sodium.
+- A real GPU, a large cube, edges other than up to east, two players, and shader packs.
 - Ground of the camera face that still loads does not hide the next face behind it, as it does without Sodium.
+
+## Lithium
+
+Lithium 0.15.4 works. `neoforge.mods.toml` turns off the seven options that upstream turns off, because they take over the
+collisions, hoppers and redstone that Cubism changes at the edges. The port also turns off `mixin.block.fluid.flow`: from
+the code, that water looks for the way down in the storage past an edge, not on the next face. Lithium lists the options in
+its log. Everything else of Lithium stays on.
+
+### Checked
+
+- All 32 game tests. Without the options, the tests of the border, of redstone and of hoppers failed.
+- A client with Lithium, Sodium and Distant Horizons together, see below.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Plithium
+```
+
+### Not checked
+
+- The speed, other versions, and whether `mixin.block.fluid.flow` breaks water: the game tests did not show it.
+
+## Distant Horizons
+
+Distant Horizons 3.5.0 works. The game refuses to start with an older one: the ground search that Cubism changes is new in
+3.5.
+
+As upstream, the terrain of each face draws once with the camera turned into that face (`DhFaces`), the detail and the load
+order go by the distance on the cube, and the terrain outside the faces is not made. What differs from upstream:
+
+- On 1.21.1 Distant Horizons draws with OpenGL. `GlShaderMixin` patches its shaders as they load, and `GlTerrainShaderMixin`
+  sets the values of each face. The mixins of upstream for the renderer of 26.3 have no use here.
+- The light of the faces comes from the stacked lightmap of `FaceLightmaps`, with the same shader code as for Sodium.
+- The quick first pass uses the ground of the cube (`RoughHeightFinderMixin`). Distant Horizons would build a generator of
+  its own for it that knows no cube.
+- The spyglass gives no extra detail on the cube: its cone lies in storage.
+- Ground of Minecraft with no distant terrain behind it yet stays. Distant Horizons fades it into the sky, and from high up
+  the ground was gone until its distant terrain came.
+
+The six faces lie in a row in storage, and Distant Horizons keeps a square around the player. All six show only when the
+square holds the row. Its default radius of 256 chunks is enough for cubes of up to 48 chunks. A cube of 80 needs 342, one
+of 128 needs 486 and one of 256 needs 870. With less, the faces furthest along the row are missing.
+
+### Checked
+
+All runs used a Tiny cube, 3.5.0 and software rendering. The screenshots were judged by eye.
+
+- The six faces from the ground, over an edge, at dusk and from space, from above and from below, once with only the quick
+  first pass and once with chunks. The same with Sodium and Lithium.
+- The scenes of `-Pedges`, compared with a run without the mod, and one place each in the Nether and the End.
+- A dedicated server starts with it and finds its structures. No client joined that server.
+- 3.4.1: the game stops with the message that names the version it needs.
+
+```bash
+./gradlew :neoforge:runClientTest -Pedges -Pdistanthorizons
+```
+
+### Not checked
+
+- The game tests: Distant Horizons does not start on the server of the game tests.
+- Frame rate, a real GPU, larger cubes, two players, distant terrain sent by a server, and shader packs. Iris is not ported.
+- In the End, dark pillars stand far out in the void. From its code, the quick first pass of Distant Horizons repeats the
+  obsidian pillars there as if they were trees. Nothing of Cubism runs in the End, but no run without Cubism confirmed it.

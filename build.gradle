@@ -34,10 +34,19 @@ subprojects {
 		sodium {
 			transitive = false
 		}
+		distanthorizons {
+			transitive = false
+		}
+		lithium {
+			transitive = false
+		}
 	}
 
 	dependencies {
 		sodium "maven.modrinth:sodium:${sodium_version}"
+		distanthorizons "maven.modrinth:distanthorizons:${distanthorizons_version}"
+		lithium "maven.modrinth:lithium:${lithium_version}"
+		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

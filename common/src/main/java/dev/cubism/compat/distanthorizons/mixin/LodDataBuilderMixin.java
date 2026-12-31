@@ -3,7 +3,7 @@ package dev.cubism.compat.distanthorizons.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiBlockMaterial;
-import com.seibel.distanthorizons.common.wrappers.block.BlockStateWrapper;
+import com.seibel.distanthorizons.common.wrappers.block.BlockStateWrapper_neoforge;
 import com.seibel.distanthorizons.core.dataObjects.transformers.LodDataBuilder;
 import com.seibel.distanthorizons.core.wrapperInterfaces.block.IBlockStateWrapper;
 import com.seibel.distanthorizons.core.wrapperInterfaces.chunk.IChunkWrapper;
@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * A face holds only air past its wedge, so DH built the columns along an edge with their bottoms on the diagonal and drew
  * their sides and bottoms there as steps, and the sides of the sea as walls. Past the wedge a column now repeats its
  * block at the diagonal, so DH leaves those sides out, and the draw drops the faces of the blocks past the diagonal
- * (DhFaces, IrisDhRegionMixin). A column that ends in water fills with stone: DH merges four columns into one for its
+ * (DhFaces). A column that ends in water fills with stone: DH merges four columns into one for its
  * far LODs by the most common block, and a repeated sea outnumbered the seabed beside it, so the far LODs showed no
  * seabed along the edges. Air there left the sides of the sea open, as walls and as boxes at the borders of the LODs.
  */
@@ -52,9 +52,9 @@ abstract class LodDataBuilderMixin {
 	private static void cubism$holdLayout(ILevelWrapper level, IChunkWrapper chunk, CallbackInfoReturnable<?> cir) {
 		SeamLayout layout = level.getWrappedMcObject() instanceof Level mcLevel ? SeamLayout.of(mcLevel) : null;
 		BUILT.set(new Built(layout, chunk.getChunkPos().getX() << 4, chunk.getChunkPos().getZ() << 4,
-			BlockStateWrapper.fromBlockState(Blocks.STONE.defaultBlockState(), level),
-			BlockStateWrapper.fromBlockState(Blocks.WATER.defaultBlockState(), level),
-			BlockStateWrapper.fromBlockState(Blocks.AIR.defaultBlockState(), level)));
+			BlockStateWrapper_neoforge.fromBlockState(Blocks.STONE.defaultBlockState(), level),
+			BlockStateWrapper_neoforge.fromBlockState(Blocks.WATER.defaultBlockState(), level),
+			BlockStateWrapper_neoforge.fromBlockState(Blocks.AIR.defaultBlockState(), level)));
 	}
 
 	@WrapOperation(method = "createFromChunk", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/IChunkWrapper;getBlockState(IIILcom/seibel/distanthorizons/core/wrapperInterfaces/misc/IMutableBlockPosWrapper;Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;)Lcom/seibel/distanthorizons/core/wrapperInterfaces/block/IBlockStateWrapper;"))
