@@ -29,5 +29,25 @@ All runs used a Tiny cube and software rendering. The screenshots were compared 
 ### Not checked
 
 - Frame rate and memory. Each face that loads starts build threads of its own, as upstream.
-- A real GPU, a large cube, edges other than up to east, two players, shader packs, and other mods next to Sodium.
+- A real GPU, a large cube, edges other than up to east, two players, and shader packs.
 - Ground of the camera face that still loads does not hide the next face behind it, as it does without Sodium.
+
+## Lithium
+
+Lithium 0.15.4 works. `neoforge.mods.toml` turns off the seven options that upstream turns off, because they take over the
+collisions, hoppers and redstone that Cubism changes at the edges. The port also turns off `mixin.block.fluid.flow`: from
+the code, that water looks for the way down in the storage past an edge, not on the next face. Lithium lists the options in
+its log. Everything else of Lithium stays on.
+
+### Checked
+
+- All 32 game tests. Without the options, the tests of the border, of redstone and of hoppers failed.
+- A client with Lithium and Sodium together.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Plithium
+```
+
+### Not checked
+
+- The speed, other versions, and whether `mixin.block.fluid.flow` breaks water: the game tests did not show it.
