@@ -2,9 +2,10 @@
 	"required": false,
 	"package": "dev.cubism.client.compat.xaeroworldmap.mixin",
 	"plugin": "dev.cubism.compat.CompatMixinPlugin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"EntityUtilMixin"
+		"EntityUtilMixin",
+		"MapTeleporterMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

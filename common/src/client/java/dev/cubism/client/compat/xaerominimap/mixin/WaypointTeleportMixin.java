@@ -2,12 +2,14 @@ package dev.cubism.client.compat.xaerominimap.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.client.compat.xaerominimap.XaeroWaypoints;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.waypoint.WaypointTeleport;
+import xaero.hud.minimap.world.MinimapWorld;
 
 /**
  * The teleport command reads absolute coordinates as cube coordinates, see {@code WorldCoordinatesMixin}, and Xaero
@@ -18,20 +20,20 @@ public abstract class WaypointTeleportMixin {
 	private static final String TELEPORT = "teleportToWaypoint(Lxaero/common/minimap/waypoints/Waypoint;Lxaero/hud/minimap/world/MinimapWorld;Lnet/minecraft/client/gui/screens/Screen;Z)V";
 
 	@WrapOperation(method = TELEPORT, at = @At(value = "INVOKE", target = "Lxaero/common/minimap/waypoints/Waypoint;getX()I"))
-	private int cubism$cubeX(Waypoint waypoint, Operation<Integer> original) {
-		BlockPos cube = XaeroWaypoints.cube(waypoint);
+	private int cubism$cubeX(Waypoint waypoint, Operation<Integer> original, @Local(argsOnly = true) MinimapWorld world) {
+		BlockPos cube = XaeroWaypoints.cube(waypoint, world);
 		return cube != null ? cube.getX() : original.call(waypoint);
 	}
 
 	@WrapOperation(method = TELEPORT, at = @At(value = "INVOKE", target = "Lxaero/common/minimap/waypoints/Waypoint;getY()I"))
-	private int cubism$cubeY(Waypoint waypoint, Operation<Integer> original) {
-		BlockPos cube = XaeroWaypoints.cube(waypoint);
+	private int cubism$cubeY(Waypoint waypoint, Operation<Integer> original, @Local(argsOnly = true) MinimapWorld world) {
+		BlockPos cube = XaeroWaypoints.cube(waypoint, world);
 		return cube != null ? cube.getY() : original.call(waypoint);
 	}
 
 	@WrapOperation(method = TELEPORT, at = @At(value = "INVOKE", target = "Lxaero/common/minimap/waypoints/Waypoint;getZ()I"))
-	private int cubism$cubeZ(Waypoint waypoint, Operation<Integer> original) {
-		BlockPos cube = XaeroWaypoints.cube(waypoint);
+	private int cubism$cubeZ(Waypoint waypoint, Operation<Integer> original, @Local(argsOnly = true) MinimapWorld world) {
+		BlockPos cube = XaeroWaypoints.cube(waypoint, world);
 		return cube != null ? cube.getZ() : original.call(waypoint);
 	}
 
@@ -41,7 +43,7 @@ public abstract class WaypointTeleportMixin {
 	 * The first check of the method, the warning about an unknown height, stays as it is.
 	 */
 	@WrapOperation(method = TELEPORT, at = @At(value = "INVOKE", target = "Lxaero/common/minimap/waypoints/Waypoint;isYIncluded()Z", ordinal = 1))
-	private boolean cubism$cubeHasHeight(Waypoint waypoint, Operation<Boolean> original) {
-		return XaeroWaypoints.cube(waypoint) != null || original.call(waypoint);
+	private boolean cubism$cubeHasHeight(Waypoint waypoint, Operation<Boolean> original, @Local(argsOnly = true) MinimapWorld world) {
+		return XaeroWaypoints.cube(waypoint, world) != null || original.call(waypoint);
 	}
 }

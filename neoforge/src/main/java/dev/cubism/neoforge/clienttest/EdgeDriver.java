@@ -130,7 +130,7 @@ final class EdgeDriver {
 			}
 			case WALK + 80 -> go(minecraft, 322, 204, -3, -90, 25);
 			case WALK + 81 -> {
-				if (throwing(minecraft) || teleporting(minecraft)) {
+				if (throwing(minecraft) || teleporting(minecraft) || CompatDriver.running(minecraft)) {
 					ticks--;
 				}
 			}
@@ -166,6 +166,7 @@ final class EdgeDriver {
 			// The sections of the ground are built a few in each frame.
 			case 900 -> {
 				LOGGER.info("EDGE space {} {}", player.position(), TurnedFaces.describe());
+				CompatDriver.space(minecraft);
 				ClientDriver.shot(minecraft, "e9_space");
 				LOGGER.info("EDGE stops");
 				minecraft.stop();

@@ -306,6 +306,7 @@ dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
+dev/cubism/neoforge/clienttest/CompatDriver.java
 # Phase 10: Sodium
 dev/cubism/compat/CompatMixinPlugin.java
 cubism.compat.sodium.mixins.json
@@ -396,3 +397,19 @@ cubism.compat.alternate_current.mixins.json
 dev/cubism/compat/alternate_current/mixin/*.java
 cubism.compat.servercore.mixins.json
 dev/cubism/compat/servercore/mixin/ActivationRangeMixin.java
+# Phase 10: maps
+cubism.compat.xaerominimap.mixins.json
+cubism.compat.xaeroworldmap.mixins.json
+dev/cubism/client/compat/XaeroSpace.java
+dev/cubism/client/compat/xaerominimap/*.java
+dev/cubism/client/compat/xaerominimap/mixin/*.java
+dev/cubism/client/compat/xaeroworldmap/mixin/*.java
+# Phase 10: sound
+cubism.compat.voicechat.mixins.json
+cubism.client.compat.voicechat.mixins.json
+cubism.compat.sound_physics_remastered.mixins.json
+dev/cubism/compat/voicechat/mixin/ServerPlayerManagerMixin.java
+dev/cubism/neoforge/test/CompatTests.java
+dev/cubism/client/compat/voicechat/mixin/AudioChannelMixin.java
+dev/cubism/client/compat/sound_physics_remastered/*.java
+dev/cubism/client/compat/sound_physics_remastered/mixin/*.java
