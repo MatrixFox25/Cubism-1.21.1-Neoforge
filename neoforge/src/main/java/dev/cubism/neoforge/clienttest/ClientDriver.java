@@ -430,7 +430,7 @@ public final class ClientDriver {
 		minecraft.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings, new WorldOptions(8675309L, true, false),
 			registries -> {
 				var dimensions = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(CubismMod.CUBE_PRESET).value().createWorldDimensions();
-				// The preset generates the whole cube first, which takes minutes, and the scenes need only parts of it.
+				// The preset generates the spawn face first, which takes minutes, and the scenes need only parts of it.
 				var generator = (CubeSettings.Holder) (Object) dimensions.overworld();
 				generator.cubism$setSettings(generator.cubism$settings().withPregen(CubeSettings.Pregen.OFF));
 				return dimensions;

@@ -23,7 +23,7 @@ public abstract class GameTestServerMixin {
 		return original.call(registry, swap ? CubismMod.CUBE_PRESET : key);
 	}
 
-	/** The preset generates the whole cube first, which takes minutes, and the tests need only one edge of it. */
+	/** The preset generates the spawn face first, which takes minutes, and the tests need only one edge of it. */
 	@ModifyExpressionValue(method = "*", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/level/levelgen/presets/WorldPreset;createWorldDimensions()Lnet/minecraft/world/level/levelgen/WorldDimensions;"))
 	private static WorldDimensions cubism$noPregen(WorldDimensions dimensions) {
