@@ -410,9 +410,11 @@ dev/cubism/neoforge/test/ShipTestCases.java
 dev/cubism/neoforge/test/ShipTests.java
 dev/cubism/neoforge/clienttest/ShipDriver.java
 # Phase 10: Create
+assets/cubism/models/block/create/*.json
 cubism.compat.create.client.mixins.json
 cubism.compat.create.mixins.json
 cubism.transfer.mixins.json
+dev/cubism/neoforge/clienttest/LinkDriver.java
 dev/cubism/neoforge/clienttest/MachineDriver.java
 dev/cubism/neoforge/client/compat/create/*.java
 dev/cubism/neoforge/client/compat/create/mixin/*.java
@@ -420,5 +422,6 @@ dev/cubism/neoforge/compat/create/*.java
 dev/cubism/neoforge/compat/create/mixin/*.java
 dev/cubism/neoforge/transfermixin/*.java
 dev/cubism/seam/CrossesItself.java
+dev/cubism/neoforge/test/CreateLinkTestCases.java
 dev/cubism/neoforge/test/CreateTestCases.java
 dev/cubism/neoforge/test/CreateTests.java

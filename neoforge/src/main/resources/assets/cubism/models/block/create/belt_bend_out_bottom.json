@@ -1,0 +1,26 @@
+{
+	"parent": "block/block",
+	"textures": {"belt": "create:block/belt_offset", "particle": "create:block/belt_offset"},
+	"elements": [
+		{
+			"from": [1, 3, 13],
+			"to": [15, 5, 16],
+			"faces": {
+				"east": {"uv": [0, 13, 2, 16], "texture": "#belt", "rotation": 90},
+				"west": {"uv": [14, 13, 16, 16], "texture": "#belt", "rotation": 270},
+				"up": {"uv": [1, 13, 15, 16], "texture": "#belt"},
+				"down": {"uv": [1, 13, 15, 16], "texture": "#belt", "rotation": 180}
+			}
+		},
+		{
+			"from": [3, 5, 11],
+			"to": [13, 6, 16],
+			"faces": {
+				"east": {"uv": [12, 11, 13, 16], "texture": "#belt", "rotation": 90},
+				"west": {"uv": [3, 11, 4, 16], "texture": "#belt", "rotation": 270},
+				"up": {"uv": [3, 11, 13, 16], "texture": "#belt"},
+				"down": {"uv": [3, 11, 13, 16], "texture": "#belt", "rotation": 180}
+			}
+		}
+	]
+}

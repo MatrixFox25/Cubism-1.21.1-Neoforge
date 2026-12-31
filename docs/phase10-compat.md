@@ -395,6 +395,16 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
 - **Pipes and pumps** go on over an edge. A pipe that turns the edge goes in the corner.
 - **Funnels, chutes, basins, frogports, packagers and other machines** find their neighbor across an edge.
 - **Belts, drains and saws** hand an item that comes to the end at an edge around the corner to the machine there.
+- **One belt** also bends over an edge (`EdgeBelt`). Place a shaft on each face, both along the edge and in line, and click
+  them with a belt connector, or make a belt longer over the edge with connectors. Each cell is stored with its own face and
+  has the direction of that. The cell on the diagonal is where the belt turns, and has its own models. The place of an item
+  on the belt is a distance from its start, as in Create, and only what looks for the cell or draws it follows the bend.
+- **Chain conveyors** connect over an edge (`EdgeChain`), and packages and players go over with the chain. The length and
+  the cost are those on the cube. A player who hangs on the chain comes to the next face on the way, and hangs down there.
+  The slope limit of Create does not count over an edge, as the wheels of two faces stand across each other.
+- **What is linked by two clicks** can have the edge between the two: a display link and its target, a station, signal or
+  observer and its track, a frogport and its chain. The stored offset is the plain one, and only the range is measured on the
+  cube.
 - **Ejectors** throw over an edge, and **mechanical arms** reach over it. A **redstone link** measures its range on the cube.
 - **Contraptions**, such as those of a piston, put their blocks on the face that owns the place, with what is in them. A
   block that cannot lie on its side, such as a depot, drops with its items.
@@ -428,14 +438,26 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
   goes over it and back, and finds a station behind it.
 - How even the ride is, at 0.4 blocks per tick, by the middle of the body of a carriage: over a curve of 7 blocks it moves
   0.38 to 0.70 blocks in a tick, over the sharp corner 0.18 to 1.19.
+- Game tests of the links (`CreateLinkTestCases`), at the same edge: a player without creative mode lays a belt over it by two
+  clicks and pays one connector; items go over it to a depot, in both directions, and into a funnel on the next face; items
+  come on from the side there; a pig rides over it; it grows over the edge cell by cell with connectors, and shrinks back
+  with a wrench. A belt fits at all edges of the cube, from both sides, and breaks as one from either face. Two conveyors are
+  connected, turn at one speed, cost what their distance costs, bring a package to a frogport on the next face, and give the
+  chain back. A display link writes the speed of a speedometer on a sign over the edge. A station gets a track over the edge.
+  With the mixins for these left out, all of them fail.
 - The same tests with Sable and Aeronautics too.
 - A client with software rendering: the machines and the train seen from both faces and from the corner, and a player that
   rides the train over the edge. Run with Create alone, and with Sable, Aeronautics and Sodium too. Flywheel used its
   indirect backend. The screenshots were looked at by eye.
 - In both of these clients a curve is also shown before it is laid, laid, pointed at and broken from the face of its far
   end, by the keys of the player. On the ride over the curve at 0.25 blocks per tick, neither the player nor a carriage
-  moves more than 0.65 blocks in a tick, and the look turns by at most 11 degrees.
-- In that client some belts and shafts are missing from some views. This comes from the software renderer (llvmpipe): in the
+  moves more than 0.73 blocks in a tick, and the look turns by at most 11 degrees.
+- A client for the links: belts in both directions with items on them and a station, seen from both faces and from the
+  corner; by the keys of the player, a belt is previewed, laid and broken, and a chain is previewed and laid from face to
+  face, then pointed at with a wrench and ridden over the edge, around the wheel there and back. The middle of the player
+  moves at most 0.66 blocks in a tick. Run with Create alone, with Flywheel on its instancing backend and with Flywheel off,
+  and with Sable, Aeronautics and Sodium too, on the instancing and the indirect backend.
+- In these clients some belts and shafts are missing from some views with the indirect backend. This comes from the software renderer (llvmpipe): in the
   culling shader of Flywheel, `textureSize` gives the size of a wrong mip level when the first machine of a group is out of
   view, as those stored for another face are. With the size computed in the shader instead, all of them draw. Not seen on a
   real GPU, as none was used.
@@ -443,6 +465,7 @@ Create lives. The code is in `dev/cubism/neoforge/compat/create`, in the `neofor
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod
 ./gradlew :neoforge:runClientTest -Pmachines -Pcreatemod
+./gradlew :neoforge:runClientTest -Plinks -Pcreatemod
 ```
 
 ### Known limits
@@ -454,9 +477,12 @@ Most of these are known from the code, not from a run.
 - Blocks in the off hand are laid under the straight tracks up to a curve over an edge, but not under the curve, and the
   rollers of a train leave it out. Mobs do not keep off it.
 - A train is put together and taken apart on one face only.
-- One belt, one chain conveyor, one tank or vault, or one contraption cannot span an edge. A belt ends at the edge and the
-  next one starts behind it.
-- The blow of a fan and a display link stop at an edge.
+- One tank or vault, or one contraption cannot span an edge.
+- A belt goes over an edge only flat on both faces and straight at it, and over one edge. A slope can not follow on the same
+  belt, and a belt around a corner of the cube is refused.
+- The blow of a fan stops at an edge.
+- Factory gauges connect only on one flat wall in Create, so they do not connect over an edge.
+- With Flywheel, the mark of a signal or observer on a track of the next face shows only from that face.
 - A block that cannot lie on its side, such as a depot, must stand on the ground of its own face.
 - An ejector throws in the frame of its face. A player or mob that it throws falls by the pull of the cube, so it can land
   elsewhere than an item.
@@ -467,8 +493,10 @@ Most of these are known from the code, not from a run.
 
 - A real GPU, Iris and shader packs, other edges, large cubes and other versions of Create.
 - A dedicated server with a client, two players, and a restart with a train over an edge.
+- Signals, observers and tunnels, presses and other machines at a belt over an edge: they use the code of what was checked, but
+  no test places them. The clicks that aim a frogport, and a restart with a belt or chain over an edge.
 - Signals and stations on a curve over an edge, and one with girders.
-- Building by hand, but for the curved tracks: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
+- Building by hand, but for the curved tracks, belts and chains: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
   that no test clicks.
 - Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
 - Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.

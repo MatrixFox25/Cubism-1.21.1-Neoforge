@@ -43,6 +43,8 @@ public final class ClientDriver {
 
 	/** With {@code -Dcubism.clienttest.machines=true}: only the scenes of {@link MachineDriver}, which need Create. */
 	private static final boolean MACHINES = Boolean.getBoolean("cubism.clienttest.machines");
+	/** With {@code -Dcubism.clienttest.links=true}: only the scenes of {@link LinkDriver}, which need Create. */
+	private static final boolean LINKS = Boolean.getBoolean("cubism.clienttest.links");
 
 	private static boolean screens;
 	private static boolean created;
@@ -107,6 +109,10 @@ public final class ClientDriver {
 		}
 		if (MACHINES) {
 			MachineDriver.tick(minecraft);
+			return;
+		}
+		if (LINKS) {
+			LinkDriver.tick(minecraft);
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);
