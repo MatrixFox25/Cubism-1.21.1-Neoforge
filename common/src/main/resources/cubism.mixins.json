@@ -87,6 +87,7 @@
 		"block.MushroomSpreadMixin",
 		"block.ExplosionMixin",
 		"tracking.ServerGamePacketListenerImplMixin",
+		"entity.AbstractArrowMixin",
 		"entity.AbstractBoatMixin",
 		"entity.AbstractMinecartMixin",
 		"entity.BlockCollisionsMixin",

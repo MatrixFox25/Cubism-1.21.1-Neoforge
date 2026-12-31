@@ -142,6 +142,7 @@ dev/cubism/gravity/GravityLock.java
 dev/cubism/seam/SeamCrossing.java
 dev/cubism/seam/ItemAim.java
 dev/cubism/mixin/tracking/ServerGamePacketListenerImplMixin.java
+dev/cubism/mixin/entity/AbstractArrowMixin.java
 dev/cubism/mixin/entity/AbstractBoatMixin.java
 dev/cubism/mixin/entity/AbstractMinecartMixin.java
 dev/cubism/mixin/entity/BlockCollisionsMixin.java

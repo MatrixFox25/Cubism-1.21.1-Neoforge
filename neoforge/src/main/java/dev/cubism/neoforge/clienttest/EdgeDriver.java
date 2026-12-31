@@ -185,8 +185,10 @@ final class EdgeDriver {
 	 */
 	private static boolean throwing(Minecraft minecraft) {
 		int tick = throwTick % THROW_TICKS;
-		boolean arrow = throwTick / THROW_TICKS == 1;
-		if (throwTick++ >= 2 * THROW_TICKS) {
+		boolean arrow = throwTick / THROW_TICKS >= 1;
+		// The last arrow goes down beside the edge block and stops past the diagonal, where the client has only cleared air.
+		boolean down = throwTick / THROW_TICKS == 2;
+		if (throwTick++ >= 3 * THROW_TICKS) {
 			return false;
 		}
 		if (tick == 0) {
@@ -194,7 +196,12 @@ final class EdgeDriver {
 			worst = 0.0;
 			onServer(minecraft, level -> {
 				Projectile projectile = arrow ? new Arrow(level, 324.0, 201.5, -2.5, new ItemStack(Items.ARROW), null) : new Snowball(level, 324.0, 201.5, -2.5);
-				projectile.shoot(1.0, 0.1, 0.0, 0.7F, 0.0F);
+				if (down) {
+					projectile.setPos(328.5, 203.0, -2.5);
+					projectile.shoot(0.0, -1.0, 0.0, 0.7F, 0.0F);
+				} else {
+					projectile.shoot(1.0, 0.1, 0.0, 0.7F, 0.0F);
+				}
 				level.addFreshEntity(projectile);
 				thrown = projectile;
 			});

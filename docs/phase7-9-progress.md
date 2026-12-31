@@ -123,6 +123,14 @@ physics, the nautilus and its armor trims do not exist in 1.21.1.
 Leaving a world while chunks still generated could hang on "Saving worlds": the unload of such a chunk put itself back in
 the queue that the server thread emptied. `ChunkMapMixin` now takes each waiting unload once in a pass.
 
+### An arrow that flew the same way forever
+
+An arrow that stopped in a block of the next face, up to a block past the edge, stopped only on the server. The server does
+not send that in 1.21.1, and the client found cleared air there, so it flew the arrow on, with its bubbles in water, until
+the server put it back once a second. `AbstractArrowMixin` now lets the arrow of the client read the blocks of the next face.
+In the client test the arrow was up to 45 blocks from its place, and is now less than one while it still flies and at its place
+when it stops. Not tested: tridents.
+
 ### Old light across an edge
 
 A chunk of the next face could keep the light that it had when it was sent, for example a black patch around a glowstone.
