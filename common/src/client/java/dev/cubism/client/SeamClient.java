@@ -18,6 +18,7 @@ public final class SeamClient {
 	public static final boolean IRIS = dev.cubism.platform.Platform.INSTANCE.isModLoaded("iris");
 	public static final boolean VOXY = dev.cubism.platform.Platform.INSTANCE.isModLoaded("voxy");
 	public static final boolean ENTITY_CULLING = dev.cubism.platform.Platform.INSTANCE.isModLoaded("entityculling");
+	public static final boolean MORE_CULLING = dev.cubism.platform.Platform.INSTANCE.isModLoaded("moreculling");
 	/** The seam layout of the level the client plays in, or null when the level has no seams. */
 	public static volatile @Nullable SeamLayout layout;
 	/** The shape of the cube that the server last sent, or null for no cube. A Flashback snapshot writes it again. */

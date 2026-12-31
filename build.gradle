@@ -66,6 +66,7 @@ subprojects {
 		compileOnly "maven.modrinth:yungs-api:${yungs_api_version}"
 		compileOnly "maven.modrinth:moogs-structure-lib:${moogs_structure_lib_version}"
 		compileOnly "maven.modrinth:entityculling:${entityculling_version}"
+		compileOnly "maven.modrinth:moreculling:${moreculling_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

@@ -371,3 +371,4 @@ dev/cubism/worldgen/structure/StructureKinds.java
 cubism.compat.entityculling.mixins.json
 dev/cubism/client/compat/entityculling/*.java
 dev/cubism/client/compat/entityculling/mixin/CullTaskMixin.java
+dev/cubism/client/compat/moreculling/*.java
