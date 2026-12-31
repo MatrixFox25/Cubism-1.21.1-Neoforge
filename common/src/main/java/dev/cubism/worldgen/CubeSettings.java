@@ -18,8 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Settings of one cube world. Upstream sets them in the Customize screen. This backport has no screen yet, and applies only the
- * size, the edge rounding, the layer depths and the spawn face; the other fields are kept for later phases. The overworld generator keeps them, so they are saved in
+ * Settings of one cube world, set in the Customize screen. The overworld generator keeps them, so they are saved in
  * {@code level.dat} with the world. Every field is written, so a change to the preset does not change old worlds.
  *
  * @param pregen what to generate before the first player joins

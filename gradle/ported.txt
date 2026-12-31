@@ -238,6 +238,7 @@ dev/cubism/client/mixin/render/LevelEntitiesMixin.java
 dev/cubism/client/mixin/world/ClientPacketListenerMixin.java
 META-INF/services/dev.cubism.client.platform.ClientPlatform
 dev/cubism/neoforge/clienttest/ScreenDriver.java
+dev/cubism/neoforge/clienttest/TourDriver.java
 # Phase 9: local time
 dev/cubism/time/CubeTime.java
 dev/cubism/time/CubeTimeLevel.java

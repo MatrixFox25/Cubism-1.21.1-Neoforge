@@ -6,13 +6,19 @@ import dev.cubism.neoforge.client.TurnedFaces;
 import dev.cubism.seam.SectionsAcross;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ViewArea;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,7 +28,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
+	/** The cosine of half the angle that the camera may turn before vanilla looks for the sections in view again, about one degree. */
+	@Unique private static final float SAME_VIEW = 0.99996F;
+
 	@Shadow private @Nullable ViewArea viewArea;
+	@Shadow @Final private ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections;
+	@Shadow private double prevCamRotX;
+
+	@Unique private final Quaternionf cubism$culledFor = new Quaternionf();
 
 	@Unique private boolean cubism$markingAcross;
 	/**
@@ -82,6 +95,23 @@ public abstract class LevelRendererMixin {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Vanilla looks for the sections in view again only when the yaw or the pitch of the camera changes. The camera of the
+	 * cube also turns with the pull near an edge, and the sections that came into view that way stayed away.
+	 */
+	@Inject(method = "setupRender", at = @At("HEAD"))
+	private void cubism$lookAgain(Camera camera, Frustum frustum, boolean captured, boolean spectator, CallbackInfo ci) {
+		if (Math.abs(this.cubism$culledFor.dot(camera.rotation())) < SAME_VIEW) {
+			this.cubism$culledFor.set(camera.rotation());
+			this.prevCamRotX = Double.NaN;
+		}
+	}
+
+	@Inject(method = "compileSections", at = @At("HEAD"))
+	private void cubism$hideOtherFaces(Camera camera, CallbackInfo ci) {
+		TurnedFaces.hideOtherFaces(this.visibleSections, camera.getPosition());
 	}
 
 	/** The other faces draw their water before the camera face, which is nearest, so that its water does not hide theirs. */

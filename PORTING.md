@@ -422,7 +422,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/RenderSectionRegionMixin.java` | C | ported | Hooks `RenderChunkRegion`. |
 | `common/src/client/java/dev/cubism/client/mixin/render/SectionCompilerMixin.java` | C | ported | Hooks the overload of NeoForge. |
-| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/TranslucencyPointOfViewMixin.java` | C | replaced | `RenderSectionMixin` in `neoforge` sorts from the camera in the frame of the face. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BufferBuilderMixin.java` | A | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 
 ### client: mixin/sky
@@ -1025,7 +1025,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | ported | Review. |
 | `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | ported |  |
 | `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | ported | Review. |
-| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | partial | No pre-generation or extra item sources. |
+| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | ported |  |
 | `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | ported | Review. |

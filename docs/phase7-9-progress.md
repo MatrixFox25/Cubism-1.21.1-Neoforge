@@ -48,27 +48,48 @@ warning in play, a moving border, the Nether, and the drawing with Fabulous grap
 ## Phase 8: rendering
 
 `TurnedFaces` and `ClientChunkCacheMixin` are new code for the 1.21.1 renderer, not a port of `SeamRenderer`. The faces
-next to the camera are drawn turned, with their entities and block entities. Near the core the opposite face is drawn
-too, and from space every face that the planet does not hide.
+next to the camera are drawn turned, with their entities and block entities. The opposite face shows where the view
+distance reaches it, and from space every face that the planet does not hide.
 
-Blocks along an edge are built against the blocks and the light of the next face (`RenderSectionRegionMixin`). A change
-marks the sections across the seam too (`SectionsAcross`). The outline and the cracks of a block, name tags and shadows
-show across an edge, and a mount near an edge turns with its rider.
+Blocks along an edge are built against the blocks and the light of the next face (`RenderSectionRegionMixin`), and a
+section draws only its own blocks. A change marks the sections across the seam too (`SectionsAcross`). The outline and the
+cracks of a block, name tags and shadows show across an edge, and a mount near an edge turns with its rider.
+
+Two limits of the 1.21.1 renderer needed a change that upstream does not have:
+
+- Vanilla draws no section further below the camera than the view distance. `TurnedFaces` draws those of the camera face.
+- Vanilla looks for the sections in view again only when the yaw or the pitch changes. The camera also turns with the
+  pull near an edge, and whole parts of a face stayed away until the player looked around. `LevelRendererMixin` compares
+  the rotation of the camera.
 
 `CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
 A shader pack or a mod with its own terrain renderer does not know it (Phase 10).
 
-The stepped bands in the sky far below an edge, where no terrain is loaded, come from the 48 steps of the air shader,
-whose code is that of upstream.
+The air shader differs from upstream in where it samples a ray. Upstream spreads 48 steps by the length of the ray. A ray
+past an edge went through thick air between two of them, which showed as bands and hard edges in the sky. A step now covers
+a fixed small part of the light, up to 112 steps, most of them only for rays through thin air. The shader also follows the
+light until less than a tenth of an 8 bit color step is left, because the old limit showed as fine ripples. Rendered
+outside the game on ten views, with a radius from 56 to 65536, it is within about 1 of 255 of a march with 3000 steps, where
+the steps of upstream were up to 82 off. The cost on a real GPU was not measured.
+
+The colors of the day come from a table of 96 entries. An upload in 1.21.1 turns the linear filter of a texture off, and the
+sky then showed each entry as a band. `CubeSky` sets the filter after each upload.
+
+The compile threads build the sections of the other faces, the nearest first. The render thread builds a changed section
+within 32 blocks itself, so that both sides of an edge change at once, and builds the others too, about 2 ms a frame, while
+the queue of the compile threads is full.
 
 Known limits of the turned faces:
 
-- Sections are built on the render thread, about 4 ms a frame, the nearest first. A large view fills in over some seconds,
-  and the ground seen from space over more.
-- As in upstream, blocks in space are not drawn from a face.
 - Every chunk of a cube world that the server sends stays in one client map.
-- Frame rate was not measured.
+- Only the view frustum culls the sections of other faces, not the ground in front of them.
+- Frame rate was not measured. A scripted tour, see below, ran near its limit of 120 frames a second on a planet of radius 56,
+  before the air shader got its last steps.
+
+`./gradlew :neoforge:runClientTest -Ptour=<file>` flies the world `tour` in `neoforge/run-clienttest/saves` past a list of
+stops and takes a screenshot at each. `TourDriver` describes the format. Such tours showed water, stained glass, the block
+outline and the cracks of a breaking block right across the up to east edge. The other edges were not looked at.
 
 ## Phase 9: content
 
@@ -93,6 +114,14 @@ physics, the nautilus and its armor trims do not exist in 1.21.1.
 
 Leaving a world while chunks still generated could hang on "Saving worlds": the unload of such a chunk put itself back in
 the queue that the server thread emptied. `ChunkMapMixin` now takes each waiting unload once in a pass.
+
+### Old light across an edge
+
+A chunk of the next face could keep the light that it had when it was sent, for example a black patch around a glowstone.
+Vanilla sends later light changes only to players that have the chunk at the rim of their view. `ChunkMapMixin` now sends
+the changes near an edge to every player that has the chunk. Before this, the block light of the client differed from the
+server in two of three runs of the client test; with it, all light was the same in four of four. Not tested: the extra
+network traffic with many players.
 
 ## How the client was checked
 
