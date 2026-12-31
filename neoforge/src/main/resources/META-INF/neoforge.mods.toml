@@ -14,7 +14,7 @@ displayURL = "https://github.com/minerguy341/Cubism-1.21.1-Neoforge"
 logoFile = "assets/cubism/icon.png"
 authors = "Coolpick (original mod), minerguy341 (backport)"
 description = '''
-Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: a test build. Works with Sodium, Lithium and Distant Horizons. Support for other mods, such as Iris, is missing.
+Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: a test build. Works with Sodium, Lithium, Distant Horizons and Chunky. Support for other mods, such as Iris, is missing.
 '''
 
 [[accessTransformers]]
@@ -72,3 +72,9 @@ config = "cubism.compat.distanthorizons.mixins.json"
 
 [[mixins]]
 config = "cubism.compat.distanthorizons.client.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.chunky.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.chunky.neoforge.mixins.json"

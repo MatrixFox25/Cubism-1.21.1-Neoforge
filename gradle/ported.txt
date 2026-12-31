@@ -337,3 +337,9 @@ dev/cubism/client/compat/distanthorizons/mixin/GlTerrainShaderMixin.java
 dev/cubism/client/compat/distanthorizons/mixin/GlVanillaFadeShaderMixin.java
 dev/cubism/client/compat/distanthorizons/mixin/LodQuadTreeMixin.java
 dev/cubism/client/compat/distanthorizons/mixin/LodRendererMixin.java
+# Phase 10: Chunky
+cubism.compat.chunky.mixins.json
+cubism.compat.chunky.neoforge.mixins.json
+dev/cubism/compat/chunky/*.java
+dev/cubism/compat/chunky/mixin/SelectionBuilderMixin.java
+dev/cubism/neoforge/compat/chunky/mixin/NeoForgeWorldMixin.java

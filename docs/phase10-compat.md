@@ -93,3 +93,24 @@ All runs used a Tiny cube, 3.5.0 and software rendering. The screenshots were ju
 - Frame rate, a real GPU, larger cubes, two players, distant terrain sent by a server, and shader packs. Iris is not ported.
 - In the End, dark pillars stand far out in the void. From its code, the quick first pass of Distant Horizons repeats the
   obsidian pillars there as if they were trees. Nothing of Cubism runs in the End, but no run without Cubism confirmed it.
+
+## Chunky
+
+Chunky 1.4.23 works. On a cube, `/chunky selection` and the default selection are the rectangle of storage that holds the
+six faces, so `/chunky start` makes the whole cube (`CubeBorder`). The Nether has a rectangle of its own:
+
+```
+/chunky start
+/chunky world minecraft:the_nether
+/chunky start
+```
+
+Between the faces lie chunks with nothing in them. Chunky makes those too, but they are quick.
+
+### Checked
+
+- A dedicated server with a Tiny cube: the overworld (20,591 chunks) and the Nether (4,239 chunks) ran to 100%.
+
+### Not checked
+
+- Larger cubes, other shapes and patterns of Chunky, and the screens of Chunky's map add-ons.
