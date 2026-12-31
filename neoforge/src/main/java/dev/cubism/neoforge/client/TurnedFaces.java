@@ -21,6 +21,8 @@ import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.cubism.CubismMod;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.compat.distanthorizons.DhFaces;
+import dev.cubism.client.compat.entityculling.EntityCullingLink;
+import dev.cubism.client.compat.moreculling.MoreCullingLink;
 import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
@@ -372,7 +374,11 @@ public final class TurnedFaces {
 	public static void onStage(RenderLevelStageEvent event) {
 		var stage = event.getStage();
 		if (stage == RenderLevelStageEvent.Stage.AFTER_ENTITIES && home >= 0 && layout != null && Minecraft.getInstance().level == level) {
-			drawBodies(event);
+			if (SeamClient.MORE_CULLING) {
+				MoreCullingLink.withoutCameraCulls(() -> drawBodies(event));
+			} else {
+				drawBodies(event);
+			}
 			return;
 		}
 		RenderType type;
@@ -471,6 +477,9 @@ public final class TurnedFaces {
 			Vec3 moved = SeamInteraction.move(m, entity.getPosition(partial));
 			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0))) {
 				continue;
+			}
+			if (SeamClient.ENTITY_CULLING) {
+				EntityCullingLink.shown(entity);
 			}
 			pose.pushPose();
 			pose.translate(moved.x - camera.x, moved.y - camera.y, moved.z - camera.z);
