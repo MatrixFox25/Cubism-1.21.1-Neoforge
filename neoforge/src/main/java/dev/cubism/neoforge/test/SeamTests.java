@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -466,6 +468,51 @@ public final class SeamTests {
 			e.level.addFreshEntity(arrow);
 			crosses(helper, e, arrow);
 		});
+	}
+
+	/**
+	 * A client flies an arrow by the velocity that it gets. The turned velocity without the new place flew it off from the
+	 * old face for up to a second, away from where the server had it.
+	 */
+	// The mock player, see chunksAcrossTheEdge.
+	@SuppressWarnings("removal")
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void clientsGetThePlaceOfACrossing(GameTestHelper helper) {
+		onEdge(helper, -140, e -> {
+			ServerPlayer player = helper.makeMockServerPlayerInLevel();
+			player.teleportTo(e.level, e.last - 5.5, e.y, e.z + 0.5, 0.0F, 0.0F);
+			helper.runAfterDelay(1, () -> answerChunks(helper, player));
+			helper.runAfterDelay(40, () -> {
+				Arrow arrow = new Arrow(e.level, e.last - 3.5, e.y + 2.5, e.z + 0.5, new ItemStack(Items.ARROW), null);
+				arrow.shoot(1.0, 0.1, 0.0, 1.0F, 0.0F);
+				e.level.addFreshEntity(arrow);
+				placed(helper, e, player, arrow, 0);
+			});
+		});
+	}
+
+	/** The mock client answers no chunk batch, and the server sends it no more chunks, or entities in them, without that. */
+	private static void answerChunks(GameTestHelper helper, ServerPlayer player) {
+		player.connection.chunkSender.onChunkBatchReceivedByClient(64.0F);
+		if (!player.isRemoved()) {
+			helper.runAfterDelay(1, () -> answerChunks(helper, player));
+		}
+	}
+
+	/** Waits for the packet with the place of the arrow on the next face, which goes out in the tick after the crossing. */
+	private static void placed(GameTestHelper helper, Edge e, ServerPlayer player, Arrow arrow, int ticksAcross) {
+		var sent = ((EmbeddedChannel) player.connection.getConnection().channel()).outboundMessages();
+		int up = e.layout.faceIndexAt(e.last);
+		boolean placed = sent.stream().anyMatch(message -> message instanceof ClientboundTeleportEntityPacket teleport
+			&& teleport.getId() == arrow.getId() && SeamInteraction.regionFace(e.layout, teleport.getX(), teleport.getZ()) != up);
+		if (placed || ticksAcross > 2) {
+			e.level.getServer().getPlayerList().remove(player);
+			helper.assertTrue(placed, "the client did not get the place of the arrow on the next face");
+			helper.succeed();
+			return;
+		}
+		boolean across = SeamInteraction.regionFace(e.layout, arrow.getX(), arrow.getZ()) != up;
+		helper.runAfterDelay(1, () -> placed(helper, e, player, arrow, across ? ticksAcross + 1 : 0));
 	}
 
 	@GameTest(template = "empty", timeoutTicks = 100000)

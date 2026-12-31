@@ -3,6 +3,7 @@ package dev.cubism.seam;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -556,6 +558,12 @@ public final class SeamCrossing {
 			entity.setDeltaMovement(this.deltaMovement);
 			// The clients get the new velocity.
 			entity.hurtMarked = true;
+			// They get the new place with it. The client flies projectiles, items and other loose bodies by their velocity, and
+			// with the turned one it flew them off from the old region until the next update, up to a second later. It only
+			// eases living entities and vehicles, whose updates come every few ticks.
+			if (!(entity instanceof LivingEntity || entity instanceof VehicleEntity)) {
+				entity.hasImpulse = true;
+			}
 		}
 	}
 

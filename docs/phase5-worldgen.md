@@ -16,8 +16,9 @@ generator-settings={"diameter_chunks":24,"spawn_face":"east","core_depth":180,"l
 ```
 
 `temperature`, `humidity`, `edge_rounding`, `deepslate_depth` and `flat` work the same way. A flat cube takes
-`{"surface":"minecraft:grass_block","top":"minecraft:dirt","lower":"minecraft:stone"}`. `pregen` is `off`
-(default here, where upstream has `whole_cube`), `spawn_face` or `whole_cube`, for cubes up to 128 chunks.
+`{"surface":"minecraft:grass_block","top":"minecraft:dirt","lower":"minecraft:stone"}`. `pregen` is `off`,
+`spawn_face` or `whole_cube` (default), for cubes up to 128 chunks. As upstream, it does not follow the size here: set it to
+`off` for a large cube, or the server takes long to start.
 
 In a client, pick the Cubism world type. The screen that edits these options comes with Phase 9.
 
@@ -84,8 +85,8 @@ The cache does not change the terrain. Two cubes, 7 chunks wide and 24 chunks wi
 settings, were compared with the build before it: all 15 router functions at 36000 points, the ground of 1000 columns and
 the blocks of 35 chunks before their features, in the overworld and the Nether. All were equal.
 
-A new world generates its chunks as the player explores. With `pregen` a Tiny cube generates before the first player joins:
-the spawn face, 8236 chunk columns, took 310 s on a server with 4 cores, and the whole cube, 20184 columns, took 596 s.
+As upstream, a new world of up to 32 chunks generates whole before the first player joins. On a Tiny cube the whole cube,
+20184 chunk columns, took 596 s on a server with 4 cores, and the spawn face alone, 8236 columns, took 310 s.
 Both were measured before `SurfaceCache`.
 
 The map for the view from space reads the ground of up to 55296 columns once per world. It ran on every core from the
