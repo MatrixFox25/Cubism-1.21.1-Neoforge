@@ -32,8 +32,8 @@ In a client, pick the Cubism world type. The screen that edits these options com
 ## How it hooks into 1.21.1
 
 The density functions are rewritten once, when the level's `RandomState` is made (`CubeDensityFunctions`). Upstream
-needs a hook on each sampler for this. Each node that reads a position turns it into a cube position itself, and the 2D
-caches of vanilla are dropped. The sea near edges wraps the aquifer of each noise chunk. A flat cube replaces the final
+needs a hook on each sampler for this. Each node that reads a position turns it into a cube position itself. The 2D caches
+of vanilla go by x and z, so `SurfaceCache` takes their place and goes by the point of the cube surface. The sea near edges wraps the aquifer of each noise chunk. A flat cube replaces the final
 density with the depth under the surface and then sets every block by that depth.
 
 ## Checks
@@ -77,11 +77,16 @@ known. Some searches took up to 40 s.
 
 ### Speed
 
-About 390 to 410 s to generate the Tiny cube on 4 cores; vanilla took about 150 s for the same chunk positions. The
-dropped 2D caches are the likely cause.
+About 164 s to generate the Tiny cube on 4 cores; vanilla took about 150 s for the same chunk positions. Before
+`SurfaceCache` it took 390 to 410 s.
+
+The cache does not change the terrain. Two cubes, 7 chunks wide and 24 chunks wide with other climate, land and rounding
+settings, were compared with the build before it: all 15 router functions at 36000 points, the ground of 1000 columns and
+the blocks of 35 chunks before their features, in the overworld and the Nether. All were equal.
 
 A new world generates its chunks as the player explores. With `pregen` a Tiny cube generates before the first player joins:
 the spawn face, 8236 chunk columns, took 310 s on a server with 4 cores, and the whole cube, 20184 columns, took 596 s.
+Both were measured before `SurfaceCache`.
 
 ### Structures past an edge
 

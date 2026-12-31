@@ -844,7 +844,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite. Tectonic missing. |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. Tectonic missing. |
 | `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |

@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -347,6 +348,34 @@ public final class SeamTests {
 					int real = generator.getFirstFreeHeight(fold.x(x, along), fold.z(x, along), Heightmap.Types.WORLD_SURFACE_WG, level, random);
 					helper.assertTrue(ground == real && ground > level.getMinBuildHeight(), "ground " + past + " past the edge of "
 						+ SeamLayout.FACES[face] + " at " + along + " is " + ground + ", the next face has " + real);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
+	/** The noise nodes keep their last value. A value must not depend on the point that was read before it. */
+	@GameTest(template = "empty")
+	public static void terrainNoiseHasNoMemory(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SeamLayout layout = SeamLayout.of(level);
+		var router = level.getChunkSource().randomState().router();
+		var functions = List.of(router.temperature(), router.vegetation(), router.continents(), router.erosion(), router.depth(), router.ridges(),
+			router.initialDensityWithoutJaggedness(), router.finalDensity());
+		var elsewhere = new DensityFunction.SinglePointContext(layout.offsetX(3) + 21, 90, -37);
+		for (int face = 0; face < SeamLayout.FACES.length; face++) {
+			// In the middle, at the edge, and past it, where the surface point of a column changes with the height.
+			for (int out : new int[] {0, layout.radius - 6, layout.radius + 20}) {
+				for (int f = 0; f < functions.size(); f++) {
+					var function = functions.get(f);
+					for (int y = -48; y < 160; y += 16) {
+						var point = new DensityFunction.SinglePointContext(layout.offsetX(face) + out, y, 11);
+						double afterColumn = function.compute(point);
+						function.compute(elsewhere);
+						double afterElsewhere = function.compute(point);
+						helper.assertTrue(afterColumn == afterElsewhere, "function " + f + " at " + point + " is " + afterColumn
+							+ " after the column under it and " + afterElsewhere + " after another place");
+					}
 				}
 			}
 		}

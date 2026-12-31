@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +30,8 @@ import java.util.Map;
  * and blended across the diagonals.</li>
  * <li>Other 3D noise is read at the cube position.</li>
  * </ul>
- * The 2D caches of vanilla are dropped, because a value on the cube depends on all three coordinates.
+ * The 2D caches of vanilla go by x and z, and a value on the cube depends on all three coordinates. In their place,
+ * {@link SurfaceCache} goes by the point of the cube surface.
  * <p>
  * Not ported from upstream: the edge land bias, which is off there, and the Tectonic noise.
  */
@@ -94,17 +96,24 @@ public final class CubeDensityFunctions {
 			return hundredths == 0 ? surface : DensityFunctions.add(surface, DensityFunctions.constant(hundredths / 100.0));
 		}
 
+		/** A cache around a function that goes by the surface point alone. Any other function stays as it is. */
+		private DensityFunction cached(DensityFunction function) {
+			return function instanceof SurfaceCache || !alongSurface(function)
+				? function : new SurfaceCache(function, this.layout, this.surfaceNoiseRadius);
+		}
+
 		private DensityFunction rewrite(DensityFunction function) {
 			return switch (function) {
 				case DensityFunctions.HolderHolder holder -> holder.function().value();
 				case DensityFunctions.Marker marker when marker.type() == DensityFunctions.Marker.Type.FlatCache
-					|| marker.type() == DensityFunctions.Marker.Type.Cache2D -> marker.wrapped();
+					|| marker.type() == DensityFunctions.Marker.Type.Cache2D -> this.cached(marker.wrapped());
 				case DensityFunctions.ShiftA shift -> new Shift(shift.offsetNoise(), Direction.Axis.X, this.layout, this.surfaceNoiseRadius);
 				case DensityFunctions.ShiftB shift -> new Shift(shift.offsetNoise(), Direction.Axis.Z, this.layout, this.surfaceNoiseRadius);
 				case DensityFunctions.ShiftedNoise noise when noise.yScale() == 0.0 -> {
 					// Vanilla shifts 2D noise along X and Z only. On the cube all three axes need a shift.
-					DensityFunction shiftY = noise.shiftX() instanceof Shift x
-						? new Shift(x.noise(), Direction.Axis.Y, this.layout, this.surfaceNoiseRadius)
+					DensityFunction shiftX = noise.shiftX() instanceof SurfaceCache cache ? cache.input : noise.shiftX();
+					DensityFunction shiftY = shiftX instanceof Shift x
+						? this.cached(new Shift(x.noise(), Direction.Axis.Y, this.layout, this.surfaceNoiseRadius))
 						: noise.shiftY();
 					SurfaceNoise surface = new SurfaceNoise(noise.noise(), noise.xzScale(), noise.shiftX(), shiftY, noise.shiftZ(), this.layout, this.surfaceNoiseRadius);
 					yield this.withOptions(noise.noise(), surface);
@@ -133,6 +142,32 @@ public final class CubeDensityFunctions {
 				default -> function;
 			};
 		}
+	}
+
+	/**
+	 * Whether a rewritten function takes nothing of the position but the surface point under it. A data pack or a mod can
+	 * put anything in a cache, so a node that is not known here counts as one that takes more.
+	 */
+	private static boolean alongSurface(DensityFunction function) {
+		boolean[] along = {true};
+		function.mapAll(node -> {
+			along[0] &= switch (node) {
+				case SurfaceNoise noise -> true;
+				case Shift shift -> true;
+				case Land land -> true;
+				case SurfaceCache cache -> true;
+				case CubeNode other -> false;
+				case DensityFunctions.TwoArgumentSimpleFunction sum -> true;
+				case DensityFunctions.PureTransformer transformer -> true;
+				case DensityFunctions.RangeChoice choice -> true;
+				case DensityFunctions.Spline spline -> true;
+				case DensityFunctions.HolderHolder holder -> true;
+				case DensityFunctions.Marker marker -> marker.type() == DensityFunctions.Marker.Type.CacheOnce;
+				default -> node.minValue() == node.maxValue() || node == DensityFunctions.blendAlpha() || node == DensityFunctions.blendOffset();
+			};
+			return node;
+		});
+		return along[0];
 	}
 
 	/** {@code NoiseRouterData.slide} over the bottom of the world, with its gradient already on the cube. */
@@ -286,6 +321,67 @@ public final class CubeDensityFunctions {
 		@Override
 		default KeyDispatchDataCodec<? extends DensityFunction> codec() {
 			throw new UnsupportedOperationException("A cube density function cannot be encoded");
+		}
+	}
+
+	/**
+	 * Keeps the last value of a function that goes by the surface point. The point is the same for a whole column but near
+	 * an edge, and the generator reads a column many times.
+	 */
+	private static final class SurfaceCache implements CubeNode {
+		private record Last(double x, double y, double z, double value) {}
+
+		private final DensityFunction input;
+		private final SeamLayout layout;
+		private final int radius;
+		/** Each noise chunk looks its nodes up by hash, and these hold the largest trees of the router. */
+		private final int hash;
+		/** Threads share the router. The entry does not change, so a race only computes a value again. */
+		private @Nullable Last last;
+
+		SurfaceCache(DensityFunction input, SeamLayout layout, int radius) {
+			this.input = input;
+			this.layout = layout;
+			this.radius = radius;
+			this.hash = 31 * input.hashCode() + radius;
+		}
+
+		@Override
+		public double compute(FunctionContext context) {
+			double[] surface = surfacePoint(this.layout, this.radius, context);
+			Last known = this.last;
+			if (known != null && known.x == surface[0] && known.y == surface[1] && known.z == surface[2]) {
+				return known.value;
+			}
+			double value = this.input.compute(context);
+			this.last = new Last(surface[0], surface[1], surface[2], value);
+			return value;
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(new SurfaceCache(this.input.mapAll(visitor), this.layout, this.radius));
+		}
+
+		@Override
+		public double minValue() {
+			return this.input.minValue();
+		}
+
+		@Override
+		public double maxValue() {
+			return this.input.maxValue();
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			return this == other || other instanceof SurfaceCache cache && cache.hash == this.hash && cache.radius == this.radius
+				&& cache.layout == this.layout && cache.input.equals(this.input);
+		}
+
+		@Override
+		public int hashCode() {
+			return this.hash;
 		}
 	}
 
