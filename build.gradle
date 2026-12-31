@@ -46,6 +46,9 @@ subprojects {
 		lithostitched {
 			transitive = false
 		}
+		entityculling {
+			transitive = false
+		}
 	}
 
 	dependencies {
@@ -54,6 +57,7 @@ subprojects {
 		lithium "maven.modrinth:lithium:${lithium_version}"
 		chunky "maven.modrinth:chunky:${chunky_version}"
 		lithostitched "maven.modrinth:lithostitched:${lithostitched_version}"
+		entityculling "maven.modrinth:entityculling:${entityculling_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
 		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
@@ -61,6 +65,7 @@ subprojects {
 		compileOnly "maven.modrinth:terrablender:${terrablender_version}"
 		compileOnly "maven.modrinth:yungs-api:${yungs_api_version}"
 		compileOnly "maven.modrinth:moogs-structure-lib:${moogs_structure_lib_version}"
+		compileOnly "maven.modrinth:entityculling:${entityculling_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

@@ -367,3 +367,7 @@ cubism.compat.yungsapi.mixins.json
 dev/cubism/compat/moogs_structures/mixin/AssemblerMixin.java
 dev/cubism/compat/yungsapi/mixin/*.java
 dev/cubism/worldgen/structure/StructureKinds.java
+# Phase 10: performance mods
+cubism.compat.entityculling.mixins.json
+dev/cubism/client/compat/entityculling/*.java
+dev/cubism/client/compat/entityculling/mixin/CullTaskMixin.java

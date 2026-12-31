@@ -93,3 +93,6 @@ config = "cubism.compat.yungsapi.mixins.json"
 
 [[mixins]]
 config = "cubism.compat.moogs_structures.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.entityculling.mixins.json"
