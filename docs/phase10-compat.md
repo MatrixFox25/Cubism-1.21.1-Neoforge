@@ -85,6 +85,7 @@ All runs used a Tiny cube, Sodium 0.8.15 and software rendering. The screenshots
 ### Not checked
 
 - Frame rate, a real GPU, larger cubes, edges other than up to east, and two players.
+- The aurora and the colored light of the pack. No screenshot shows them.
 - Upstream on 26.3 with the same pack, side by side.
 - Most options of the pack, Complementary Reimagined, Euphoria Patches, and every other pack.
 
