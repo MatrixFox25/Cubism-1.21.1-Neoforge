@@ -13,6 +13,14 @@ crossing, and `CubeFlight`, the edge camera, picking, particles, sounds and mine
 The client test walks and flies over an edge. Not tested: swimming, climbing, riding and gliding over an edge; XP, falling
 blocks, boats and tridents; two clients at once.
 
+### Projectiles that showed in the wrong place
+
+A thrown projectile showed up to 8 blocks from where it was after it crossed an edge, and then jumped. The server sent the
+velocity turned into the next face at once, but the place there only with the next update, up to 20 ticks later, and the
+client flew the projectile off from the old face until then. `SeamCrossing` now sends both together, for items, orbs and
+other loose bodies too. In the client test the gap was up to 6.2 blocks for a snowball and 8 for an arrow before, and 0.7 and
+1.5 after, which is the tick or two between server and client.
+
 ### A dedicated server with delay
 
 One client joined a dedicated server through a proxy that added 75 ms each way, sprinted over the up to east edge and
@@ -142,7 +150,8 @@ To walk on a running server instead, with a player named `Dev` that is an operat
 ```
 
 `-Pedges` runs only the scenes of `EdgeDriver`: water, ice and glass over an edge, the outline and the cracks of blocks of
-the next face, a name tag, a walk over the edge, a horse at it, and the ground from space.
+the next face, a name tag, a walk over the edge, a snowball and an arrow thrown over it, a horse at it, and the ground from
+space. The log gives the largest gap between a thrown projectile on the server and on the client.
 
 ```bash
 ./gradlew :neoforge:runClientTest -Pedges

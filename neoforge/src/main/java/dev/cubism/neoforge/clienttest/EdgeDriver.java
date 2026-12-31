@@ -10,9 +10,15 @@ import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -121,7 +127,13 @@ final class EdgeDriver {
 				ClientDriver.shot(minecraft, "e6_glass");
 				go(minecraft, 325, 200, -4, -90, 40);
 			}
-			case WALK + 80 -> {
+			case WALK + 80 -> go(minecraft, 322, 204, -3, -90, 25);
+			case WALK + 81 -> {
+				if (throwing(minecraft)) {
+					ticks--;
+				}
+			}
+			case WALK + 82 -> {
 				minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				go(minecraft, 327, 200, -4, 0, 10);
 			}
@@ -160,6 +172,47 @@ final class EdgeDriver {
 			default -> {
 			}
 		}
+	}
+
+	private static final int THROW_TICKS = 60;
+	private static int throwTick;
+	private static Entity thrown;
+	private static double worst;
+
+	/**
+	 * Throws a snowball and then an arrow over the edge, and measures how far from the one of the server the client shows
+	 * it. The client runs a tick or two behind, so a gap of a few steps of its flight is right.
+	 */
+	private static boolean throwing(Minecraft minecraft) {
+		int tick = throwTick % THROW_TICKS;
+		boolean arrow = throwTick / THROW_TICKS == 1;
+		if (throwTick++ >= 2 * THROW_TICKS) {
+			return false;
+		}
+		if (tick == 0) {
+			thrown = null;
+			worst = 0.0;
+			onServer(minecraft, level -> {
+				Projectile projectile = arrow ? new Arrow(level, 324.0, 201.5, -2.5, new ItemStack(Items.ARROW), null) : new Snowball(level, 324.0, 201.5, -2.5);
+				projectile.shoot(1.0, 0.1, 0.0, 0.7F, 0.0F);
+				level.addFreshEntity(projectile);
+				thrown = projectile;
+			});
+		}
+		Entity shown = thrown == null ? null : minecraft.level.getEntity(thrown.getId());
+		if (shown != null && !thrown.isRemoved()) {
+			SeamLayout layout = SeamLayout.of(minecraft.level);
+			Vec3 server = layout.storageToCube(thrown.getBoundingBox().getCenter());
+			Vec3 client = layout.storageToCube(shown.getBoundingBox().getCenter());
+			worst = Math.max(worst, server.distanceTo(client));
+			LOGGER.info("EDGE throw {} tick {} server {} {} client {} {} gap {}", arrow ? "arrow" : "snowball", tick,
+				SeamInteraction.regionFace(layout, thrown.getX(), thrown.getZ()), server, SeamInteraction.regionFace(layout, shown.getX(), shown.getZ()), client,
+				server.distanceTo(client));
+		}
+		if (tick == THROW_TICKS - 1) {
+			LOGGER.info("EDGE throw {} largest gap {}", arrow ? "arrow" : "snowball", worst);
+		}
+		return true;
 	}
 
 	/** The chunks on both sides of the edge come one by one, and the armor stand after them. */
