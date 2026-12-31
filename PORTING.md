@@ -844,13 +844,13 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite. Tectonic missing. |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. Tectonic missing. |
 | `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeClimate.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | ported | One thread, starts with pre-generation, fewer cells on small cubes. |
 | `common/src/main/java/dev/cubism/worldgen/VanillaHeights.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeSettings.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/FlatLayers.java` | A | ported |  |
