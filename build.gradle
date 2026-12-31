@@ -16,6 +16,47 @@ subprojects {
 
 	ext.ported = ported
 
+	repositories {
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = 'Modrinth'
+					url = 'https://api.modrinth.com/maven'
+				}
+			}
+			filter {
+				includeGroup 'maven.modrinth'
+			}
+		}
+	}
+
+	configurations {
+		sodium {
+			transitive = false
+		}
+	}
+
+	dependencies {
+		sodium "maven.modrinth:sodium:${sodium_version}"
+	}
+
+	// The jar of Sodium for NeoForge holds its classes in jars of their own.
+	def unpackSodium = tasks.register('unpackSodium', Sync) {
+		from(zipTree(configurations.sodium.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('sodium')
+	}
+
+	dependencies {
+		compileOnly fileTree(layout.buildDirectory.dir('sodium')) {
+			include '*.jar'
+			builtBy unpackSodium
+		}
+	}
+
 	tasks.withType(JavaCompile).configureEach {
 		it.options.release = 21
 		it.options.encoding = 'UTF-8'

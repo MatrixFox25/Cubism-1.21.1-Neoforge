@@ -304,3 +304,18 @@ dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
+# Phase 10: Sodium
+dev/cubism/compat/CompatMixinPlugin.java
+cubism.compat.sodium.mixins.json
+pack.mcmeta
+dev/cubism/client/compat/sodium/*.java
+dev/cubism/client/compat/sodium/mixin/ChunkBuilderMeshingTaskMixin.java
+dev/cubism/client/compat/sodium/mixin/ChunkTrackerMixin.java
+dev/cubism/client/compat/sodium/mixin/DefaultChunkRendererMixin.java
+dev/cubism/client/compat/sodium/mixin/DefaultShaderInterfaceMixin.java
+dev/cubism/client/compat/sodium/mixin/LevelSliceMixin.java
+dev/cubism/client/compat/sodium/mixin/RenderSectionManagerMixin.java
+dev/cubism/client/compat/sodium/mixin/SectionCollectorMixin.java
+dev/cubism/client/compat/sodium/mixin/ShaderLoaderMixin.java
+dev/cubism/client/compat/sodium/mixin/SodiumWorldRendererMixin.java
+dev/cubism/client/compat/sodium/mixin/ViewportAccessor.java

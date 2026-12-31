@@ -235,27 +235,27 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/sodium/FaceLightBlend.java` | compat | todo | (9 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/FoldedFrustum.java` | compat | todo | (8 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/SeamFaces.java` | compat | todo | (101 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/ShadeSlice.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/sodium/SodiumLink.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/TerrainShaderPatch.java` | compat | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/FaceLightBlend.java` | compat | ported | Two uniforms in place of four textures: 1.21.1 has the stacked lightmap of `FaceLightmaps`. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/FoldedFrustum.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/SeamFaces.java` | compat | ported | Without the parts for Iris and Voxy. Block entities stay in `TurnedFaces`. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/ShadeSlice.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/SodiumLink.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/TerrainShaderPatch.java` | compat | ported | Reads the stacked lightmap as light.glsl does. |
 
 ### client: compat/sodium/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ChunkBuilderMeshingTaskMixin.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ChunkTrackerMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/DefaultChunkRendererMixin.java` | compat | todo | (11 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/LevelSliceMixin.java` | compat | todo | (6 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/RenderSectionManagerMixin.java` | compat | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ShaderChunkRendererMixin.java` | compat | todo | (12 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ShaderManagerMixin.java` | compat | todo | (target gone: ShaderManager; 2 compile errors; missing: loadShader, readAllAsString) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/SodiumWorldRendererMixin.java` | compat | todo | (52 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ViewportAccessor.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/VisibleChunkCollectorMixin.java` | compat | todo | (4 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ChunkBuilderMeshingTaskMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ChunkTrackerMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/DefaultChunkRendererMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/LevelSliceMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/RenderSectionManagerMixin.java` | compat | ported | Sodium 0.8 for 1.21.1 has no camera timing to correct. Lets the ground show from high up. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ShaderChunkRendererMixin.java` | compat | dropped | No bind groups in 1.21.1. `DefaultShaderInterfaceMixin` binds the uniforms. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ShaderManagerMixin.java` | compat | dropped | Replaced by `ShaderLoaderMixin`. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/SodiumWorldRendererMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/ViewportAccessor.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sodium/mixin/VisibleChunkCollectorMixin.java` | compat | dropped | Replaced by `SectionCollectorMixin`. |
 
 ### client: compat/sound_physics_remastered
 
@@ -510,7 +510,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/compat/CompatMixinPlugin.java` | compat | todo |  |
+| `common/src/main/java/dev/cubism/compat/CompatMixinPlugin.java` | compat | ported |  |
 
 ### main: compat/chunky
 
@@ -1047,7 +1047,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/resources/cubism.compat.flashback.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.lambdabettergrass.mixins.json` | later | todo |  |
-| `common/src/client/resources/cubism.compat.sodium.mixins.json` | compat | todo |  |
+| `common/src/client/resources/cubism.compat.sodium.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.sound_physics_remastered.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.voxy.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/client/resources/cubism.compat.xaerominimap.mixins.json` | compat | todo |  |
