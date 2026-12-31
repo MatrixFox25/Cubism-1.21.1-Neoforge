@@ -88,6 +88,18 @@ A new world generates its chunks as the player explores. With `pregen` a Tiny cu
 the spawn face, 8236 chunk columns, took 310 s on a server with 4 cores, and the whole cube, 20184 columns, took 596 s.
 Both were measured before `SurfaceCache`.
 
+The map for the view from space reads the ground of up to 55296 columns once per world. It ran on every core from the
+moment the first player joined, and on a cube of 7 chunks it was not done after 8 minutes on 4 cores. It now takes one
+thread, starts with the pre-generation when there is one, and has cells of at least 4 blocks. On a new cube of 7 chunks,
+pre-generated whole, with Sodium, Lithium and Distant Horizons on the same 4 cores:
+
+| | Before | Now |
+|---|---|---|
+| Pre-generation, 9600 columns | 314 s | 201 s |
+| Map done after the player joins | over 480 s, on about 3 cores | 49 s, on one core |
+
+A world that closes before its map is done starts the map over. The frame rate was not measured, for lack of a GPU.
+
 ### Structures past an edge
 
 A structure that reaches past an edge now asks the next face for the height of the ground there. The first builds got the

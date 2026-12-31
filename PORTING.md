@@ -850,7 +850,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeClimate.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | ported |  |
+| `common/src/main/java/dev/cubism/worldgen/PlanetMap.java` | B | ported | One thread, starts with pre-generation, fewer cells on small cubes. |
 | `common/src/main/java/dev/cubism/worldgen/VanillaHeights.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/CubeSettings.java` | A | ported |  |
 | `common/src/main/java/dev/cubism/worldgen/FlatLayers.java` | A | ported |  |

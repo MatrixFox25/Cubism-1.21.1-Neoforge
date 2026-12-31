@@ -34,8 +34,8 @@ import org.slf4j.LoggerFactory;
  * of the ground over the face and its color at the middle of each cell. The terrain is read from the generator in the
  * storage frame of each face, so it matches the world, and it is not generated into chunks.
  *
- * <p>The grid has {@link #CELLS} cells across the face, and {@link #extraCells} more past each edge over the open
- * height: the terrain of a face goes on past its edge up to the diagonal, as far out as it is high.
+ * <p>The grid has {@link #CELLS} cells across the face, fewer on a small cube, and {@link #extraCells} more past each
+ * edge over the open height: the terrain of a face goes on past its edge up to the diagonal, as far out as it is high.
  *
  * <p>Data layout: for each face, for each cell (u outer, v inner) a short with the height over the top of the face,
  * then three bytes of color, then a byte that is 1 where the biome is cold enough to snow. The borders of the cells
@@ -45,6 +45,8 @@ public final class PlanetMap {
 	public static final int CELLS = 64;
 	public static final int BYTES_PER_CELL = 6;
 	private static final int MAX_EXTRA_CELLS = 16;
+	/** Narrower cells cost as much each, and from space they hardly show. */
+	private static final int MIN_CELL_BLOCKS = 4;
 	/** How far past an edge the map reaches: past the highest ground near an edge, well under the open height. */
 	private static final int REACH = 128;
 	/** Bumped when the bytes of the map change, so that the copy in a world is made again. */
@@ -61,13 +63,6 @@ public final class PlanetMap {
 		"minecraft:mushroom_fields", 0x8C7A8C);
 	/** The temperature at and under which a biome snows, as the snowy biomes of shader packs. */
 	private static final float COLD = 0.15F;
-	/** A thread for each core, under the chunk workers, so that a new world loads its spawn first. */
-	private static final ExecutorService WORKER = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(), task -> {
-		Thread thread = new Thread(task, "Cubism planet map");
-		thread.setDaemon(true);
-		thread.setPriority(Thread.MIN_PRIORITY);
-		return thread;
-	});
 	private static final Logger LOGGER = LoggerFactory.getLogger("cubism");
 	/**
 	 * True on a thread that samples the map. A column past an edge then reads the blocks that stand there, and not the
@@ -75,12 +70,17 @@ public final class PlanetMap {
 	 */
 	public static final ThreadLocal<Boolean> SAMPLING = ThreadLocal.withInitial(() -> false);
 	private static @Nullable CompletableFuture<byte[]> pending;
+	private static @Nullable ExecutorService worker;
 
 	private PlanetMap() {}
 
+	private static int cells(SeamLayout layout) {
+		return Math.min(CELLS, 2 * layout.radius / MIN_CELL_BLOCKS);
+	}
+
 	/** The cells past each edge, about as wide as the cells of the face. */
 	public static int extraCells(SeamLayout layout) {
-		return Math.clamp(Math.ceilDiv(reach(layout) * CELLS, 2 * layout.radius), 1, MAX_EXTRA_CELLS);
+		return Math.clamp(Math.ceilDiv(reach(layout) * cells(layout), 2 * layout.radius), 1, MAX_EXTRA_CELLS);
 	}
 
 	private static int reach(SeamLayout layout) {
@@ -90,20 +90,21 @@ public final class PlanetMap {
 	/** The borders of the cells along an axis of a face, from the center of the face. */
 	public static double[] bounds(SeamLayout layout) {
 		int extra = extraCells(layout);
+		int cells = cells(layout);
 		int radius = layout.radius;
-		double[] bounds = new double[CELLS + 2 * extra + 1];
+		double[] bounds = new double[cells + 2 * extra + 1];
 		for (int k = 0; k < extra; k++) {
 			bounds[k] = -radius - (double) reach(layout) * (extra - k) / extra;
-			bounds[CELLS + 2 * extra - k] = -bounds[k];
+			bounds[cells + 2 * extra - k] = -bounds[k];
 		}
-		for (int i = 0; i <= CELLS; i++) {
-			bounds[extra + i] = -radius + 2.0 * radius * i / CELLS;
+		for (int i = 0; i <= cells; i++) {
+			bounds[extra + i] = -radius + 2.0 * radius * i / cells;
 		}
 		return bounds;
 	}
 
 	/**
-	 * The map of the overworld of a server. It is made once on the worker threads and kept in the world, because it
+	 * The map of the overworld of a server. It is made once in the background and kept in the world, because it
 	 * comes from the generator and does not change.
 	 */
 	public static synchronized CompletableFuture<byte[]> of(ServerLevel level) {
@@ -159,6 +160,11 @@ public final class PlanetMap {
 
 	public static synchronized void clear() {
 		pending = null;
+		if (worker != null) {
+			// Else the rest of the map of the closed world holds up the map of the next one.
+			worker.shutdownNow();
+			worker = null;
+		}
 	}
 
 	private static CompletableFuture<byte[]> build(ServerLevel level, SeamLayout layout) {
@@ -166,18 +172,26 @@ public final class PlanetMap {
 		double[] bounds = bounds(layout);
 		int cells = bounds.length - 1;
 		byte[] map = new byte[SeamLayout.FACES.length * cells * cells * BYTES_PER_CELL];
-		// A task for each row, so that the faces of tall terrain do not hold up the rest.
+		// One thread, because the map takes minutes, and more threads would take the cores from the game that long.
+		ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
+			Thread thread = new Thread(task, "Cubism planet map");
+			thread.setDaemon(true);
+			thread.setPriority(Thread.MIN_PRIORITY);
+			return thread;
+		});
+		worker = executor;
+		// A task for each row, so that the map stops soon after its world closes.
 		List<CompletableFuture<Void>> rows = new ArrayList<>();
 		for (int face = 0; face < SeamLayout.FACES.length; face++) {
 			for (int i = 0; i < cells; i++) {
 				int f = face, row = i;
-				rows.add(CompletableFuture.runAsync(() -> row(level, layout, bounds, f, row, map), WORKER));
+				rows.add(CompletableFuture.runAsync(() -> row(level, layout, bounds, f, row, map), executor));
 			}
 		}
 		return CompletableFuture.allOf(rows.toArray(CompletableFuture[]::new)).thenApply(done -> {
 			LOGGER.info("Planet map made in {} ms", (System.nanoTime() - start) / 1_000_000L);
 			return map;
-		});
+		}).whenComplete((done, error) -> executor.shutdown());
 	}
 
 	private static void row(ServerLevel level, SeamLayout layout, double[] bounds, int face, int i, byte[] map) {

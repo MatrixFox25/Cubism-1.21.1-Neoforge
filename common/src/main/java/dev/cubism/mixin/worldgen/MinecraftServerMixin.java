@@ -7,6 +7,7 @@ import dev.cubism.CubismMod;
 import dev.cubism.worldgen.CubePregen;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
+import dev.cubism.worldgen.PlanetMap;
 import net.minecraft.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -99,6 +100,8 @@ public abstract class MinecraftServerMixin {
 		if (pregen == null) {
 			return;
 		}
+		// It takes a while too, and in the game it would take a core from the player.
+		PlanetMap.of(level);
 		CubePregen.Progress progress = CubePregen.track(level, layout, CubeSettings.of(level.getChunkSource().getGenerator()));
 		progress.pregenTotal = pregen.total();
 		CubismMod.LOGGER.info("Generating {} chunk columns of the cube before the first player joins", pregen.total());
