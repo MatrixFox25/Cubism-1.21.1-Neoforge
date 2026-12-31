@@ -44,6 +44,7 @@ data/cubism/worldgen/world_preset/cube.json
 data/minecraft/tags/worldgen/world_preset/normal.json
 dev/cubism/neoforge/test/WorldVerifier.java
 dev/cubism/worldgen/SeamFluidPicker.java
+dev/cubism/mixin/worldgen/LevelChunkMixin.java
 dev/cubism/mixin/worldgen/NoiseChunkMixin.java
 assets/cubism/lang/*.json
 dev/cubism/worldgen/structure/FoldedStarts.java
@@ -142,6 +143,7 @@ dev/cubism/gravity/GravityLock.java
 dev/cubism/seam/SeamCrossing.java
 dev/cubism/seam/ItemAim.java
 dev/cubism/mixin/tracking/ServerGamePacketListenerImplMixin.java
+dev/cubism/mixin/entity/AbstractArrowMixin.java
 dev/cubism/mixin/entity/AbstractBoatMixin.java
 dev/cubism/mixin/entity/AbstractMinecartMixin.java
 dev/cubism/mixin/entity/BlockCollisionsMixin.java

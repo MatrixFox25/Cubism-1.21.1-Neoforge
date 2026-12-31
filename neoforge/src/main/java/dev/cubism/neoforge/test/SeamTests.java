@@ -36,6 +36,9 @@ import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,7 +48,9 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Redstone, containers, fluids and light across the edge between the up and east faces of a Tiny cube. The contraptions
@@ -287,6 +292,72 @@ public final class SeamTests {
 			helper.succeedWhen(() -> helper.assertTrue(!e.level.getFluidState(e.real(e.at(0, -2))).isEmpty(),
 				"no water on the east face"));
 		});
+	}
+
+	/**
+	 * Generation marks water before the space outside the wedge is cleared. The update of such a mark set the cleared air
+	 * again, on the face that owns the position, and cut holes in its sea.
+	 */
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void clearedMarksSpareTheNextFace(GameTestHelper helper) {
+		onEdge(helper, -180, e -> {
+			BlockPos outside = e.at(1, -3);
+			e.set(outside, Blocks.STONE.defaultBlockState());
+			LevelChunk chunk = e.level.getChunkAt(outside);
+			ChunkAccess.getOrCreateOffsetList(chunk.getPostProcessing(), chunk.getSectionIndex(outside.getY()))
+				.add(ProtoChunk.packOffsetCoordinates(outside));
+			chunk.postProcessGeneration();
+			helper.assertTrue(e.level.getBlockState(e.real(outside)).is(Blocks.STONE), "the block on the east face is gone");
+			helper.succeed();
+		});
+	}
+
+	/**
+	 * Generated water comes to rest on its own. A fluid tick of every block changes nothing then, and water that hangs over
+	 * a cave flows. The test world always has the same seed, and this chunk has sea over caves next to an edge.
+	 */
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void seaAtAnEdgeSettles(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SeamLayout layout = SeamLayout.of(level);
+		ChunkPos sea = new ChunkPos(47, 10);
+		List<BlockPos> used = new ArrayList<>();
+		ChunkPos.rangeClosed(sea, 1).forEach(near -> {
+			used.add(near.getMiddleBlockPosition(50));
+			used.add(SeamInteraction.owner(layout, near.getMiddleBlockPosition(50)));
+		});
+		whenTicking(helper, used, () -> helper.runAfterDelay(400, () -> atRest(helper, level, sea)));
+	}
+
+	private static void atRest(GameTestHelper helper, ServerLevel level, ChunkPos sea) {
+		Map<BlockPos, BlockState> rest = blocks(level, sea);
+		int wet = 0;
+		for (var block : rest.entrySet()) {
+			if (!block.getValue().getFluidState().isEmpty()) {
+				level.scheduleTick(block.getKey(), block.getValue().getFluidState().getType(), 1);
+				wet++;
+			}
+		}
+		helper.assertTrue(wet > 500, "only " + wet + " blocks of water in the chunk");
+		helper.runAfterDelay(6, () -> {
+			Map<BlockPos, BlockState> now = blocks(level, sea);
+			long moved = rest.keySet().stream().filter(pos -> now.get(pos) != rest.get(pos)).count();
+			helper.assertTrue(moved == 0, moved + " blocks were not at rest");
+			helper.succeed();
+		});
+	}
+
+	/** The blocks of a chunk around the depth of the sea, without those outside the wedge, which are of the next face. */
+	private static Map<BlockPos, BlockState> blocks(ServerLevel level, ChunkPos chunk) {
+		Map<BlockPos, BlockState> blocks = new HashMap<>();
+		SeamLayout layout = SeamLayout.of(level);
+		int sea = level.getSeaLevel();
+		for (BlockPos pos : BlockPos.betweenClosed(chunk.getMinBlockX(), sea - 40, chunk.getMinBlockZ(), chunk.getMaxBlockX(), sea, chunk.getMaxBlockZ())) {
+			if (layout.insideWedge(pos.getX(), pos.getY(), pos.getZ())) {
+				blocks.put(pos.immutable(), level.getBlockState(pos));
+			}
+		}
+		return blocks;
 	}
 
 	@GameTest(template = "empty", timeoutTicks = 100000)
