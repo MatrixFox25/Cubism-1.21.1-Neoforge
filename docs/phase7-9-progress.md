@@ -131,6 +131,14 @@ the server put it back once a second. `AbstractArrowMixin` now lets the arrow of
 In the client test the arrow was up to 45 blocks from its place, and is now less than one while it still flies and at its place
 when it stops. Not tested: tridents.
 
+### An enderman in the sky
+
+An enderman that teleported to the next face showed in the sky for two ticks, 87 blocks from both places in the client test.
+Vanilla 1.21.1 eases an entity over any distance, and newer versions, which upstream builds on, do not ease long moves. The
+line between the regions of two faces lies in the sky. `ClientPacketListenerMixin` now puts such an entity at its new place
+at once. In 16,000 teleports of endermen near an edge of generated terrain, the 122 that ended past the edge fell at most 10
+blocks there.
+
 ### Old light across an edge
 
 A chunk of the next face could keep the light that it had when it was sent, for example a black patch around a glowstone.
@@ -158,8 +166,9 @@ To walk on a running server instead, with a player named `Dev` that is an operat
 ```
 
 `-Pedges` runs only the scenes of `EdgeDriver`: water, ice and glass over an edge, the outline and the cracks of blocks of
-the next face, a name tag, a walk over the edge, a snowball and an arrow thrown over it, a horse at it, and the ground from
-space. The log gives the largest gap between a thrown projectile on the server and on the client.
+the next face, a name tag, a walk over the edge, a snowball and an arrow thrown over it, an enderman that teleports over it,
+a horse at it, and the ground from space. The log gives the largest gap between a thrown projectile on the server and on the
+client, and how far the enderman showed from both of its places.
 
 ```bash
 ./gradlew :neoforge:runClientTest -Pedges

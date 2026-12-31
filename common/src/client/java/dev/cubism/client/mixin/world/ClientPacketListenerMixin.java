@@ -27,7 +27,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * An entity that crosses an edge comes as a teleport to another face region. Vanilla eases it there over three ticks,
  * on a line through the void between the regions. It moves into the new region at once instead, where the face motion
- * puts it, and eases the rest of the way.
+ * puts it, and eases the rest of the way. A longer way, as an enderman teleports, has no place to ease from: the entity
+ * showed in the sky between the faces for two ticks. It goes to its new place at once.
  */
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
@@ -64,6 +65,9 @@ public abstract class ClientPacketListenerMixin {
 						steps = Mth.clamp((int) Math.round(turned.distanceTo(new Vec3(x, y, z)) / step), steps, MAX_CATCH_UP_STEPS) - 2;
 					}
 				}
+			} else {
+				Vec3 there = new Vec3(x, y, z);
+				cubism$place(entity, there, there, there, yRot, xRot);
 			}
 		}
 		original.call(entity, x, y, z, yRot, xRot, steps);

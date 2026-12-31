@@ -10,6 +10,7 @@ import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -129,7 +130,7 @@ final class EdgeDriver {
 			}
 			case WALK + 80 -> go(minecraft, 322, 204, -3, -90, 25);
 			case WALK + 81 -> {
-				if (throwing(minecraft)) {
+				if (throwing(minecraft) || teleporting(minecraft)) {
 					ticks--;
 				}
 			}
@@ -218,6 +219,57 @@ final class EdgeDriver {
 		}
 		if (tick == THROW_TICKS - 1) {
 			LOGGER.info("EDGE throw {} largest gap {}", arrow ? "arrow" : "snowball", worst);
+		}
+		return true;
+	}
+
+	/** The places of the enderman in the up face and past its edge, on the east face. */
+	private static final Vec3 BEFORE = new Vec3(318.5, 200.0, -2.5);
+	private static final Vec3 PAST = new Vec3(331.5, 186.0, -2.5);
+	private static int teleportTick;
+
+	/**
+	 * Teleports an enderman to the next face and back, and measures how far the client shows it from both places. On its way
+	 * between the regions of two faces, it would show in the sky.
+	 */
+	private static boolean teleporting(Minecraft minecraft) {
+		int tick = teleportTick++;
+		if (tick >= THROW_TICKS) {
+			return false;
+		}
+		SeamLayout layout = SeamLayout.of(minecraft.level);
+		Vec3 past = SeamInteraction.move(layout.motionBetween(328, SeamInteraction.owner(layout, BlockPos.containing(PAST)).getX()), PAST);
+		if (tick == 0) {
+			thrown = null;
+			worst = 0.0;
+			onServer(minecraft, level -> {
+				// The world of the run is peaceful, which removes it.
+				level.getServer().setDifficulty(Difficulty.EASY, true);
+				var enderman = EntityType.ENDERMAN.create(level);
+				enderman.setNoAi(true);
+				enderman.setNoGravity(true);
+				enderman.setCarriedBlock(Blocks.GRASS_BLOCK.defaultBlockState());
+				enderman.setPos(BEFORE);
+				level.addFreshEntity(enderman);
+				thrown = enderman;
+			});
+		} else if (tick == 20 || tick == 40) {
+			Vec3 to = tick == 20 ? past : BEFORE;
+			onServer(minecraft, level -> thrown.teleportTo(to.x, to.y, to.z));
+		}
+		Entity shown = thrown == null ? null : minecraft.level.getEntity(thrown.getId());
+		if (shown != null) {
+			Vec3 client = layout.storageToCube(shown.position());
+			double off = Math.min(client.distanceTo(layout.storageToCube(BEFORE)), client.distanceTo(layout.storageToCube(past)));
+			worst = Math.max(worst, off);
+			LOGGER.info("EDGE teleport tick {} client {} {} off {}", tick, SeamInteraction.regionFace(layout, shown.getX(), shown.getZ()), client, off);
+		}
+		if (tick == THROW_TICKS - 1) {
+			LOGGER.info("EDGE teleport largest way off {}", worst);
+			onServer(minecraft, level -> {
+				thrown.discard();
+				level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+			});
 		}
 		return true;
 	}
