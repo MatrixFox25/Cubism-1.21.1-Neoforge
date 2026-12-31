@@ -7,19 +7,18 @@ This project is not made or supported by Coolpick. Report problems with it here,
 
 ## Status
 
-**Work in progress, a test build.** The six faces generate, blocks, redstone, fluids and light work across the edges, and
-entities and players cross them with their gravity. The client draws the next faces, the sky with its own time of day on
-each face, and the planet from space. The Customize screens, the mod settings, cube coordinates in commands and F3, and
-the extra item sources are ported. Sodium 0.8.12 or later, Lithium and Distant Horizons 3.5.0 or later work. So do Chunky,
-terrain mods, such as Terralith, Tectonic and Biomes O' Plenty, structure mods, such as those of YUNG, and performance mods,
-such as Entity Culling, More Culling, ImmediatelyFast, FerriteCore, ModernFix, ServerCore, Alternate Current and C2ME.
-The ships of Sable, and with them Create Aeronautics, fly over the edges. The shafts, pipes, belts, tracks and trains of Create go
-over them too.
-ScalableLux and Moonrise do not work, and the game refuses to start with them. See
-[docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried.
-Support for other mods (Iris, Voxy, minimaps) is missing, and much is untested. See
-[docs/phase7-9-progress.md](docs/phase7-9-progress.md), [PORTING-PLAN.md](PORTING-PLAN.md) for
-the phases and [PORTING.md](PORTING.md) for the state of each file.
+**Work in progress, a test build.** The six faces generate, blocks, redstone, fluids and light work across the edges,
+and entities and players cross them with their gravity. The client draws the next faces, the sky with its own time of
+day on each face, and the planet from space. The Customize screens, the mod settings, cube coordinates in commands and
+F3, and the extra item sources are ported. Sodium 0.8.12 or later, Iris 1.8.14-beta.1 or later, Lithium and Distant
+Horizons 3.5.0 or later work. So do Chunky, terrain mods, such as Terralith, Tectonic and Biomes O' Plenty, structure
+mods, such as those of YUNG, and performance mods, such as Entity Culling, More Culling, ImmediatelyFast, FerriteCore,
+ModernFix, ServerCore, Alternate Current and C2ME. Of the shader packs, only Complementary Unbound r5.10.1 follows the
+shape of the cube. The ships of Sable, and with them Create Aeronautics, fly over the edges. The shafts, pipes, belts,
+tracks and trains of Create go over them too. ScalableLux and Moonrise do not work, and the game refuses to start with them. See
+[docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried. Support for other mods (Voxy, minimaps)
+is missing, and much is untested. See [docs/phase7-9-progress.md](docs/phase7-9-progress.md),
+[PORTING-PLAN.md](PORTING-PLAN.md) for the phases and [PORTING.md](PORTING.md) for the state of each file.
 
 ## Build
 

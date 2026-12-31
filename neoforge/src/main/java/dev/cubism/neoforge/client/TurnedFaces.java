@@ -22,6 +22,7 @@ import dev.cubism.CubismMod;
 import dev.cubism.client.SeamClient;
 import dev.cubism.client.compat.distanthorizons.DhFaces;
 import dev.cubism.client.compat.entityculling.EntityCullingLink;
+import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.client.compat.moreculling.MoreCullingLink;
 import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
@@ -526,6 +527,10 @@ public final class TurnedFaces {
 	 * normals take that turn too, or a chest across the edge went black.
 	 */
 	private static void keepOwnLight(PoseStack pose, Quaternionf rotation) {
+		// A shader pack lights by the direction to the sun, and needs the normals as they are.
+		if (SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+			return;
+		}
 		pose.last().normal().rotate(rotation.conjugate(new Quaternionf())).rotateLocal(SeamClient.lightFrame);
 	}
 

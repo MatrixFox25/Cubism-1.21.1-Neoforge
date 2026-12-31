@@ -29,8 +29,65 @@ All runs used a Tiny cube and software rendering. The screenshots were compared 
 ### Not checked
 
 - Frame rate and memory. Each face that loads starts build threads of its own, as upstream.
-- A real GPU, a large cube, edges other than up to east, two players, and shader packs.
+- A real GPU, a large cube, edges other than up to east, and two players. For shader packs, see Iris.
 - Ground of the camera face that still loads does not hide the next face behind it, as it does without Sodium.
+
+## Iris
+
+Iris 1.8.14-beta.1 works. The game refuses to start with an older one, which needs Sodium 0.6. Iris itself does not start
+without Sodium.
+
+As upstream, Cubism edits one shader pack while Iris loads it: **Complementary Unbound r5.10.1** (`CubeShaderPatch`). Its sky,
+sun, time of day, light, shadows, fog, clouds and aurora then follow the cube. Other packs load without the edits. They get
+the sun of the cube, but take the world for flat. What differs from upstream:
+
+- The programs of the pack get the frame of a folded face as loose uniforms (`IrisFaceUniforms`), as 1.21.1 has no uniform
+  buffers. `IrisSodiumShaderMixin` does this for the terrain of Sodium and `IrisLodProgramMixin` for Distant Horizons.
+- Two edits found nothing in r5.10.1, and are fixed: the shadow of the clouds, and the colored light at a crossing.
+- One edit is new: the pack draws no distant water with only sky behind it, so the sea of Distant Horizons was gone near an
+  edge.
+- The planet draws into the sky buffer of the pack with the shader of Cubism (`IrisLink`), under the clouds of the pack.
+- With a pack, the sky of vanilla draws, turned to the sun of the cube. The stacked lightmap is off, as no pack knows it.
+- The parts for Voxy are left out. There is no Voxy for 1.21.1 on NeoForge.
+
+### Checked
+
+All runs used a Tiny cube, Sodium 0.8.15 and software rendering. The screenshots were judged by eye beside runs without Iris.
+
+- The scenes of `-Pedges` with the pack: ground, water, glass and entities over an edge, the walk and the ride over it.
+- The same scenes with Iris and no pack: they match the run without Iris.
+- Rain, evening, night, the Nether, the End and the way back, and the planet from space by day and by night.
+- The three cloud styles of the pack: Unbound, Reimagined and the clouds of vanilla.
+- Distant Horizons 3.5.0 with the pack: the same scenes, and distant ground and water at full detail near an edge, at day and
+  in the evening, and from space. On the software renderer the detail took about four minutes to come. Until then, the ground
+  is flat tiles, as without Iris.
+- Every edit of the pack finds its place in r5.10.1, but for those that are only for Euphoria Patches.
+- 1.8.12: the game stops with the message that names the version it needs.
+
+```bash
+./gradlew :neoforge:runClientTest -Pedges -Psodium -Piris -Pshaders
+./gradlew :neoforge:runClientTest -Pedges -Psodium -Piris -Pshaders -Pdistanthorizons
+```
+
+`-Pshaders` downloads the pack from Modrinth. Without it, Iris runs with no pack.
+
+### Known limits
+
+- The last rows of blocks before an edge, which belong to the next face, are brighter than the ground beside them. From the
+  code, their tops count as walls on that face, and the pack gives walls more light. The edits of upstream do the same.
+- The clouds of vanilla overlap by a cell or two at the edges, as the program of the pack does not cut them there.
+- With a pack that is not edited, every face has the time of day of the camera face.
+- From its code, entities on the other faces cast no shadow.
+- In orbit there is no glow of air around the planet.
+- In two of three runs of `-Pedges`, the hand was black for the first seconds in the world. The cause is not known.
+- The log has warnings about `BIOME_PALE_GARDEN` and other names. The pack asks for things that are newer than 1.21.1.
+
+### Not checked
+
+- Frame rate, a real GPU, larger cubes, edges other than up to east, and two players.
+- The aurora and the colored light of the pack. No screenshot shows them.
+- Upstream on 26.3 with the same pack, side by side.
+- Most options of the pack, Complementary Reimagined, Euphoria Patches, and every other pack.
 
 ## Lithium
 
@@ -158,7 +215,7 @@ All runs used a Tiny cube, 3.5.0 and software rendering. The screenshots were ju
 ### Not checked
 
 - The game tests: Distant Horizons does not start on the server of the game tests.
-- Frame rate, a real GPU, larger cubes, two players, distant terrain sent by a server, and shader packs. Iris is not ported.
+- Frame rate, a real GPU, larger cubes, two players, and distant terrain sent by a server. For shader packs, see Iris.
 - In the End, dark pillars stand far out in the void. From its code, the quick first pass of Distant Horizons repeats the
   obsidian pillars there as if they were trees. Nothing of Cubism runs in the End, but no run without Cubism confirmed it.
 
@@ -389,7 +446,7 @@ Most of these are known from the code, not from a run.
 
 ### Not checked
 
-- A real GPU, shader packs, other edges, large cubes and other versions of Create.
+- A real GPU, Iris and shader packs, other edges, large cubes and other versions of Create.
 - A dedicated server with a client, two players, and a restart with a train over an edge.
 - Building by hand: the tests place their blocks with code. The aim of ejectors and arms over an edge is set in client code
   that no test clicks.

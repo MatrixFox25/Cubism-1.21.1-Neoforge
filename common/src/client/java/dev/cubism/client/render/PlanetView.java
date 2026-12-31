@@ -12,6 +12,10 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +27,18 @@ import org.slf4j.LoggerFactory;
 public final class PlanetView {
 	/** Blocks that each column top sits under the lowest of its nodes. */
 	private static final int SINK = 6;
+
+	/**
+	 * The columns for a shader pack, bound by the pack properties (see IrisShaderPackMixin). The mesh writes no depth, so the
+	 * clouds of the pack find where a ray meets it here. Face k of the cube frame (+X, -X, +Y, -Y, +Z, -Z) is the block of
+	 * 64 by 64 texels from x = 64k. Its texels run along the two other axes in order, from -radius to +radius. Red and
+	 * green hold the top of the column over the top of the face plus {@link #TEXTURE_OFFSET}, low byte first, and blue is
+	 * 255 over a cold biome. Row 64 holds the edge rounding of the mesh at x 0 and the highest top at x 1, in the same
+	 * two bytes.
+	 */
+	public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("cubism", "dynamic/planet");
+	private static final int TEXTURE_OFFSET = 1024;
+	private static @Nullable DynamicTexture texture;
 
 	private static byte @Nullable [] data;
 	private static @Nullable VertexBuffer mesh;
@@ -85,11 +101,12 @@ public final class PlanetView {
 		ByteBuffer in = ByteBuffer.wrap(bytes);
 		int[][] height = new int[faces][cells * cells];
 		int[][] color = new int[faces][cells * cells];
+		boolean[][] cold = new boolean[faces][cells * cells];
 		for (int face = 0; face < faces; face++) {
 			for (int n = 0; n < cells * cells; n++) {
 				height[face][n] = in.getShort();
 				color[face][n] = 0xFF000000 | (in.get() & 0xFF) << 16 | (in.get() & 0xFF) << 8 | (in.get() & 0xFF);
-				in.get();
+				cold[face][n] = in.get() != 0;
 			}
 		}
 		int radius = layout.radius;
@@ -115,6 +132,7 @@ public final class PlanetView {
 				}
 			}
 		}
+		fillTexture(layout, top, cold, cells, PlanetMap.extraCells(layout));
 		// The cuts reach down to the lowest column. Deeper, the planet is solid and no cut shows.
 		double bottom = radius + lowest - 1;
 		try (ByteBufferBuilder buffer = new ByteBufferBuilder(1 << 20)) {
@@ -237,6 +255,56 @@ public final class PlanetView {
 			}
 		}
 		return out;
+	}
+
+	/** The texture, empty until the map comes. A shader pack binds it in every world, and the game would look for a file. */
+	public static DynamicTexture texture() {
+		DynamicTexture target = texture;
+		if (target == null) {
+			target = new DynamicTexture(PlanetMap.CELLS * SeamLayout.FACES.length, PlanetMap.CELLS + 1, true);
+			Minecraft.getInstance().getTextureManager().register(TEXTURE, target);
+			texture = target;
+		}
+		return target;
+	}
+
+	/** From the cells of the face only, without the cells past its edges. A small cube has fewer cells than texels. */
+	private static void fillTexture(SeamLayout layout, int[][] top, boolean[][] cellCold, int grid, int extra) {
+		int texels = PlanetMap.CELLS;
+		int cells = grid - 2 * extra;
+		DynamicTexture target = texture();
+		int radius = layout.radius;
+		int highest = Integer.MIN_VALUE;
+		for (int face = 0; face < SeamLayout.FACES.length; face++) {
+			int[] m = layout.rotation(face);
+			for (int i = 0; i < texels; i++) {
+				double u = -radius + 2.0 * radius * (i + 0.5) / texels;
+				for (int j = 0; j < texels; j++) {
+					double v = -radius + 2.0 * radius * (j + 0.5) / texels;
+					double[] c = {m[0] * u + m[1] * radius + m[2] * v, m[3] * u + m[4] * radius + m[5] * v, m[6] * u + m[7] * radius + m[8] * v};
+					int axis = Math.abs(c[0]) >= Math.abs(c[1]) && Math.abs(c[0]) >= Math.abs(c[2]) ? 0 : Math.abs(c[1]) >= Math.abs(c[2]) ? 1 : 2;
+					int x = (axis * 2 + (c[axis] < 0.0 ? 1 : 0)) * texels + texel(c[axis == 0 ? 1 : 0], radius);
+					int y = texel(c[axis == 2 ? 1 : 2], radius);
+					int cell = (i * cells / texels + extra) * grid + j * cells / texels + extra;
+					int height = top[face][cell];
+					highest = Math.max(highest, height);
+					target.getPixels().setPixelRGBA(x, y, packed(height, cellCold[face][cell]));
+				}
+			}
+		}
+		target.getPixels().setPixelRGBA(0, texels, packed(layout.edgeRounding(), false));
+		target.getPixels().setPixelRGBA(1, texels, packed(highest, false));
+		target.upload();
+	}
+
+	private static int texel(double along, int radius) {
+		return Mth.clamp((int) Math.floor((along + radius) / (2.0 * radius) * PlanetMap.CELLS), 0, PlanetMap.CELLS - 1);
+	}
+
+	/** The pixels of 1.21.1 are ABGR. */
+	private static int packed(int value, boolean cold) {
+		int stored = Mth.clamp(value + TEXTURE_OFFSET, 0, 0xFFFF);
+		return 0xFF000000 | (cold ? 0xFF : 0) << 16 | (stored >> 8) << 8 | stored & 0xFF;
 	}
 
 	private static int emit(BufferBuilder builder, int[] m, int color, double[]... points) {

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.IrisLink;
 import dev.cubism.client.render.CubeWeather;
 import dev.cubism.cube.SeamLayout;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ public abstract class WeatherEffectRendererMixin {
 		RenderSystem.disableCull();
 		RenderSystem.enableBlend();
 		RenderSystem.enableDepthTest();
-		RenderSystem.depthMask(Minecraft.useShaderTransparency());
+		RenderSystem.depthMask(Minecraft.useShaderTransparency() || SeamClient.IRIS && IrisLink.rainWritesDepth());
 		RenderSystem.setShader(GameRenderer::getParticleShader);
 		cubism$draw(RAIN_LOCATION, layout, rain, camera, 1.0F, radius, intensity);
 		cubism$draw(SNOW_LOCATION, layout, snow, camera, 0.8F, radius, intensity);

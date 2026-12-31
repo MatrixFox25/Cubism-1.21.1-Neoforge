@@ -1,10 +1,14 @@
 package dev.cubism.client.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.CubeShaderPatch;
+import dev.cubism.client.compat.iris.IrisFaceUniforms;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.time.CubeTime;
@@ -12,6 +16,7 @@ import java.util.Arrays;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -50,12 +55,14 @@ public final class CubeClouds {
 	/** The thickness of the clouds. */
 	private static final float HEIGHT = 4.0F;
 	private static final float ALPHA = 0.8F;
+	private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
 
 	/** The clouds of each face, as a mesh from the first cell of its grid. */
 	private static final @Nullable VertexBuffer[] LAYERS = new VertexBuffer[SeamLayout.FACES.length];
 	/** What the mesh of each layer shows, to rebuild it only when that changes. */
 	private static final long[] MESH_KEYS = new long[SeamLayout.FACES.length];
 	private static @Nullable CloudStatus builtStatus;
+	private static boolean builtForPack;
 	private static @Nullable ShaderInstance shader;
 
 	/** The cloud cells of the unrolled belt: rows along X from {@link #firstRow}, columns along the loop. */
@@ -94,8 +101,10 @@ public final class CubeClouds {
 			firstRow = -rows / 2;
 			Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
 		}
-		if (status != builtStatus) {
+		boolean pack = SeamClient.IRIS && CubeShaderPatch.packInUse();
+		if (status != builtStatus || pack != builtForPack) {
 			builtStatus = status;
+			builtForPack = pack;
 			Arrays.fill(MESH_KEYS, Long.MIN_VALUE);
 		}
 		int cameraFace = layout.regionOfX(Mth.floor(cameraPos.x));
@@ -129,8 +138,21 @@ public final class CubeClouds {
 		for (int pass = status == CloudStatus.FANCY ? 0 : 1; pass < 2; pass++) {
 			RenderType type = pass == 0 ? RenderType.cloudsDepthOnly() : RenderType.clouds();
 			type.setupRenderState();
+			if (pack) {
+				// The program of the pack takes the color from here, and the texture tells it where a cloud is.
+				RenderSystem.setShaderColor((float) color.x, (float) color.y, (float) color.z, 1.0F);
+				RenderSystem.setShaderTexture(0, WHITE);
+			}
 			for (int face = 0; face < LAYERS.length; face++) {
-				drawLayer(layout, face, cameraFace, offsets[face], turn, projection, cameraPos, clouds);
+				if (pack) {
+					drawLayerWithPack(layout, face, cameraFace, offsets[face], turn, projection, cameraPos);
+				} else {
+					drawLayer(layout, face, cameraFace, offsets[face], turn, projection, cameraPos, clouds);
+				}
+			}
+			if (pack) {
+				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+				IrisFaceUniforms.endFaces();
 			}
 			VertexBuffer.unbind();
 			type.clearRenderState();
@@ -145,13 +167,7 @@ public final class CubeClouds {
 		if (layer == null || layer.isInvalid()) {
 			return;
 		}
-		int[] toCamera = layout.motion(face, cameraFace);
-		Matrix4f rotation = new Matrix4f(
-			toCamera[0], toCamera[3], toCamera[6], 0,
-			toCamera[1], toCamera[4], toCamera[7], 0,
-			toCamera[2], toCamera[5], toCamera[8], 0,
-			0, 0, 0, 1
-		);
+		Matrix4f rotation = rotation(layout.motion(face, cameraFace));
 		int[] m = layout.rotation(face);
 		Matrix4f toCube = new Matrix4f();
 		for (int row = 0; row < 3; row++) {
@@ -166,6 +182,29 @@ public final class CubeClouds {
 		clouds.safeGetUniform("LayerOffset").set((float) offset[0], (float) offset[1], (float) offset[2]);
 		layer.bind();
 		layer.drawWithShader(new Matrix4f(turn).mul(rotation), projection, clouds);
+	}
+
+	private static Matrix4f rotation(int[] m) {
+		return new Matrix4f(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1);
+	}
+
+	/**
+	 * Iris lets the shader of these clouds write nothing, so a pack that asks for the clouds of vanilla draws them with its
+	 * own program. It does not cut a layer at the wedge of its face, and the layers overlap by a cell or two at the edges.
+	 */
+	private static void drawLayerWithPack(SeamLayout layout, int face, int cameraFace, double[] offset, Matrix4f turn, Matrix4f projection, Vec3 cameraPos) {
+		VertexBuffer layer = LAYERS[face];
+		ShaderInstance program = RenderSystem.getShader();
+		if (layer == null || layer.isInvalid() || program == null) {
+			return;
+		}
+		int[] toCamera = layout.motion(face, cameraFace);
+		Vec3 camera = SeamInteraction.move(layout.motion(cameraFace, face), cameraPos);
+		IrisFaceUniforms.beginFace(toCamera);
+		layer.bind();
+		layer.drawWithShader(new Matrix4f(turn).mul(rotation(toCamera)).translate(
+			(float) (offset[0] - (camera.x - layout.offsetX(face) - CENTER)), (float) (offset[1] - (camera.y - layout.centerY - CENTER)),
+			(float) (offset[2] - (camera.z - CENTER))), projection, program);
 	}
 
 	/**
@@ -220,7 +259,8 @@ public final class CubeClouds {
 	}
 
 	private static void buildMesh(int face, boolean[][] cloud, int size, CloudStatus status) {
-		BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
+			builtForPack ? DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL : DefaultVertexFormat.POSITION_COLOR);
 		boolean fancy = status == CloudStatus.FANCY;
 		for (int b = 0; b < size; b++) {
 			for (int a = 0; a < size; a++) {
@@ -229,22 +269,22 @@ public final class CubeClouds {
 				}
 				float x0 = a * CELL, x1 = x0 + CELL, z0 = b * CELL, z1 = z0 + CELL;
 				// The shades of vanilla for each side.
-				quad(builder, fancy ? 0.7F : 1.0F, x0, 0, z1, x1, 0, z1, x1, 0, z0, x0, 0, z0);
+				quad(builder, fancy ? 0.7F : 1.0F, 0, -1, 0, x0, 0, z1, x1, 0, z1, x1, 0, z0, x0, 0, z0);
 				if (!fancy) {
 					continue;
 				}
-				quad(builder, 1.0F, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x0, HEIGHT, z0);
+				quad(builder, 1.0F, 0, 1, 0, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x0, HEIGHT, z0);
 				if (!cloud[b + 1][a]) {
-					quad(builder, 0.9F, x0, 0, z1, x0, HEIGHT, z1, x0, HEIGHT, z0, x0, 0, z0);
+					quad(builder, 0.9F, -1, 0, 0, x0, 0, z1, x0, HEIGHT, z1, x0, HEIGHT, z0, x0, 0, z0);
 				}
 				if (!cloud[b + 1][a + 2]) {
-					quad(builder, 0.9F, x1, 0, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x1, 0, z0);
+					quad(builder, 0.9F, 1, 0, 0, x1, 0, z1, x1, HEIGHT, z1, x1, HEIGHT, z0, x1, 0, z0);
 				}
 				if (!cloud[b][a + 1]) {
-					quad(builder, 0.8F, x0, HEIGHT, z0, x1, HEIGHT, z0, x1, 0, z0, x0, 0, z0);
+					quad(builder, 0.8F, 0, 0, -1, x0, HEIGHT, z0, x1, HEIGHT, z0, x1, 0, z0, x0, 0, z0);
 				}
 				if (!cloud[b + 2][a + 1]) {
-					quad(builder, 0.8F, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, 0, z1, x0, 0, z1);
+					quad(builder, 0.8F, 0, 0, 1, x0, HEIGHT, z1, x1, HEIGHT, z1, x1, 0, z1, x0, 0, z1);
 				}
 			}
 		}
@@ -262,9 +302,13 @@ public final class CubeClouds {
 		}
 	}
 
-	private static void quad(BufferBuilder builder, float shade, float... p) {
+	private static void quad(BufferBuilder builder, float shade, float normalX, float normalY, float normalZ, float... p) {
 		for (int i = 0; i < 12; i += 3) {
-			builder.addVertex(p[i], p[i + 1], p[i + 2]).setColor(shade, shade, shade, ALPHA);
+			builder.addVertex(p[i], p[i + 1], p[i + 2]);
+			if (builtForPack) {
+				builder.setUv(0.5F, 0.5F).setNormal(normalX, normalY, normalZ);
+			}
+			builder.setColor(shade, shade, shade, ALPHA);
 		}
 	}
 
