@@ -1,14 +1,16 @@
 package dev.cubism.worldgen.structure;
 
-import net.minecraft.core.SectionPos;
-import net.minecraft.nbt.NbtOps;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.mixin.structure.ChunkGeneratorInvoker;
 import dev.cubism.mixin.structure.PoolElementStructurePieceAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -16,6 +18,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -30,7 +34,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -292,7 +295,7 @@ public final class FoldedStarts {
 			List<StructureStart> starts = new ArrayList<>();
 			for (Holder<StructureSet> set : state.possibleStructureSets()) {
 				StructureStart start = startOf(set, generator, registries, state, templates, heights, chunkX, chunkZ);
-				if (start != null && (start.getStructure().type() == StructureType.JIGSAW || start.getStructure().type() == StructureType.MINESHAFT
+				if (start != null && (StructureKinds.isJigsaw(start.getStructure()) || start.getStructure().type() == StructureType.MINESHAFT
 					|| start.getStructure().type() == StructureType.FORTRESS)) {
 					starts.add(start);
 				}
@@ -316,6 +319,10 @@ public final class FoldedStarts {
 		List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(set.value().structures());
 		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
 		random.setLargeFeatureSeed(state.getLevelSeed(), chunkX, chunkZ);
+		// Vanilla puts the start into the chunk. This one is thrown away.
+		ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+		ProtoChunk chunk = new ProtoChunk(pos, UpgradeData.EMPTY, heights, registries.registryOrThrow(Registries.BIOME), null);
+		StructureManager manager = new StructureManager(null, null, null);
 		int total = 0;
 		for (StructureSet.StructureSelectionEntry option : options) {
 			total += option.weight();
@@ -333,14 +340,11 @@ public final class FoldedStarts {
 				}
 			}
 			StructureSet.StructureSelectionEntry selected = options.get(index);
-			Structure structure = selected.structure().value();
-			Predicate<Holder<Biome>> validBiome = structure.biomes()::contains;
-			StructureStart start = structure.generate(
-				registries, generator, generator.getBiomeSource(), state.randomState(),
-				templates, state.getLevelSeed(), new ChunkPos(chunkX, chunkZ), 0, heights, validBiome
+			boolean generated = ((ChunkGeneratorInvoker) generator).cubism$tryGenerate(
+				selected, manager, registries, state.randomState(), templates, state.getLevelSeed(), chunk, pos, SectionPos.bottomOf(chunk)
 			);
-			if (start.isValid()) {
-				return start;
+			if (generated) {
+				return chunk.getStartForStructure(selected.structure().value());
 			}
 			options.remove(index);
 			total -= selected.weight();

@@ -361,3 +361,9 @@ cubism.compat.terrablender.mixins.json
 data/terrablender/tags/dimension_type/overworld_regions.json
 dev/cubism/compat/terrablender/*.java
 dev/cubism/compat/terrablender/mixin/LevelUtilsMixin.java
+# Phase 10: structures of other mods
+cubism.compat.moogs_structures.mixins.json
+cubism.compat.yungsapi.mixins.json
+dev/cubism/compat/moogs_structures/mixin/AssemblerMixin.java
+dev/cubism/compat/yungsapi/mixin/*.java
+dev/cubism/worldgen/structure/StructureKinds.java

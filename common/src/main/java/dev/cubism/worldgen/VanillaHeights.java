@@ -8,6 +8,8 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 /**
  * Heights for the overworld cube. Vanilla data places ores, carvers and structures with anchors for a column from -64 to
  * 319. On the cube each anchor resolves straight to storage: one above the bottom counts from the top of the core, and
@@ -22,6 +24,19 @@ public interface VanillaHeights {
 	@Nullable SeamLayout cubism$layout();
 
 	void cubism$setLayout(@Nullable SeamLayout layout);
+
+	/** Set while a structure measures its start height above the ground, which is no vanilla Y. */
+	ThreadLocal<Boolean> ABOVE_GROUND = ThreadLocal.withInitial(() -> false);
+
+	static <T> T aboveGround(Supplier<T> code) {
+		boolean before = ABOVE_GROUND.get();
+		ABOVE_GROUND.set(true);
+		try {
+			return code.get();
+		} finally {
+			ABOVE_GROUND.set(before);
+		}
+	}
 
 	static int toStorage(WorldGenerationContext context, int vanillaY) {
 		SeamLayout layout = ((VanillaHeights) context).cubism$layout();

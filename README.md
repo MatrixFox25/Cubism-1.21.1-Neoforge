@@ -10,8 +10,8 @@ This project is not made or supported by Coolpick. Report problems with it here,
 **Work in progress, a test build.** The six faces generate, blocks, redstone, fluids and light work across the edges, and
 entities and players cross them with their gravity. The client draws the next faces, the sky with its own time of day on
 each face, and the planet from space. The Customize screens, the mod settings, cube coordinates in commands and F3, and
-the extra item sources are ported. Sodium 0.8.12 or later, Lithium and Distant Horizons 3.5.0 or later work. So do Chunky
-and terrain mods, such as Terralith, Tectonic and Biomes O' Plenty. See
+the extra item sources are ported. Sodium 0.8.12 or later, Lithium and Distant Horizons 3.5.0 or later work. So do Chunky,
+terrain mods, such as Terralith, Tectonic and Biomes O' Plenty, and structure mods, such as those of YUNG. See
 [docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried.
 Support for other mods (Iris, Voxy, minimaps) is missing, and much is untested. See
 [docs/phase7-9-progress.md](docs/phase7-9-progress.md), [PORTING-PLAN.md](PORTING-PLAN.md) for

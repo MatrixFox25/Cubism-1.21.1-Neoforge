@@ -6,8 +6,11 @@ import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeDensityFunctions;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.CubeTerrain;
+import dev.cubism.worldgen.structure.StrongholdPositions;
+import dev.cubism.worldgen.structure.StructureKinds;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
@@ -15,22 +18,38 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseSettings;
 import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-/** How the cube takes the terrain and the dimensions of other mods, without any of them installed. */
+/** How the cube takes the terrain, the dimensions and the structures of other mods, without any of them installed. */
 @GameTestHolder("cubism")
 @PrefixGameTestTemplate(false)
 public final class TerrainTests {
@@ -99,5 +118,74 @@ public final class TerrainTests {
 		}
 		helper.assertTrue(varies, "the noise is the same everywhere");
 		helper.succeed();
+	}
+
+	/** A structure as mods write them: a type of their own that starts from a template pool. */
+	private static final class PoolStructure extends Structure {
+		private final Settings settings;
+
+		private record Settings(Holder<StructureTemplatePool> startPool, Optional<Heightmap.Types> projection) {}
+
+		PoolStructure(Settings settings) {
+			super(new StructureSettings(HolderSet.direct(), Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE));
+			this.settings = settings;
+		}
+
+		@Override
+		protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+			return Optional.empty();
+		}
+
+		@Override
+		public StructureType<?> type() {
+			return StructureType.IGLOO;
+		}
+	}
+
+	@GameTest(template = "empty")
+	public static void jigsawStructureOfModIsKnown(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		Holder<StructureTemplatePool> pool = registries.registryOrThrow(Registries.TEMPLATE_POOL).holders().findFirst().orElseThrow();
+		Structure onGround = new PoolStructure(new PoolStructure.Settings(pool, Optional.of(Heightmap.Types.WORLD_SURFACE_WG)));
+		Structure inGround = new PoolStructure(new PoolStructure.Settings(pool, Optional.empty()));
+		helper.assertTrue(StructureKinds.isJigsaw(onGround) && StructureKinds.isJigsaw(inGround), "a structure with a template pool is no jigsaw structure");
+		helper.assertTrue(StructureKinds.ground(onGround).equals(Optional.of(Heightmap.Types.WORLD_SURFACE_WG)), "the ground of the structure is not found");
+		helper.assertTrue(StructureKinds.ground(inGround).isEmpty(), "a structure without a heightmap has a ground");
+		for (Structure structure : registries.registryOrThrow(Registries.STRUCTURE)) {
+			if (registries.registryOrThrow(Registries.STRUCTURE).getKey(structure).getNamespace().equals("minecraft")) {
+				helper.assertTrue(StructureKinds.isJigsaw(structure) == (structure.type() == StructureType.JIGSAW), "wrong kind for " + structure);
+			}
+		}
+		helper.succeed();
+	}
+
+	/** Mods spread their strongholds over an endless world and keep them out of some biomes, and a small cube had none. */
+	@GameTest(template = "empty")
+	public static void strongholdOfModIsGuaranteed(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+		Holder<StructureSet> ofMod = spread(structures.getHolderOrThrow(BuiltinStructures.STRONGHOLD));
+		Holder<StructureSet> other = spread(structures.getHolderOrThrow(BuiltinStructures.MINESHAFT));
+		List<Holder<StructureSet>> placed = StrongholdPositions.place(List.of(ofMod, other));
+		helper.assertTrue(placed.get(0).value().placement() instanceof ConcentricRingsStructurePlacement, "the strongholds are still spread");
+		helper.assertTrue(placed.get(1) == other, "the placement of another structure changed");
+
+		SeamLayout layout = SeamLayout.of(level);
+		ChunkPos chunk = StrongholdPositions.positions(layout, level.getSeed()).getFirst();
+		helper.assertTrue(startsInNoBiome(level, BuiltinStructures.STRONGHOLD, chunk), "the biome keeps the stronghold away");
+		helper.assertTrue(!startsInNoBiome(level, BuiltinStructures.MINESHAFT, chunk), "another structure ignores the biome");
+		helper.succeed();
+	}
+
+	private static Holder<StructureSet> spread(Holder<Structure> structure) {
+		return Holder.direct(new StructureSet(structure, new RandomSpreadStructurePlacement(85, 50, RandomSpreadType.LINEAR, 1)));
+	}
+
+	private static boolean startsInNoBiome(ServerLevel level, ResourceKey<Structure> structure, ChunkPos chunk) {
+		var generator = level.getChunkSource().getGenerator();
+		return level.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(structure).findValidGenerationPoint(new Structure.GenerationContext(
+			level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(),
+			level.getSeed(), chunk, level, biome -> false
+		)).isPresent();
 	}
 }

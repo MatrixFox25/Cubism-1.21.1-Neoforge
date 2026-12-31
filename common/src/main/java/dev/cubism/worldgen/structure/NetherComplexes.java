@@ -1,20 +1,21 @@
 package dev.cubism.worldgen.structure;
 
-import net.minecraft.world.level.biome.Climate;
 import dev.cubism.cube.SeamLayout;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -47,14 +48,15 @@ public final class NetherComplexes {
 	public static List<Holder<StructureSet>> split(List<Holder<StructureSet>> sets, boolean keepVanilla) {
 		List<Holder<StructureSet>> result = new ArrayList<>(sets.size() + 2);
 		for (Holder<StructureSet> set : sets) {
-			if (!set.is(BuiltinStructureSets.NETHER_COMPLEXES) || keepVanilla) {
+			boolean ofMod = isFortressOfMod(set.value());
+			if (!set.is(BuiltinStructureSets.NETHER_COMPLEXES) && !ofMod || keepVanilla) {
 				result.add(set);
 			}
-			if (!set.is(BuiltinStructureSets.NETHER_COMPLEXES)) {
+			if (!set.is(BuiltinStructureSets.NETHER_COMPLEXES) && !ofMod) {
 				continue;
 			}
 			for (StructureSet.StructureSelectionEntry entry : set.value().structures()) {
-				int salt = entry.structure().is(BuiltinStructures.FORTRESS) ? FORTRESS_SALT : BASTION_SALT;
+				int salt = isFortress(entry.structure()) ? FORTRESS_SALT : BASTION_SALT;
 				// Count 0 keeps vanilla from searching for ring positions that are replaced anyway.
 				ConcentricRingsStructurePlacement placement = new ConcentricRingsStructurePlacement(
 					Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, salt, Optional.empty(), 0, 0, 0, HolderSet.empty()
@@ -69,7 +71,18 @@ public final class NetherComplexes {
 	public static boolean isComplex(StructureSet set) {
 		// Vanilla never places a fortress or a bastion by rings.
 		return set.structures().size() == 1 && set.placement() instanceof ConcentricRingsStructurePlacement
-			&& (set.structures().get(0).structure().is(BuiltinStructures.FORTRESS) || set.structures().get(0).structure().is(BuiltinStructures.BASTION_REMNANT));
+			&& (isFortress(set.structures().get(0).structure()) || set.structures().get(0).structure().is(BuiltinStructures.BASTION_REMNANT));
+	}
+
+	/** A mod can bring fortresses of its own and turn those of vanilla off. Then a small Nether needs the ones of the mod. */
+	private static boolean isFortressOfMod(StructureSet set) {
+		return set.structures().size() == 1 && set.placement() instanceof RandomSpreadStructurePlacement && isFortress(set.structures().get(0).structure());
+	}
+
+	/** A structure with blazes, which only a fortress has. */
+	private static boolean isFortress(Holder<Structure> structure) {
+		return structure.is(BuiltinStructures.FORTRESS) || structure.value().spawnOverrides().values().stream()
+			.anyMatch(spawns -> spawns.spawns().unwrap().stream().anyMatch(spawn -> spawn.type == EntityType.BLAZE));
 	}
 
 	/**
@@ -86,7 +99,7 @@ public final class NetherComplexes {
 		Collections.shuffle(faces, random);
 		int count = StrongholdPositions.smallCount(nether.overworldRadius() / 8);
 		Holder<Structure> structure = set.structures().get(0).structure();
-		boolean fortress = structure.is(BuiltinStructures.FORTRESS);
+		boolean fortress = isFortress(structure);
 		Predicate<ChunkPos> valid = chunk -> {
 			// Vanilla tests the biome at the middle of the start piece, which lies up to about 20 blocks from the corner
 			// of the chunk in a direction that the rotation of the piece decides.

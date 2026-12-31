@@ -163,3 +163,41 @@ A world with Terralith and YUNG's strongholds and fortresses was still a cube af
 - The End. It is not a cube, so Nullscape and other mods for the End need nothing from Cubism.
 - The biome sizes on the Customize screen: they know only the biomes that the screen lists.
 - Generators that replace the chunk generator of vanilla. They make no cube.
+
+## Structure mods
+
+Structures of data packs use the types of vanilla and need nothing. Many mods have a jigsaw structure type of their own.
+`StructureKinds` knows one by its fields: it holds the template pool that it starts from. Such a structure now stands on the
+ground, folds over an edge and keeps its rooms whole, like a village. The placers of YUNG's API and Moog's Structure Lib take
+the same rule as the one of vanilla by a compat mixin.
+
+Some mods replace strongholds or Nether fortresses, and turn those of vanilla off. They spread them over an endless world,
+and a small cube had none, so there was no way to the End. A cube now puts them where it guarantees those of vanilla. This
+holds for every structure that an eye of ender leads to, and for every Nether structure in which blazes spawn. A stronghold
+on a cube also generates in biomes that the mod leaves out.
+
+### Checked
+
+The starts of every structure set were made on cubes of 24 to 64 chunks, without an error, with these mods:
+
+- YUNG's Better Dungeons, Mineshafts, Nether Fortresses and Strongholds
+- Moog's Voyager Structures and When Dungeons Arise
+- ChoiceTheorem's Overhauled Village and Dungeons and Taverns
+- Towns and Towers, Explorify, Structory and Structory: Towers
+
+YUNG's Better Strongholds had a stronghold with its portal room for each of 40 seeds on a Tiny cube, and `/locate` found it,
+also with Terralith and after a restart. `/locate` found YUNG's fortress in the Nether.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Plithostitched
+```
+
+### Known limits
+
+- YUNG's Better Nether Fortresses writes its legs past Cubism. A leg that stands past the edge of the ground ends in the air
+  at the edge of its face, and does not go on to the next face as those of vanilla do.
+
+### Not checked
+
+- The buildings by eye. The runs count pieces and cut pieces, not how a building looks at an edge.
+- Large structures that are not made from template pools. They must fit on one face, so they are rare on a small cube.

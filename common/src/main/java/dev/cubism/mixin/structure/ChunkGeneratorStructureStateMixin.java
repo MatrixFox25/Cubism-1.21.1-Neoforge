@@ -34,7 +34,7 @@ public abstract class ChunkGeneratorStructureStateMixin {
 	private BiomeSource biomeSource;
 
 	@Unique
-	private volatile @Nullable List<Holder<StructureSet>> cubism$netherSets;
+	private volatile @Nullable List<Holder<StructureSet>> cubism$cubeSets;
 
 	@ModifyReturnValue(method = "generateRingPositions", at = @At("RETURN"))
 	private CompletableFuture<List<ChunkPos>> cubism$onePerFace(
@@ -46,23 +46,28 @@ public abstract class ChunkGeneratorStructureStateMixin {
 			return CompletableFuture.completedFuture(
 				NetherComplexes.positions(layout, state.getLevelSeed(), structureSet.value(), this.biomeSource, state.randomState().sampler()));
 		}
-		if (layout == null || !structureSet.is(BuiltinStructureSets.STRONGHOLDS)) {
+		if (layout == null || !structureSet.is(BuiltinStructureSets.STRONGHOLDS) && !StrongholdPositions.isStronghold(structureSet.value())) {
 			return rings;
 		}
 		return CompletableFuture.completedFuture(StrongholdPositions.positions(layout, state.getLevelSeed()));
 	}
 
-	/** The structure sets of a cube Nether, with fortresses and bastions placed per face, see {@link NetherComplexes}. */
+	/**
+	 * The structure sets of a cube: in the Nether with fortresses and bastions placed per face, see {@link NetherComplexes},
+	 * and in the overworld with the strongholds of mods where those of vanilla are.
+	 */
 	@ModifyReturnValue(method = "possibleStructureSets", at = @At("RETURN"))
-	private List<Holder<StructureSet>> cubism$netherComplexes(List<Holder<StructureSet>> sets) {
-		List<Holder<StructureSet>> split = this.cubism$netherSets;
+	private List<Holder<StructureSet>> cubism$placePerFace(List<Holder<StructureSet>> sets) {
+		List<Holder<StructureSet>> split = this.cubism$cubeSets;
 		if (split == null) {
 			SeamLayout layout = StructureMargins.layout((ChunkGeneratorStructureState) (Object) this);
-			if (layout == null || !layout.nether) {
+			if (layout == null) {
 				return sets;
 			}
-			split = NetherComplexes.split(sets, StrongholdPositions.count(layout.overworldRadius() / 8) > StrongholdPositions.smallCount(layout.overworldRadius() / 8));
-			this.cubism$netherSets = split;
+			split = layout.nether
+				? NetherComplexes.split(sets, StrongholdPositions.count(layout.overworldRadius() / 8) > StrongholdPositions.smallCount(layout.overworldRadius() / 8))
+				: StrongholdPositions.place(sets);
+			this.cubism$cubeSets = split;
 		}
 		return split;
 	}

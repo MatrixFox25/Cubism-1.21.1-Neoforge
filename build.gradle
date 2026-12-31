@@ -59,6 +59,8 @@ subprojects {
 		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
 		compileOnly "maven.modrinth:tectonic:${tectonic_version}"
 		compileOnly "maven.modrinth:terrablender:${terrablender_version}"
+		compileOnly "maven.modrinth:yungs-api:${yungs_api_version}"
+		compileOnly "maven.modrinth:moogs-structure-lib:${moogs_structure_lib_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

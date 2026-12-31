@@ -10,7 +10,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,6 +51,36 @@ public final class WholeRooms {
 		// In the Nether each piece folds at its own height (see FoldedStarts#copy).
 		int hinge = layout.hingeDepth((layout.nether ? placed : first).getCenter().getY());
 		return hinge != 0 && isRoom(element, placed) && !onOneFace(layout, placed, hinge);
+	}
+
+	/**
+	 * The start without the pieces that {@link #refusesChild} refuses, and without those that only hung on them. For the
+	 * structures of mods whose placer does not ask. Mostly the start is returned as it is.
+	 */
+	public static StructureStart withoutSplitPieces(SeamLayout layout, StructureStart start, StructureTemplateManager templates) {
+		List<StructurePiece> pieces = start.getPieces();
+		BoundingBox first = pieces.getFirst().getBoundingBox();
+		List<StructurePiece> left = new ArrayList<>();
+		for (StructurePiece piece : pieces.subList(1, pieces.size())) {
+			if (piece instanceof PoolElementStructurePiece pool) {
+				BoundingBox template = pool.getElement().getBoundingBox(templates, pool.getPosition(), pool.getRotation());
+				if (refusesChild(layout, pool.getElement(), pool.getBoundingBox(), template, first)) {
+					continue;
+				}
+			}
+			left.add(piece);
+		}
+		if (left.size() == pieces.size() - 1) {
+			return start;
+		}
+		List<StructurePiece> kept = new ArrayList<>(List.of(pieces.getFirst()));
+		for (int i = 0; i < kept.size(); i++) {
+			BoundingBox near = kept.get(i).getBoundingBox().inflatedBy(1);
+			left.removeIf(piece -> piece.getBoundingBox().intersects(near) && kept.add(piece));
+		}
+		// The order of the pieces is the order in which they are built.
+		List<StructurePiece> ordered = pieces.stream().filter(kept::contains).toList();
+		return new StructureStart(start.getStructure(), start.getChunkPos(), start.getReferences(), new PiecesContainer(ordered));
 	}
 
 	/**

@@ -74,7 +74,7 @@ public final class StructureMargins {
 
 	public static int of(Holder<Structure> structure) {
 		StructureType<?> type = structure.value().type();
-		if (type == StructureType.JIGSAW || type == StructureType.MINESHAFT || type == StructureType.FORTRESS || type == StructureType.STRONGHOLD
+		if (StructureKinds.isJigsaw(structure.value()) || type == StructureType.MINESHAFT || type == StructureType.FORTRESS || type == StructureType.STRONGHOLD
 			|| type == StructureType.BURIED_TREASURE) {
 			return NONE;
 		}

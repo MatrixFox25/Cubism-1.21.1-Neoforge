@@ -6,11 +6,14 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.worldgen.VanillaHeights;
+import dev.cubism.worldgen.structure.StructureKinds;
 import dev.cubism.worldgen.structure.StructureMargins;
 import dev.cubism.worldgen.structure.WholeRooms;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -27,10 +30,12 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.List;
 import java.util.Optional;
@@ -64,7 +69,7 @@ public abstract class StructureMixin {
 			return null;
 		}
 		int dy = 0;
-		Optional<Heightmap.Types> heightmap = structure instanceof JigsawStructureAccessor jigsaw ? jigsaw.cubism$projectStartToHeightmap() : Optional.empty();
+		Optional<Heightmap.Types> heightmap = StructureKinds.ground(structure);
 		if (heightmap.isPresent()) {
 			// The start piece stood on the ground at its own center, as JigsawPlacement measures it.
 			BoundingBox first = start.getPieces().getFirst().getBoundingBox();
@@ -90,6 +95,43 @@ public abstract class StructureMixin {
 			return Integer.MAX_VALUE;
 		}
 		return max > inner ? inner - max : min < -inner ? -inner - min : 0;
+	}
+
+	/**
+	 * The jigsaw structures of mods come through code of their own. Their start height above the ground must not take the
+	 * stretch of the layers (JigsawStructureMixin does the same for vanilla), and pieces that the fold would cut are left out.
+	 */
+	@Unique
+	private static Operation<StructureStart> cubism$jigsawOfMod(
+		SeamLayout layout, Structure structure, StructureTemplateManager templates, Operation<StructureStart> original
+	) {
+		if (!StructureKinds.isJigsaw(structure)) {
+			return original;
+		}
+		boolean ground = StructureKinds.ground(structure).isPresent();
+		return args -> {
+			StructureStart start = ground ? VanillaHeights.aboveGround(() -> original.call(args)) : original.call(args);
+			return start.isValid() ? WholeRooms.withoutSplitPieces(layout, start, templates) : start;
+		};
+	}
+
+	/** The structures that a finite cube guarantees generate in every biome. The search of /locate tests the biome here too. */
+	@ModifyVariable(method = "findValidGenerationPoint", at = @At("HEAD"), argsOnly = true)
+	private Structure.GenerationContext cubism$guaranteedInAnyBiome(Structure.GenerationContext context) {
+		SeamLayout layout = SeamLayout.of(context.chunkGenerator());
+		if (layout == null) {
+			return context;
+		}
+		Holder<Structure> structure = context.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder((Structure) (Object) this);
+		// The faces of some seeds are all basalt deltas. A small cube has one stronghold, and the End needs it, but those of
+		// mods leave out biomes such as the oceans.
+		if (!(layout.nether ? structure.is(BuiltinStructures.BASTION_REMNANT) : structure.is(StructureTags.EYE_OF_ENDER_LOCATED))) {
+			return context;
+		}
+		return new Structure.GenerationContext(
+			context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.randomState(), context.structureTemplateManager(),
+			context.random(), context.seed(), context.chunkPos(), context.heightAccessor(), biome -> true
+		);
 	}
 
 	@ModifyReturnValue(method = "findValidGenerationPoint", at = @At("RETURN"))
@@ -122,16 +164,15 @@ public abstract class StructureMixin {
 	) {
 		SeamLayout layout = SeamLayout.of(chunkGenerator);
 		Holder<Structure> selected = registryAccess.registryOrThrow(Registries.STRUCTURE).wrapAsHolder((Structure) (Object) this);
-		if (layout != null && layout.nether && selected.is(BuiltinStructures.BASTION_REMNANT)) {
-			// The bastions of a finite Nether are guaranteed, and the faces of some seeds are all basalt deltas.
-			validBiome = biome -> true;
+		if (layout != null && !(selected.value() instanceof JigsawStructure)) {
+			original = cubism$jigsawOfMod(layout, selected.value(), templates, original);
 		}
 		StructureStart start = original.call(
 			registryAccess, chunkGenerator, biomeSource, randomState, templates, seed, chunk, references, heightAccessor, validBiome);
 		if (!start.isValid() || layout == null) {
 			return start;
 		}
-		boolean jigsaw = !layout.nether && selected.value().type() == StructureType.JIGSAW && !selected.is(BuiltinStructures.ANCIENT_CITY);
+		boolean jigsaw = !layout.nether && StructureKinds.isJigsaw(selected.value()) && !selected.is(BuiltinStructures.ANCIENT_CITY);
 		if (jigsaw) {
 			// Jigsaw placement has no margin, so a start can lie past the square of its face. Only starts in the square
 			// fold onto the next face (see FoldedStarts), so such a structure showed as the slice that lies in its own

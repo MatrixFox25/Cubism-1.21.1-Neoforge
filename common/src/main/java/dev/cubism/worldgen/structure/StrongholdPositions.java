@@ -1,12 +1,20 @@
 package dev.cubism.worldgen.structure;
 
 import dev.cubism.cube.SeamLayout;
-
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Vec3i;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -29,6 +37,7 @@ public final class StrongholdPositions {
 	/** The largest reach of a stronghold from its start, in blocks, and the least depth that vanilla gives it. */
 	private static final int REACH = 64;
 	private static final int LEAST_DEPTH = 11;
+	private static final int MOD_SALT = 30084234;
 
 	private StrongholdPositions() {
 	}
@@ -44,6 +53,29 @@ public final class StrongholdPositions {
 		double width = diameterChunks * 16.0;
 		int byArea = (int) Math.min(MAX_STRONGHOLDS, Math.round(6.0 * width * width / AREA_PER_STRONGHOLD));
 		return Math.max(smallCount(diameterChunks), byArea);
+	}
+
+	/**
+	 * The structure sets with the strongholds of a mod on the positions of a cube. A mod spreads its strongholds over a
+	 * world without an end, or puts them on rings of its own, and a small cube got none. A set of concentric rings takes
+	 * the {@link #positions}.
+	 */
+	public static List<Holder<StructureSet>> place(List<Holder<StructureSet>> sets) {
+		List<Holder<StructureSet>> result = new ArrayList<>(sets.size());
+		for (Holder<StructureSet> set : sets) {
+			boolean ofMod = !set.is(BuiltinStructureSets.STRONGHOLDS) && !(set.value().placement() instanceof ConcentricRingsStructurePlacement)
+				&& isStronghold(set.value());
+			// Count 0 keeps vanilla from searching for ring positions that are replaced anyway.
+			result.add(!ofMod ? set : Holder.direct(new StructureSet(set.value().structures(), new ConcentricRingsStructurePlacement(
+				Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, MOD_SALT, Optional.empty(), 0, 0, 0, HolderSet.empty()
+			))));
+		}
+		return result;
+	}
+
+	/** Whether an eye of ender leads to every structure of the set. */
+	public static boolean isStronghold(StructureSet set) {
+		return !set.structures().isEmpty() && set.structures().stream().allMatch(entry -> entry.structure().is(StructureTags.EYE_OF_ENDER_LOCATED));
 	}
 
 	public static List<ChunkPos> positions(SeamLayout layout, long seed) {
