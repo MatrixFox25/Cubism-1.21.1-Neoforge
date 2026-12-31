@@ -112,7 +112,7 @@ compares the heights on both sides of an edge of each face. No structure of a ne
 - Hoodoo and iceberg tapering at the wedge walls (`MaterialSystemMixin`). Cosmetic.
 - `LegLanding`, which settles structure supports on the ground across a seam. Ported in Phase 6.
 - Structure maps, biome maps and the loading screen. Phase 9.
-- Tectonic support.
+- Tectonic support. Ported in Phase 10, see [phase10-compat.md](phase10-compat.md).
 
 ## Not checked
 

@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseRouter;
@@ -33,7 +34,9 @@ import java.util.Map;
  * The 2D caches of vanilla go by x and z, and a value on the cube depends on all three coordinates. In their place,
  * {@link SurfaceCache} goes by the point of the cube surface.
  * <p>
- * Not ported from upstream: the edge land bias, which is off there, and the Tectonic noise.
+ * The functions of other mods go through {@link PlacedFunction}.
+ * <p>
+ * Not ported from upstream: the edge land bias, which is off there.
  */
 public final class CubeDensityFunctions {
 	/** A noise that is stretched along Y is read in the face frame, and mixed with the next face this close to a diagonal. */
@@ -57,8 +60,13 @@ public final class CubeDensityFunctions {
 		);
 	}
 
+	/** What puts the functions that a mod reads outside the router, such as those that pick its biomes, on the cube. */
+	public static DensityFunction.Visitor visitor(SeamLayout layout, CubeSettings settings, long seed) {
+		return new Rewrite(layout, settings, seed);
+	}
+
 	/** {@code mapAll} visits the children of a node first, so each case here gets rewritten children. */
-	private static final class Rewrite implements DensityFunction.Visitor {
+	private static final class Rewrite implements PlacedFunction.CubeVisitor, PlacedFunction.Placer {
 		private final SeamLayout layout;
 		/** See {@code SeamDensity} upstream: the climate of the small Nether is read halfway up its cave. */
 		private final int surfaceNoiseRadius;
@@ -102,23 +110,68 @@ public final class CubeDensityFunctions {
 				? function : new SurfaceCache(function, this.layout, this.surfaceNoiseRadius);
 		}
 
+		@Override
+		public DensityFunction surfaceNoise(
+			PlacedFunction.Noise noise, double scale, double shiftScale, DensityFunction shiftX, @Nullable DensityFunction shiftY, DensityFunction shiftZ,
+			double min, double max
+		) {
+			DensityFunction y = this.shiftY(shiftX, shiftY == null ? DensityFunctions.zero() : shiftY);
+			return new PlacedNoise(noise, scale, shiftScale, shiftX, y, shiftZ, min, max, this.layout, this.surfaceNoiseRadius);
+		}
+
+		@Override
+		public boolean isAlongSurface(DensityFunction function) {
+			return alongSurface(function);
+		}
+
+		@Override
+		public DensityFunction atSurface(DensityFunction function) {
+			return new AtSurface(function, this.layout, this.surfaceNoiseRadius);
+		}
+
+		@Override
+		public DensityFunction atCube(DensityFunction function) {
+			return new ToCube(function, this.layout);
+		}
+
+		@Override
+		public DensityFunction inFaces(DensityFunction function) {
+			return new FaceBlend(function, this.layout);
+		}
+
+		@Override
+		public DensityFunction fromCube(DensityFunction function) {
+			return new FromCube(function, this.layout);
+		}
+
+		@Override
+		public DensityFunction height() {
+			int limit = DimensionType.MAX_Y;
+			return new RadialGradient(-limit, limit, -limit, limit, this.layout, false);
+		}
+
+		/** Vanilla shifts 2D noise along X and Z only. On the cube all three axes need a shift. */
+		private DensityFunction shiftY(DensityFunction shiftX, DensityFunction shiftY) {
+			DensityFunction input = shiftX instanceof SurfaceCache cache ? cache.input : shiftX;
+			return input instanceof Shift x ? this.cached(new Shift(x.noise(), Direction.Axis.Y, this.layout, this.surfaceNoiseRadius)) : shiftY;
+		}
+
 		private DensityFunction rewrite(DensityFunction function) {
 			return switch (function) {
+				case PlacedFunction placed -> placed.cubism$onCube(this);
 				case DensityFunctions.HolderHolder holder -> holder.function().value();
 				case DensityFunctions.Marker marker when marker.type() == DensityFunctions.Marker.Type.FlatCache
 					|| marker.type() == DensityFunctions.Marker.Type.Cache2D -> this.cached(marker.wrapped());
 				case DensityFunctions.ShiftA shift -> new Shift(shift.offsetNoise(), Direction.Axis.X, this.layout, this.surfaceNoiseRadius);
 				case DensityFunctions.ShiftB shift -> new Shift(shift.offsetNoise(), Direction.Axis.Z, this.layout, this.surfaceNoiseRadius);
 				case DensityFunctions.ShiftedNoise noise when noise.yScale() == 0.0 -> {
-					// Vanilla shifts 2D noise along X and Z only. On the cube all three axes need a shift.
-					DensityFunction shiftX = noise.shiftX() instanceof SurfaceCache cache ? cache.input : noise.shiftX();
-					DensityFunction shiftY = shiftX instanceof Shift x
-						? this.cached(new Shift(x.noise(), Direction.Axis.Y, this.layout, this.surfaceNoiseRadius))
-						: noise.shiftY();
-					SurfaceNoise surface = new SurfaceNoise(noise.noise(), noise.xzScale(), noise.shiftX(), shiftY, noise.shiftZ(), this.layout, this.surfaceNoiseRadius);
+					SurfaceNoise surface = new SurfaceNoise(
+						noise.noise(), noise.xzScale(), noise.shiftX(), this.shiftY(noise.shiftX(), noise.shiftY()), noise.shiftZ(), this.layout, this.surfaceNoiseRadius
+					);
 					yield this.withOptions(noise.noise(), surface);
 				}
-				case DensityFunctions.ShiftedNoise noise -> throw new IllegalStateException("Cubism cannot put a 3D shifted noise on the cube: " + noise);
+				// The shifts read the storage position, so this noise must too.
+				case DensityFunctions.ShiftedNoise noise -> new FaceBlend(noise, this.layout);
 				case DensityFunctions.Noise noise when noise.yScale() == 0.0 -> new SurfaceNoise(
 					noise.noise(), noise.xzScale(), DensityFunctions.zero(), DensityFunctions.zero(), DensityFunctions.zero(),
 					this.layout, this.surfaceNoiseRadius
@@ -153,6 +206,8 @@ public final class CubeDensityFunctions {
 		function.mapAll(node -> {
 			along[0] &= switch (node) {
 				case SurfaceNoise noise -> true;
+				case PlacedNoise noise -> true;
+				case AtSurface surface -> true;
 				case Shift shift -> true;
 				case Land land -> true;
 				case SurfaceCache cache -> true;
@@ -415,6 +470,82 @@ public final class CubeDensityFunctions {
 		@Override
 		public double maxValue() {
 			return this.noise.maxValue();
+		}
+	}
+
+	/** {@link SurfaceNoise} with the noise of another mod. */
+	private record PlacedNoise(
+		PlacedFunction.Noise noise, double scale, double shiftScale, DensityFunction shiftX, DensityFunction shiftY, DensityFunction shiftZ,
+		double minValue, double maxValue, SeamLayout layout, int radius
+	) implements CubeNode {
+		@Override
+		public double compute(FunctionContext context) {
+			double[] surface = surfacePoint(this.layout, this.radius, context);
+			return this.noise.cubism$sample(
+				surface[0] * this.scale + this.shiftX.compute(context) * this.shiftScale,
+				surface[1] * this.scale + this.shiftY.compute(context) * this.shiftScale,
+				surface[2] * this.scale + this.shiftZ.compute(context) * this.shiftScale
+			);
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(new PlacedNoise(
+				this.noise, this.scale, this.shiftScale, this.shiftX.mapAll(visitor), this.shiftY.mapAll(visitor), this.shiftZ.mapAll(visitor),
+				this.minValue, this.maxValue, this.layout, this.radius
+			));
+		}
+	}
+
+	/** See {@link PlacedFunction.Placer#atSurface}. */
+	private record AtSurface(DensityFunction input, SeamLayout layout, int radius) implements CubeNode {
+		@Override
+		public double compute(FunctionContext context) {
+			double[] surface = surfacePoint(this.layout, this.radius, context);
+			return this.input.compute(new SinglePointContext(
+				Mth.floor(surface[0]), Mth.floor(surface[1]) + this.layout.centerY, Mth.floor(surface[2])
+			));
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(new AtSurface(this.input.mapAll(visitor), this.layout, this.radius));
+		}
+
+		@Override
+		public double minValue() {
+			return this.input.minValue();
+		}
+
+		@Override
+		public double maxValue() {
+			return this.input.maxValue();
+		}
+	}
+
+	/** See {@link PlacedFunction.Placer#fromCube}. */
+	private record FromCube(DensityFunction input, SeamLayout layout) implements CubeNode {
+		@Override
+		public double compute(FunctionContext context) {
+			int face = this.layout.ownerFace(context.blockX(), context.blockY(), context.blockZ());
+			int[] storage = new int[3];
+			this.layout.toStorage(face, context.blockX(), context.blockY(), context.blockZ(), storage);
+			return this.input.compute(new SinglePointContext(storage[0], storage[1], storage[2]));
+		}
+
+		@Override
+		public DensityFunction mapAll(Visitor visitor) {
+			return visitor.apply(new FromCube(this.input.mapAll(visitor), this.layout));
+		}
+
+		@Override
+		public double minValue() {
+			return this.input.minValue();
+		}
+
+		@Override
+		public double maxValue() {
+			return this.input.maxValue();
 		}
 	}
 

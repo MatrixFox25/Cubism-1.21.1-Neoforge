@@ -343,3 +343,21 @@ cubism.compat.chunky.neoforge.mixins.json
 dev/cubism/compat/chunky/*.java
 dev/cubism/compat/chunky/mixin/SelectionBuilderMixin.java
 dev/cubism/neoforge/compat/chunky/mixin/NeoForgeWorldMixin.java
+# Phase 10: terrain of other mods
+dev/cubism/worldgen/CubeTerrain.java
+dev/cubism/mixin/worldgen/NoiseGeneratorSettingsMixin.java
+dev/cubism/mixin/worldgen/RegistryDataLoaderMixin.java
+dev/cubism/mixin/worldgen/WorldDimensionsMixin.java
+dev/cubism/worldgen/PlacedFunction.java
+dev/cubism/neoforge/test/TerrainTests.java
+# Phase 10: Lithostitched and Tectonic
+cubism.compat.lithostitched.mixins.json
+cubism.compat.tectonic.mixins.json
+dev/cubism/compat/lithostitched/*.java
+dev/cubism/compat/lithostitched/mixin/*.java
+dev/cubism/compat/tectonic/mixin/ConfigNoiseMixin.java
+# Phase 10: TerraBlender
+cubism.compat.terrablender.mixins.json
+data/terrablender/tags/dimension_type/overworld_regions.json
+dev/cubism/compat/terrablender/*.java
+dev/cubism/compat/terrablender/mixin/LevelUtilsMixin.java

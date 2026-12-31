@@ -81,10 +81,10 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 	dependsOn 'deleteGameTestWorld'
 }
 
-// -Psodium, -Pdistanthorizons, -Plithium and -Pchunky run the client test and the game tests with that mod.
+// -Psodium, -Pdistanthorizons, -Plithium, -Pchunky and -Plithostitched run the client test and the game tests with that mod.
 // A mod loads only from the mods folder, as players install it. Distant Horizons does not start on the server of the game
 // tests, with or without Cubism.
-['sodium', 'distanthorizons', 'lithium', 'chunky'].each { mod ->
+['sodium', 'distanthorizons', 'lithium', 'chunky', 'lithostitched'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (mod != 'distanthorizons') {

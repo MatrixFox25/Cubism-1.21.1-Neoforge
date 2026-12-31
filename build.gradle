@@ -43,6 +43,9 @@ subprojects {
 		chunky {
 			transitive = false
 		}
+		lithostitched {
+			transitive = false
+		}
 	}
 
 	dependencies {
@@ -50,8 +53,12 @@ subprojects {
 		distanthorizons "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		lithium "maven.modrinth:lithium:${lithium_version}"
 		chunky "maven.modrinth:chunky:${chunky_version}"
+		lithostitched "maven.modrinth:lithostitched:${lithostitched_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
+		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
+		compileOnly "maven.modrinth:tectonic:${tectonic_version}"
+		compileOnly "maven.modrinth:terrablender:${terrablender_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

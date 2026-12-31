@@ -65,7 +65,7 @@ public final class SeamLayout {
 
 	/** Below the floor of the Nether, the vanilla heights of its gradients go on one block per block of depth. */
 	private static final int NETHER_DEPTH_SPAN = 128;
-	/** Height of the Nether cave, from its floor to the top of its bedrock roof, as in vanilla. */
+	/** Height of the Nether cave of vanilla, from its floor to the top of its bedrock roof. */
 	private static final int NETHER_CAVE_HEIGHT = 128;
 	/** How much smaller than the overworld face the Nether face is at its lava sea, see {@link #nether}. */
 	private static final int NETHER_SCALE = 2;
@@ -116,18 +116,19 @@ public final class SeamLayout {
 			CubePlanetMath.BUILD_TOP_Y - CubePlanetMath.TOP_SURFACE_Y,
 			CubePlanetMath.getInnerBedrockRadius(diameterChunks, coreDepth), deepslateDepth, edgeRounding, false
 		);
-		this.shape = new Shape(diameterChunks, edgeRounding, deepslateDepth, coreDepth, false);
+		this.shape = new Shape(diameterChunks, edgeRounding, deepslateDepth, coreDepth, 0);
 	}
 
 	/**
 	 * What a client needs to build the same layout as the server: the size, rounding and layers of an overworld cube,
-	 * and whether the layout is the Nether made from that cube. The land and flat settings only shape generation.
+	 * and the height of the cave when the layout is the Nether made from that cube, or 0. The land and flat settings only
+	 * shape generation.
 	 */
-	public record Shape(int diameterChunks, int edgeRounding, int deepslateDepth, int coreDepth, boolean nether) {}
+	public record Shape(int diameterChunks, int edgeRounding, int deepslateDepth, int coreDepth, int netherHeight) {}
 
 	public static SeamLayout of(Shape shape) {
 		SeamLayout cube = new SeamLayout(shape.diameterChunks(), shape.edgeRounding(), shape.deepslateDepth(), shape.coreDepth());
-		return shape.nether() ? nether(cube) : cube;
+		return shape.netherHeight() > 0 ? nether(cube, shape.netherHeight()) : cube;
 	}
 
 	public Shape shape() {
@@ -161,17 +162,22 @@ public final class SeamLayout {
 		this.gravity = new CubeGravity(this);
 	}
 
+	/** The Nether of a cube world with the cave of vanilla. */
+	public static SeamLayout nether(SeamLayout overworld) {
+		return nether(overworld, NETHER_CAVE_HEIGHT);
+	}
+
 	/**
-	 * The Nether of a cube world: a netherrack core whose faces carry the vanilla Nether cave, from the floor at storage
-	 * Y 0 to the roof at 128. Portals map a position on a face to half its distance from the face center, so the core
+	 * The Nether of a cube world: a netherrack core whose faces carry the Nether cave, from the floor at storage Y 0 to
+	 * the roof at {@code caveHeight}, which is 128 in vanilla. Portals map a position on a face to half its distance from the face center, so the core
 	 * is sized for the Nether face at the lava sea to be half as wide as the overworld face.
 	 */
-	public static SeamLayout nether(SeamLayout overworld) {
+	public static SeamLayout nether(SeamLayout overworld, int caveHeight) {
 		int radius = Math.max(MIN_NETHER_RADIUS, overworld.radius / NETHER_SCALE - NETHER_LAVA_LEVEL);
-		SeamLayout nether = new SeamLayout(radius, 0, NETHER_CAVE_HEIGHT, Math.max(1, radius - NETHER_DEPTH_SPAN), NETHER_DEPTH_SPAN / 2, CubePlanetMath.MIN_EDGE_ROUNDING, true);
+		SeamLayout nether = new SeamLayout(radius, 0, caveHeight, Math.max(1, radius - NETHER_DEPTH_SPAN), NETHER_DEPTH_SPAN / 2, CubePlanetMath.MIN_EDGE_ROUNDING, true);
 		nether.overworldRadius = overworld.radius;
 		Shape cube = overworld.shape;
-		nether.shape = new Shape(cube.diameterChunks(), cube.edgeRounding(), cube.deepslateDepth(), cube.coreDepth(), true);
+		nether.shape = new Shape(cube.diameterChunks(), cube.edgeRounding(), cube.deepslateDepth(), cube.coreDepth(), caveHeight);
 		return nether;
 	}
 

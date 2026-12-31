@@ -543,7 +543,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/compat/lithostitched/mixin/StructurePoolGeneratorMixin.java` | compat | todo | (2 compile errors) |
+| `common/src/main/java/dev/cubism/compat/lithostitched/mixin/StructurePoolGeneratorMixin.java` | compat | ported | The class has another package on 1.21.1. |
 
 ### main: compat/server_replay/mixin
 
@@ -844,7 +844,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. Tectonic missing. |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. The generation floor is missing. |
 | `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
@@ -1054,7 +1054,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/resources/cubism.compat.xaeroworldmap.mixins.json` | later | todo |  |
 | `common/src/main/resources/cubism.compat.chunky.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.distanthorizons.mixins.json` | compat | ported |  |
-| `common/src/main/resources/cubism.compat.lithostitched.mixins.json` | compat | todo |  |
+| `common/src/main/resources/cubism.compat.lithostitched.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.server_replay.mixins.json` | later | todo |  |
 | `common/src/main/resources/cubism.compat.voicechat.mixins.json` | later | todo |  |
 | `common/src/main/resources/cubism.compat.voxyworldgenv3.mixins.json` | later | todo |  |

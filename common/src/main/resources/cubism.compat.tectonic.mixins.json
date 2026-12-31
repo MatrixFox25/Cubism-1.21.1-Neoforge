@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.compat.tectonic.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ConfigNoiseMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -2,8 +2,14 @@
 	"required": false,
 	"package": "dev.cubism.compat.lithostitched.mixin",
 	"plugin": "dev.cubism.compat.CompatMixinPlugin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AxisDensityFunctionMixin",
+		"CellularDensityFunctionMixin",
+		"FastNoiseDensityFunctionMixin",
+		"InjectorBiomeSourceMixin",
+		"RegionManagerAccessor",
+		"ShiftDensityFunctionMixin",
 		"StructurePoolGeneratorMixin"
 	],
 	"injectors": {

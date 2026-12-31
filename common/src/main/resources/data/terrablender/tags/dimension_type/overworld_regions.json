@@ -1,0 +1,12 @@
+{
+	"values": [
+		"cubism:cube_overworld",
+		"cubism:cube_overworld_128",
+		"cubism:cube_overworld_192",
+		"cubism:cube_overworld_256",
+		"cubism:cube_overworld_320",
+		"cubism:cube_overworld_384",
+		"cubism:cube_overworld_448",
+		"cubism:cube_overworld_512"
+	]
+}

@@ -9,7 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -44,6 +46,8 @@ public final class CubeClimate {
 	private static final long SURFACE_DEEP_DEPTH = Climate.quantizeCoord(1.0F);
 
 	private final Climate.ParameterList<Holder<Biome>> all;
+	/** What picks the biome before the rules. */
+	private final Finder finder;
 	private final SeamLayout layout;
 	private final boolean poles;
 	private final boolean flat;
@@ -52,8 +56,9 @@ public final class CubeClimate {
 	private final Map<Holder<Biome>, Water> water = new HashMap<>();
 	private final Set<Holder<Biome>> caves = new HashSet<>();
 
-	private CubeClimate(Climate.ParameterList<Holder<Biome>> all, SeamLayout layout, CubeSettings settings) {
+	private CubeClimate(Climate.ParameterList<Holder<Biome>> all, @Nullable Finder finder, SeamLayout layout, CubeSettings settings) {
 		this.all = all;
+		this.finder = finder != null ? finder : (target, x, y, z) -> all.findValue(target);
 		this.layout = layout;
 		this.poles = settings.climate() == CubeSettings.ClimateMode.POLES;
 		this.flat = settings.flat().isPresent();
@@ -75,10 +80,15 @@ public final class CubeClimate {
 
 	/** The rules of the settings, or null when the cube picks its biomes as vanilla does. */
 	public static @Nullable CubeClimate of(CubeSettings settings, Climate.ParameterList<Holder<Biome>> biomes, SeamLayout layout) {
-		if (settings.climate() == CubeSettings.ClimateMode.EVEN && settings.faceBiomes().values().stream().allMatch(List::isEmpty)) {
+		return of(settings, biomes, null, layout);
+	}
+
+	/** The same for a biome source with a {@link Finder} of its own, or null. */
+	public static @Nullable CubeClimate of(CubeSettings settings, Climate.ParameterList<Holder<Biome>> biomes, @Nullable Finder finder, SeamLayout layout) {
+		if (finder == null && settings.climate() == CubeSettings.ClimateMode.EVEN && settings.faceBiomes().values().stream().allMatch(List::isEmpty)) {
 			return null;
 		}
-		return new CubeClimate(biomes, layout, settings);
+		return new CubeClimate(biomes, finder, layout, settings);
 	}
 
 	/** Biomes that only the cave layers have, which a face set does not change. */
@@ -106,7 +116,7 @@ public final class CubeClimate {
 		if (this.poles) {
 			target = this.poles(x, y - this.layout.centerY, z, target);
 		}
-		Holder<Biome> vanilla = this.all.findValue(target);
+		Holder<Biome> vanilla = this.finder.find(target, x, y, z);
 		FaceRule rule = this.faces[this.layout.ownerFace(x, y, z)];
 		if (rule == null || this.caves.contains(vanilla)) {
 			return vanilla;
@@ -246,6 +256,33 @@ public final class CubeClimate {
 		Map<Water, Climate.ParameterList<Holder<Biome>>> water, Climate.@Nullable ParameterList<Holder<Biome>> exact
 	) {}
 
+	/** Picks a biome by the climate and the cube position. TerraBlender gives each part of the world to another mod. */
+	public interface Finder {
+		Holder<Biome> find(Climate.TargetPoint target, int x, int y, int z);
+
+		/** Makes the finder when the level has its cube. */
+		interface Factory {
+			Finder of(Climate.ParameterList<Holder<Biome>> biomes, SeamLayout layout);
+		}
+	}
+
+	/** Implemented on a biome source of another mod that stands around the biome source of the level. */
+	public interface Wrapper {
+		BiomeSource cubism$wrapped();
+
+		/** Puts the functions that the wrapper picks biomes by on the cube. Called once for a level. */
+		void cubism$onCube(DensityFunction.Visitor visitor);
+	}
+
+	/** The multi-noise biome source under the wrappers of other mods, or null when the level has another kind. */
+	public static @Nullable Source source(BiomeSource biomes) {
+		BiomeSource inner = biomes;
+		while (inner instanceof Wrapper wrapper) {
+			inner = wrapper.cubism$wrapped();
+		}
+		return inner instanceof Source source ? source : null;
+	}
+
 	/** Implemented on the multi-noise biome source by a mixin, which then picks biomes through the rules. */
 	public interface Source {
 		@Nullable CubeClimate cubism$climate();
@@ -253,5 +290,9 @@ public final class CubeClimate {
 		void cubism$setClimate(@Nullable CubeClimate climate);
 
 		Climate.ParameterList<Holder<Biome>> cubism$parameters();
+
+		Finder.@Nullable Factory cubism$finder();
+
+		void cubism$setFinder(Finder.Factory finder);
 	}
 }

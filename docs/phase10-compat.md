@@ -114,3 +114,52 @@ Between the faces lie chunks with nothing in them. Chunky makes those too, but t
 ### Not checked
 
 - Larger cubes, other shapes and patterns of Chunky, and the screens of Chunky's map add-ons.
+
+## Terrain mods
+
+A cube has noise settings of its own, `cubism:seam` and `cubism:seam_nether`. They used to hold a copy of the terrain of
+vanilla, so a terrain mod did nothing on a cube. Now they take everything but the height from the settings of vanilla that
+the mods and data packs change (`CubeTerrain`). When a data pack replaces the whole overworld or Nether, the cube stays and
+takes the biomes and the terrain of the pack. Without a terrain mod, the terrain stays as it was.
+
+Terrain on a cube reads its noise by the place on the cube, not in storage, or it would end at the edges. Cubism knows the
+functions of vanilla. For the functions of other mods, a compat mixin implements `PlacedFunction`:
+
+- **Lithostitched** 1.8.1: its noises, cells, shifts and axes, the biomes that it injects, and its structure pools.
+- **Tectonic** 3.0.28: its noise.
+- **TerraBlender** 4.1.0.8: the regions, which are flat, become cells of a 3D pattern that the cube cuts (`CubeRegions`).
+
+A mod with a function of its own that reads the position, and that is not in this list, has a break in its terrain at the
+edges.
+
+The Nether can be up to 256 high, as with Amplified Nether. A Nether that does not start at Y 0 or that is higher keeps the
+terrain of vanilla, and the log says so.
+
+### Checked
+
+All on a dedicated server with a Tiny cube and one seed. For each set, up to 2,000 points on the edges were computed from
+both faces, and every terrain function gave the same value on both.
+
+- Tectonic with Terralith
+- Biomes O' Plenty with Regions Unexplored
+- Oh The Biomes We've Gone with Continents and Amplified Nether
+- Terralith with Continents, Geophilic, Incendium and Nullscape
+- Nothing but Lithostitched, and no mod at all: the same surface and terrain functions as before this change, compared at
+  each column
+
+Whole worlds, the overworld and the Nether, were made with two sets, without an error:
+
+- Terralith, Tectonic, Towns and Towers, Moog's Voyager Structures and four of YUNG's mods. A client joined this world, and
+  the floating islands of Terralith went on over an edge.
+- Biomes O' Plenty, Amplified Nether and When Dungeons Arise. The ground meets at the edges as in vanilla.
+
+A world with Terralith and YUNG's strongholds and fortresses was still a cube after a restart.
+
+### Not checked
+
+- The option "smoother scaling" of Tectonic, which has a mixin of its own, and every other option of these mods.
+- Other sizes of the cube, except for the starts of structures below, the frame rate, and the time to make a world.
+- A data pack that replaces a whole dimension, in a world of its own. A game test covers how the cube takes it.
+- The End. It is not a cube, so Nullscape and other mods for the End need nothing from Cubism.
+- The biome sizes on the Customize screen: they know only the biomes that the screen lists.
+- Generators that replace the chunk generator of vanilla. They make no cube.
