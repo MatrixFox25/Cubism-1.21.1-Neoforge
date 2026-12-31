@@ -102,3 +102,6 @@ config = "cubism.compat.entityculling.mixins.json"
 
 [[mixins]]
 config = "cubism.compat.alternate_current.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.servercore.mixins.json"

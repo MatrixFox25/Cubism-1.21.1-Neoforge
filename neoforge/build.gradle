@@ -84,7 +84,8 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // -P and a name of this list, as in -Psodium, run the client test and the game tests with that mod. A mod loads only from
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
 // Cubism, and Entity Culling and BadOptimizations are only for the client.
-['sodium', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent'].each { mod ->
+['sodium', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
+	'servercore'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['distanthorizons', 'entityculling', 'badoptimizations'])) {
