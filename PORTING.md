@@ -1025,7 +1025,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/resources/data/cubism/tags/item/repairs_heavy_boots.json` | B | ported | Review. |
 | `common/src/main/resources/data/cubism/worldgen/feature/core_cavern.json` | B | ported |  |
 | `common/src/main/resources/data/cubism/worldgen/placed_feature/core_cavern.json` | B | ported | Review. |
-| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | ported |  |
+| `common/src/main/resources/data/cubism/worldgen/world_preset/cube.json` | B | ported | Without `pregen`: upstream generates the whole cube first, this port nothing. |
 | `common/src/main/resources/data/minecraft/loot_table/entities/creeper.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/mason_gift.json` | B | ported | Review. |
 | `common/src/main/resources/data/minecraft/loot_table/gameplay/hero_of_the_village/weaponsmith_gift.json` | B | ported | Review. |
