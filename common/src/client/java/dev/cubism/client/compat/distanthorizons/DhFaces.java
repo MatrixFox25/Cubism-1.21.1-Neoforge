@@ -8,6 +8,9 @@ import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import com.seibel.distanthorizons.core.pos.blockPos.DhBlockPos2D;
 import com.seibel.distanthorizons.core.render.RenderParam;
 import com.seibel.distanthorizons.core.util.math.DhVec3d;
+import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.IrisFaceUniforms;
+import dev.cubism.client.compat.iris.IrisLink;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.compat.distanthorizons.DhCube;
 import dev.cubism.cube.SeamLayout;
@@ -45,6 +48,8 @@ public final class DhFaces {
 	private static volatile double cameraX = Double.NaN, cameraY, cameraZ;
 	/** The face that draws now, or -1. */
 	private static int face = -1;
+	/** Whether another face drew before this one in the same pass. */
+	private static boolean laterFace;
 	/** The buffers of each face that the last frame drew, for the scripted client run. */
 	private static final int[] DRAWN = new int[FACES];
 
@@ -64,6 +69,8 @@ public final class DhFaces {
 		int primary = layout.regionOfX((int) Math.floor(camera.x));
 		int half = layout.spacing / 2;
 		int bottom = param.worldYOffset, top = bottom + param.clientLevelWrapper.getMaxHeight();
+		// The matrix of DH is that of the player camera, also while Iris draws the shadows from the sun.
+		boolean shadows = SeamClient.IRIS && IrisLink.shadowsActive();
 		try {
 			for (int f = 0; f < FACES; f++) {
 				int[] m = layout.motion(f, primary);
@@ -74,7 +81,7 @@ public final class DhFaces {
 					m[1] * cx + m[4] * cy + m[7] * cz,
 					m[2] * cx + m[5] * cy + m[8] * cz);
 				Matrix4f turned = new Matrix4f(base).mul(new Matrix4f(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1));
-				List<IDhApiTerrainBufferContainer> list = inView(layout, f, buffers, new FrustumIntersection(turned), folded, bottom, top);
+				List<IDhApiTerrainBufferContainer> list = inView(layout, f, buffers, shadows ? null : new FrustumIntersection(turned), folded, bottom, top);
 				DRAWN[f] = list.size();
 				if (list.isEmpty()) {
 					continue;
@@ -93,6 +100,13 @@ public final class DhFaces {
 				WEDGE[1] = losesTie(layout, f, 0, 1);
 				WEDGE[2] = 1.0F;
 				face = f;
+				if (SeamClient.IRIS) {
+					// The terrain programs of a shader pack take the frame from the pack uniforms, as the folded faces of Sodium do.
+					// They drop the blocks past the wedge by one number for both axes, see IrisDhRegionMixin.
+					IrisFaceUniforms.beginFace(m, new float[] {
+						REGION[0], REGION[1], REGION[2], REGION[3], CAMERA[0], CAMERA[1], CAMERA[2], WEDGE[0] + 2.0F * WEDGE[1]
+					});
+				}
 				drawFace.accept(new IDhApiReadOnlyList<>() {
 					@Override
 					public IDhApiTerrainBufferContainer get(int index) {
@@ -104,9 +118,14 @@ public final class DhFaces {
 						return list.size();
 					}
 				});
+				laterFace = true;
 			}
 		} finally {
 			face = -1;
+			laterFace = false;
+			if (SeamClient.IRIS) {
+				IrisFaceUniforms.endFaces();
+			}
 			REGION[0] = REGION[2] = -FAR;
 			REGION[1] = REGION[3] = FAR;
 			WEDGE[2] = 0.0F;
@@ -117,7 +136,7 @@ public final class DhFaces {
 
 	/** The buffers that reach into the region of a face and can show on the screen, the nearest in storage first as DH gives them. */
 	private static List<IDhApiTerrainBufferContainer> inView(SeamLayout layout, int f, IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> buffers,
-			FrustumIntersection frustum, DhVec3d camera, int bottom, int top) {
+			@Nullable FrustumIntersection frustum, DhVec3d camera, int bottom, int top) {
 		List<IDhApiTerrainBufferContainer> list = new ArrayList<>();
 		int half = layout.spacing / 2, regionMin = layout.offsetX(f) - half, regionMax = regionMin + layout.spacing;
 		for (int i = 0; i < buffers.size(); i++) {
@@ -127,9 +146,9 @@ public final class DhFaces {
 			int width = 1 << buffer.getDetailLevel() + DhSectionPos.SECTION_BLOCK_DETAIL_LEVEL;
 			int minX = Math.max(corner.x, regionMin), maxX = Math.min(corner.x + width, regionMax);
 			int minZ = Math.max(corner.z, -half), maxZ = Math.min(corner.z + width, half);
-			if (minX < maxX && minZ < maxZ && frustum.testAab(
+			if (minX < maxX && minZ < maxZ && (frustum == null || frustum.testAab(
 					(float) (minX - camera.x), (float) (bottom - camera.y), (float) (minZ - camera.z),
-					(float) (maxX - camera.x), (float) (top - camera.y), (float) (maxZ - camera.z))) {
+					(float) (maxX - camera.x), (float) (top - camera.y), (float) (maxZ - camera.z)))) {
 				list.add(buffer);
 			}
 		}
@@ -163,6 +182,10 @@ public final class DhFaces {
 
 	public static int face() {
 		return face;
+	}
+
+	public static boolean laterFace() {
+		return laterFace;
 	}
 
 	public static float[] region() {

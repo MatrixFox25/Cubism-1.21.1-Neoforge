@@ -3,6 +3,7 @@ package dev.cubism.client.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
 import dev.cubism.time.CubeTimeLevel;
@@ -79,7 +80,8 @@ public final class FaceLightmaps {
 		SeamLayout layout = level == null ? null : SeamLayout.of(level);
 		CubeTime.State time = level == null ? null : ((CubeTimeLevel) level).cubism$cubeTime();
 		ready = false;
-		if (layout == null || time == null) {
+		// The programs of a shader pack read a lightmap with one row.
+		if (layout == null || time == null || SeamClient.IRIS && CubeShaderPatch.packInUse()) {
 			return false;
 		}
 		DynamicTexture texture = stacked;

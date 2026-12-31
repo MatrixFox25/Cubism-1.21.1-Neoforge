@@ -157,11 +157,13 @@ public abstract class SodiumWorldRendererMixin {
 		if (manager != null) {
 			manager.scheduleRebuild(x, y, z, important);
 		}
+		// The layout goes before the managers when the player leaves the cube, and the next frame builds everything again.
+		SeamLayout layout = SeamClient.layout;
 		// The guard stops the marks from bouncing back across the seam.
-		if (!this.cubism$markingAcross) {
+		if (layout != null && !this.cubism$markingAcross) {
 			this.cubism$markingAcross = true;
 			try {
-				this.cubism$across.forEach(SeamClient.layout, x, y, z, (ax, ay, az) -> ((SodiumWorldRenderer) (Object) this).scheduleRebuildForChunk(ax, ay, az, important));
+				this.cubism$across.forEach(layout, x, y, z, (ax, ay, az) -> ((SodiumWorldRenderer) (Object) this).scheduleRebuildForChunk(ax, ay, az, important));
 			} finally {
 				this.cubism$markingAcross = false;
 			}

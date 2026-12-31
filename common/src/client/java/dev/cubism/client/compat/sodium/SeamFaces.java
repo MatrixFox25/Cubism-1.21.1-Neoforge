@@ -3,6 +3,8 @@ package dev.cubism.client.compat.sodium;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.IrisFaceUniforms;
+import dev.cubism.client.compat.iris.IrisLink;
 import dev.cubism.client.compat.sodium.mixin.ViewportAccessor;
 import dev.cubism.cube.SeamLayout;
 import java.util.function.Consumer;
@@ -162,7 +164,8 @@ public final class SeamFaces {
 		}
 		float fog = RenderSystem.getShaderFogEnd() + 0.5F;
 		float reach = fog > renderDistance * 16.0F + 0.5F ? Math.max(distance, Math.min(fog, farthest)) : distance;
-		searchDistance = working >= 0 ? reach : 0.0F;
+		// The shadow camera looks from the sun, so the cylinder about the player camera does not bound what casts a shadow.
+		searchDistance = working >= 0 && !(SeamClient.IRIS && IrisLink.shadowsActive()) ? reach : 0.0F;
 		return reach;
 	}
 
@@ -260,6 +263,9 @@ public final class SeamFaces {
 			working = f;
 			ChunkRenderMatrices turned = folded(matrices, motion[f]);
 			Vector3d p = position[f];
+			if (SeamClient.IRIS) {
+				IrisFaceUniforms.beginFace(motion[f]);
+			}
 			if (layer == RenderType.solid()) {
 				managers[f].renderLayer(turned, DefaultTerrainRenderPasses.SOLID, p.x, p.y, p.z);
 				managers[f].renderLayer(turned, DefaultTerrainRenderPasses.CUTOUT, p.x, p.y, p.z);
@@ -268,6 +274,9 @@ public final class SeamFaces {
 			}
 		}
 		working = -1;
+		if (SeamClient.IRIS) {
+			IrisFaceUniforms.endFaces();
+		}
 		RenderSystem.setShaderFogShape(shape);
 	}
 

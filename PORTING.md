@@ -156,7 +156,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/DhFaces.java` | compat | ported | For the OpenGL renderer: patches its GLSL and gives it the light of each face. Without the parts for Iris. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/DhFaces.java` | compat | ported | For the OpenGL renderer: patches its GLSL and gives it the light of each face. |
 
 ### client: compat/distanthorizons/mixin
 
@@ -168,7 +168,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/CloudRenderHandlerMixin.java` | compat | ported |  |
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/DhShaderManagerMixin.java` | compat | dropped | See `GlShaderMixin`. |
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/FrustumBoundsMixin.java` | compat | ported |  |
-| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/IrisDhCameraMixin.java` | compat | todo | Port with Iris. |
+| `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/IrisDhCameraMixin.java` | compat | dropped | See `IrisLodProgramMixin`. |
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodQuadTreeMixin.java` | compat | ported | The load order of DH 3.5 has two steps. |
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/LodRendererMixin.java` | compat | ported |  |
 | `common/src/client/java/dev/cubism/client/compat/distanthorizons/mixin/RenderPassWrapperMixin.java` | compat | dropped | See `GlTerrainShaderMixin`. |
@@ -203,27 +203,27 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/iris/CubeShaderPatch.java` | compat | todo | (33 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/FrameCrossing.java` | compat | todo | (1 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/IrisFaceUniforms.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/iris/IrisLink.java` | compat | todo | (13 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/IrisSkyColor.java` | compat | todo | (14 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/iris/CubeShaderPatch.java` | compat | ported | For Complementary Unbound r5.10.1, without the parts for Voxy. Iris for 1.21.1 has no 3x3 matrix uniforms, so those are 4x4. |
+| `common/src/client/java/dev/cubism/client/compat/iris/FrameCrossing.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/IrisFaceUniforms.java` | compat | ported | Sets the values of a face on the bound program, as 1.21.1 has no uniform buffers. |
+| `common/src/client/java/dev/cubism/client/compat/iris/IrisLink.java` | compat | ported | Also draws the planet into the sky buffer of the pack. |
+| `common/src/client/java/dev/cubism/client/compat/iris/IrisSkyColor.java` | compat | dropped | See `IrisSkyBufferAccessor`. |
 
 ### client: compat/iris/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCelestialUniformsMixin.java` | compat | todo | (6 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCrossingMatrixMixin.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCrossingPositionMixin.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisDhRegionMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisExtendedShaderMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisIncludeGraphMixin.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShaderBindingsMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShaderPackMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowMatricesMixin.java` | compat | todo | (4 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowRenderer1117Mixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowRendererMixin.java` | compat | todo | (2 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCelestialUniformsMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCrossingMatrixMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisCrossingPositionMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisDhRegionMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisExtendedShaderMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisIncludeGraphMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShaderBindingsMixin.java` | compat | dropped | See `IrisSodiumShaderMixin`. |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShaderPackMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowMatricesMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowRenderer1117Mixin.java` | compat | dropped | Iris for 1.21.1 has no shadow scope for the managers of Sodium. |
+| `common/src/client/java/dev/cubism/client/compat/iris/mixin/IrisShadowRendererMixin.java` | compat | dropped | Iris for 1.21.1 has no shadow scope for the managers of Sodium. |
 
 ### client: compat/lambdabettergrass/mixin
 
@@ -237,7 +237,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/compat/sodium/FaceLightBlend.java` | compat | ported | Two uniforms in place of four textures: 1.21.1 has the stacked lightmap of `FaceLightmaps`. |
 | `common/src/client/java/dev/cubism/client/compat/sodium/FoldedFrustum.java` | compat | ported |  |
-| `common/src/client/java/dev/cubism/client/compat/sodium/SeamFaces.java` | compat | ported | Without the parts for Iris and Voxy. Block entities stay in `TurnedFaces`. |
+| `common/src/client/java/dev/cubism/client/compat/sodium/SeamFaces.java` | compat | ported | Without the parts for Voxy. Block entities stay in `TurnedFaces`. |
 | `common/src/client/java/dev/cubism/client/compat/sodium/ShadeSlice.java` | compat | ported |  |
 | `common/src/client/java/dev/cubism/client/compat/sodium/SodiumLink.java` | compat | ported |  |
 | `common/src/client/java/dev/cubism/client/compat/sodium/TerrainShaderPatch.java` | compat | ported | Reads the stacked lightmap as light.glsl does. |
@@ -1045,7 +1045,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.flashback.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
-| `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | todo |  |
+| `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.lambdabettergrass.mixins.json` | later | todo |  |
 | `common/src/client/resources/cubism.compat.sodium.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.sound_physics_remastered.mixins.json` | compat | todo |  |

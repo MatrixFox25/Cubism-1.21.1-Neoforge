@@ -2,9 +2,13 @@ package dev.cubism.client.mixin.sky;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import dev.cubism.client.CubeFlight;
+import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.client.render.CubeClouds;
 import dev.cubism.client.render.CubeSky;
 import dev.cubism.cube.SeamLayout;
@@ -18,15 +22,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -54,6 +61,10 @@ public abstract class SkyRendererMixin {
 	@Shadow
 	@Final
 	private Minecraft minecraft;
+
+	/** The view while a shader pack draws the sky of the cube, else null. The pack gets the sky of vanilla, turned to the sun of the cube. */
+	@Unique
+	private @Nullable Matrix4f cubism$packView;
 
 	/** Before the fog, which takes its color from the time of the camera. */
 	@Inject(method = "renderLevel", at = @At("HEAD"))
@@ -91,12 +102,52 @@ public abstract class SkyRendererMixin {
 			original.call(view, projection, partialTicks, camera, foggy, skyFog);
 			return;
 		}
+		if (SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+			this.cubism$packView = view;
+			try {
+				original.call(view, projection, partialTicks, camera, foggy, skyFog);
+			} finally {
+				this.cubism$packView = null;
+			}
+			CubeSky.renderPlanetWithPack(view, projection);
+			return;
+		}
 		skyFog.run();
 		FogType fluid = camera.getFluidInCamera();
 		boolean blind = camera.getEntity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS));
 		if (!foggy && !blind && fluid != FogType.POWDER_SNOW && fluid != FogType.LAVA) {
 			CubeSky.render(this.level, view, projection, partialTicks, this.starBuffer, SUN_LOCATION, MOON_LOCATION);
 		}
+	}
+
+	/** The last turn before the sun, the moon and the stars. The frame of the cube takes the place of all the turns before it. */
+	@WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionf;)V", ordinal = 4))
+	private void cubism$turnToSun(PoseStack pose, Quaternionf turn, Operation<Void> original) {
+		if (this.cubism$packView == null) {
+			original.call(pose, turn);
+		} else {
+			pose.last().pose().set(this.cubism$packView).mul(new Matrix4f(CubeSky.celestial()));
+		}
+	}
+
+	/** Vanilla draws the glow of sunrise and sunset as a fan on the horizon of the camera face, which jumps at a crossing. */
+	@WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DimensionSpecialEffects;getSunriseColor(FF)[F"))
+	private float[] cubism$skipGlowFan(DimensionSpecialEffects effects, float timeOfDay, float partialTicks, Operation<float[]> original) {
+		return this.cubism$packView == null ? original.call(effects, timeOfDay, partialTicks) : null;
+	}
+
+	/** Vanilla never shows the moon on a full day sky. On the cube it can stand high in the day, so it fades. */
+	@Inject(method = "renderSky", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/LevelRenderer;MOON_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
+	private void cubism$fadeMoon(Matrix4f view, Matrix4f projection, float partialTicks, Camera camera, boolean foggy, Runnable skyFog, CallbackInfo ci) {
+		if (this.cubism$packView != null) {
+			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (1.0F - this.level.getRainLevel(partialTicks)) * CubeSky.moonBrightness());
+		}
+	}
+
+	/** Over the sides of the cube the camera is often lower than the horizon of vanilla, which then covers the sky with a dark disc. */
+	@WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel$ClientLevelData;getHorizonHeight(Lnet/minecraft/world/level/LevelHeightAccessor;)D"))
+	private double cubism$skipDarkDisc(ClientLevel.ClientLevelData data, LevelHeightAccessor level, Operation<Double> original) {
+		return this.cubism$packView == null ? original.call(data, level) : Double.NEGATIVE_INFINITY;
 	}
 
 	/** Each face has its own layer of clouds. */

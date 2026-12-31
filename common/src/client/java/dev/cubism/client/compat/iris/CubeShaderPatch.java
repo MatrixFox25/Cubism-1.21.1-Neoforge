@@ -1,12 +1,8 @@
 package dev.cubism.client.compat.iris;
 
-import dev.cubism.client.compat.sodium.SeamFaces;
-
-import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.CubeSky;
-import dev.cubism.cube.SeamLayout;
+import dev.cubism.client.render.PlanetView;
 import java.nio.file.Path;
-import net.minecraft.client.Minecraft;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
@@ -42,67 +38,9 @@ public final class CubeShaderPatch {
 	};
 	/** The programs that draw the ground and what stands on it. They take the rounded up at each point. */
 	private static final String[] POINT_UP_PROGRAMS = {
-		"gbuffers_terrain", "gbuffers_water", "gbuffers_block", "gbuffers_entities", "gbuffers_textured", "gbuffers_basic", "voxy_opaque", "voxy_translucent",
+		"gbuffers_terrain", "gbuffers_water", "gbuffers_block", "gbuffers_entities", "gbuffers_textured", "gbuffers_basic",
 		"dh_terrain", "dh_water"
 	};
-
-	/**
-	 * Voxy draws the levels of detail of every face with the values of the camera face, from a uniform block that the
-	 * program cannot change. These copies stand in for them, so that each point can take the values of its own face, as
-	 * {@link IrisFaceUniforms} gives the pack while a folded face of Sodium draws.
-	 */
-	private static final String VOXY_FACE_VALUES = """
-		mat3 cw_viewToFeet = mat3(vxModelViewInv);
-		mat4 cw_vxModelView = vxModelView;
-		mat4 cw_vxModelViewInv = vxModelViewInv;
-		mat4 cw_vxModelViewPrev = vxModelViewPrev;
-		mat4 cw_shadowModelView = shadowModelView;
-		mat4 cw_shadowModelViewInverse = shadowModelViewInverse;
-		vec3 cw_cameraPosition = cameraPosition;
-		vec3 cw_previousCameraPosition = previousCameraPosition;
-		mat3 cw_faceTurn = mat3(1.0);
-		#define vxModelView cw_vxModelView
-		#define vxModelViewInv cw_vxModelViewInv
-		#define vxModelViewPrev cw_vxModelViewPrev
-		#define shadowModelView cw_shadowModelView
-		#define shadowModelViewInverse cw_shadowModelViewInverse
-		#define cameraPosition cw_cameraPosition
-		#define previousCameraPosition cw_previousCameraPosition
-		""";
-
-	/**
-	 * The face of a point is the one whose up points most along the point from the center of the cube, the same diagonal
-	 * split as the storage. The values of that face are the ones of the camera face turned by its motion.
-	 */
-	private static final String VOXY_FACE_SETUP = """
-		void cubismVoxyFace() {
-		    if (cubism_active == 0) return;
-		    vec3 view = ScreenToView(vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), gl_FragCoord.z));
-		    vec3 cube = (cubism_cubeFromView * vec4(view, 1.0)).xyz;
-		    mat4 motion = mat4(1.0);
-		    float best = -1.0e30;
-		    #define CW_FACE(m) { float d = dot(cube, mat3(cubism_cubeFromFeet) * m[1].xyz); if (d > best) { best = d; motion = m; } }
-		    CW_FACE(cubism_voxyTurn0) CW_FACE(cubism_voxyTurn1) CW_FACE(cubism_voxyTurn2)
-		    CW_FACE(cubism_voxyTurn3) CW_FACE(cubism_voxyTurn4) CW_FACE(cubism_voxyTurn5)
-		    #undef CW_FACE
-		    mat4 turn = mat4(mat3(motion));
-		    mat4 back = transpose(turn);
-		    vxModelView = vxModelView * turn;
-		    vxModelViewInv = back * vxModelViewInv;
-		    vxModelViewPrev = vxModelViewPrev * turn;
-		    gbufferModelView = vxModelView;
-		    gbufferModelViewInverse = vxModelViewInv;
-		    gbufferPreviousModelView = vxModelViewPrev;
-		    shadowModelView = shadowModelView * turn;
-		    shadowModelViewInverse = back * shadowModelViewInverse;
-		    cameraPosition = mat3(back) * (cameraPosition - motion[3].xyz);
-		    previousCameraPosition = mat3(back) * (previousCameraPosition - motion[3].xyz);
-		    cw_faceTurn = mat3(motion);
-		    eastVec = normalize(gbufferModelView[0].xyz);
-		    northVec = normalize(gbufferModelView[2].xyz);
-		}
-
-		""";
 
 	private static final String SUN_DEFINE =
 		"    #define GetSunVector() normalize((gbufferModelView * vec4(vec3(-sin(overworldAngle), cos(overworldAngle) * SUN_ROTATION_DATA) * 2000.0, 1.0)).xyz)";
@@ -115,7 +53,6 @@ public final class CubeShaderPatch {
 	 */
 	private static final String HELPERS = """
 		#define CUBISM
-		#ifndef VOXY_PATCH
 		    uniform int cubism_active;
 		    uniform vec3 cubism_sunPosition;
 		    uniform vec3 cubism_upPosition;
@@ -123,21 +60,26 @@ public final class CubeShaderPatch {
 		    uniform mat4 cubism_cubeFromView;
 		    uniform float cubism_core;
 		    uniform float cubism_centerY;
-		    uniform mat3 cubism_celestialFrame;
-		    uniform mat3 cubism_viewToFeet;
+		    // Iris 1.8 takes no 3 by 3 matrices as uniforms, so these come as 4 by 4.
+		    uniform mat4 cubism_celestialFrame4;
+		    uniform mat4 cubism_viewToFeet4;
+		    #define cubism_celestialFrame mat3(cubism_celestialFrame4)
+		    #define cubism_viewToFeet mat3(cubism_viewToFeet4)
 		    uniform vec3 cubism_shadowLight;
 		    uniform vec3 cubism_daySkyColor;
 		    uniform float cubism_orbit;
-		    // The columns of the planet mesh, see PlanetView. Voxy binds no textures of the pack.
+		    // The columns of the planet mesh, see PlanetView.
 		    #define CUBISM_PLANET
 		    uniform sampler2D cubism_planetTex;
 		    // From the storage frame of the face that draws into the one of the camera face. It is the identity except while a
 		    // folded face draws.
-		    uniform mat3 cubism_faceTurn;
+		    uniform mat4 cubism_faceTurn4;
+		    #define cubism_faceTurn mat3(cubism_faceTurn4)
 		    #define cubismTurn(v) (cubism_faceTurn * (v))
 		    #define cubismFolded() (cubism_faceTurn != mat3(1.0))
 		    // From the frame of the camera face back into the one of the face it left, on the frame of a crossing. Else the identity.
-		    uniform mat3 cubism_crossTurn;
+		    uniform mat4 cubism_crossTurn4;
+		    #define cubism_crossTurn mat3(cubism_crossTurn4)
 		    // The normals that the programs of the ground store for the passes after them are read back with the view matrix of the
 		    // camera face. A folded face draws with the matrix of its own face, so it stores them in the frame of the camera face.
 		    #define cubism_normalOut(n) ((cubism_active != 0 ? cubism_viewToFeet : mat3(gbufferModelViewInverse)) * (n))
@@ -174,14 +116,6 @@ public final class CubeShaderPatch {
 		        // the face the camera is over, between the diagonal and the move of the camera to the next storage.
 		        return p + vec3(0.0, cameraPosition.y - dot(cubism_cubeFromFeet[3].xyz, cubism_cubeFromFeet[1].xyz), 0.0);
 		    }
-		#else
-		    // Voxy takes the other uniforms from the list that CubeShaderPatch adds to voxy.json. That list holds no 3 by 3
-		    // matrices. The program sets the values of the face of each point, see VOXY_FACE_VALUES.
-		    #define cubismTurn(v) (cw_faceTurn * (v))
-		    #define cubismFolded() (cw_faceTurn != mat3(1.0))
-		    #define cubism_normalOut(n) (cw_viewToFeet * (n))
-		    #define cubism_celestialFrame mat3(gbufferModelViewInverse)
-		#endif
 		    // The sky color of Iris follows the time at the camera. The light that the sky gives a point follows the time of the
 		    // point, as vanilla dims the sky color of the full day: by the height of the sun.
 		    #define cubismSkyColor() (cubism_active != 0 ? cubism_daySkyColor * clamp(sin(cubismSunAngle() * 6.28318531) * 2.0 + 0.5, 0.0, 1.0) : skyColor)
@@ -672,7 +606,9 @@ public final class CubeShaderPatch {
 			// The flood fill of colored lighting spreads the light of the last frame. At a crossing that volume is laid out in the
 			// frame of the old face, so its cells are found with the turn back, about the center of each cell. Without it the
 			// light builds up from nothing over the next frames.
-			return source.replace("\tivec3 previousPos = pos - ivec3(posOffset);\n", """
+			// Some releases of the pack take the offset as whole numbers already.
+			return source.replace("ivec3 previousPos = pos - ivec3(posOffset);", "ivec3 previousPos = pos - posOffset;")
+				.replace("\tivec3 previousPos = pos - posOffset;\n", """
 					\tivec3 previousPos = pos - ivec3(posOffset);
 					#ifdef CUBISM
 					\tpreviousPos = ivec3(floor(cubism_crossTurn * (vec3(previousPos - voxelVolumeSize / 2) + 0.5))) + voxelVolumeSize / 2;
@@ -767,7 +703,8 @@ public final class CubeShaderPatch {
 				""");
 		}
 		if (name.endsWith("/lib/lighting/cloudShadows.glsl")) {
-			source = source.replace("    float GetCloudShadow(vec3 playerPos) {\n", CLOUD_SHADOW_LAYER + "    float GetCloudShadow(vec3 playerPos) {\n")
+			// Some releases of the pack give it the normal of the ground as well.
+			source = source.replace("    float GetCloudShadow(vec3 playerPos", CLOUD_SHADOW_LAYER + "    float GetCloudShadow(vec3 playerPos")
 				.replace("        vec3 worldPos = playerPos + cameraPosition;\n", "        vec3 worldPos = playerPos + cameraPosition;\n" + CLOUD_SHADOW_CUBE);
 		}
 		if (name.endsWith(MAIN_CLOUDS)) {
@@ -834,6 +771,13 @@ public final class CubeShaderPatch {
 					"    normal = normalize(mat3(gl_ModelViewMatrix) * gl_Normal);\n    cwFaceUp = normalize(mat3(gl_ModelViewMatrix) * vec3(0.0, 1.0, 0.0));\n");
 		}
 		if (name.endsWith("/lib/materials/specificMaterials/translucents/water.glsl")) {
+			// The pack draws no distant water where nothing lies behind it. On a flat world that is water with no ground loaded
+			// yet, but over an edge the sky is behind the water.
+			source = source.replace("if (depthT == 1.0) color.a *= smoothstep(far, far * 0.9, lViewPos);", """
+				#if defined DH_WATER && defined CUBISM
+				                        if (cubism_active == 0)
+				                    #endif
+				                    if (depthT == 1.0) color.a *= smoothstep(far, far * 0.9, lViewPos);""");
 			// The height of the world of a folded face is not the one of the camera face, so its fraction says nothing.
 			source = source.replace("foam *= clamp((fract(worldPos.y) - 0.7) * 10.0, 0.0, 1.0);", "if (cubism_active == 0) foam *= clamp((fract(worldPos.y) - 0.7) * 10.0, 0.0, 1.0);");
 			source = source.replace("                if (NdotU > 0.99) {", "                if (dot(normal, cwFaceUp) > 0.99) {")
@@ -849,20 +793,6 @@ public final class CubeShaderPatch {
 		}
 		if (name.contains("/program/")) {
 			source = source.replace("mat3(gbufferModelViewInverse) * normalM", "cubism_normalOut(normalM)");
-		}
-		if (name.endsWith("/program/voxy.json")) {
-			// The uniforms of the cube that the helpers read in the program of Voxy, which declares only the listed ones.
-			source = source.replace("        \"shadowProjectionInverse\",\n", """
-				        "shadowProjectionInverse",
-				        "cubism_active", "cubism_sunPosition", "cubism_upPosition", "cubism_cubeFromFeet", "cubism_cubeFromView",
-				        "cubism_core", "cubism_centerY", "cubism_shadowLight", "cubism_daySkyColor", "cubism_orbit",
-				        "cubism_voxyTurn0", "cubism_voxyTurn1", "cubism_voxyTurn2", "cubism_voxyTurn3", "cubism_voxyTurn4", "cubism_voxyTurn5",
-				""");
-		}
-		if (name.endsWith("/program/voxy_opaque.glsl") || name.endsWith("/program/voxy_translucent.glsl")) {
-			source = source.replace("mat4 gbufferPreviousProjection = vxProjPrev;\n", "mat4 gbufferPreviousProjection = vxProjPrev;\n" + VOXY_FACE_VALUES)
-				.replace("void voxy_emitFragment(VoxyFragmentParameters parameters) {\n",
-					VOXY_FACE_SETUP + "void voxy_emitFragment(VoxyFragmentParameters parameters) {\n    cubismVoxyFace();\n");
 		}
 		for (String program : POINT_UP_PROGRAMS) {
 			if (name.endsWith("/program/" + program + ".glsl")) {
@@ -1159,6 +1089,7 @@ public final class CubeShaderPatch {
 	}
 
 	public static void addUniforms(UniformHolder uniforms) {
+		PlanetView.texture();
 		uniforms.uniform1i(UniformUpdateFrequency.PER_FRAME, "cubism_active", () -> CubeSky.active() && CubeSky.celestial() != null ? 1 : 0);
 		uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME, "cubism_sunPosition", () -> {
 			Matrix3f celestial = CubeSky.celestial();
@@ -1176,7 +1107,7 @@ public final class CubeShaderPatch {
 			Matrix4f feetFromView = new Matrix4f().set3x3(new Matrix4f(CapturedRenderingState.INSTANCE.getGbufferModelView())).transpose3x3();
 			return new Matrix4f(CubeSky.cubeFromFeet()).mul(feetFromView);
 		});
-		uniforms.uniformMatrix3(UniformUpdateFrequency.PER_FRAME, "cubism_celestialFrame", () -> {
+		uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, "cubism_celestialFrame4", () -> {
 			// Rows: the side, the axis and the sun, so that y is the pole of the sky.
 			Matrix3f celestial = CubeSky.celestial();
 			Matrix3f rows = celestial == null ? new Matrix3f() : new Matrix3f(celestial).transpose();
@@ -1184,10 +1115,10 @@ public final class CubeShaderPatch {
 			Vector3f sun = rows.getRow(1, new Vector3f());
 			rows.setRow(1, axis).setRow(2, sun);
 			Matrix3f viewToStorage = new Matrix3f().set(new Matrix4f(CapturedRenderingState.INSTANCE.getGbufferModelView())).transpose();
-			return rows.mul(viewToStorage);
+			return new Matrix4f(rows.mul(viewToStorage));
 		});
-		uniforms.uniformMatrix3(UniformUpdateFrequency.PER_FRAME, "cubism_viewToFeet",
-			() -> new Matrix3f().set(new Matrix4f(CapturedRenderingState.INSTANCE.getGbufferModelView())).transpose());
+		uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, "cubism_viewToFeet4",
+			() -> new Matrix4f().set3x3(new Matrix4f(CapturedRenderingState.INSTANCE.getGbufferModelView())).transpose3x3());
 		uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME, "cubism_shadowLight", () -> {
 			// The light that the shadow map is cast from, as IrisShadowMatricesMixin picks it.
 			Matrix3f celestial = CubeSky.celestial();
@@ -1198,25 +1129,12 @@ public final class CubeShaderPatch {
 			return new Matrix4f(CapturedRenderingState.INSTANCE.getGbufferModelView()).transformDirection(light);
 		});
 		// IrisFaceUniforms writes the turn of a folded face while it draws, and puts the identity back.
-		uniforms.uniformMatrix3(UniformUpdateFrequency.PER_FRAME, "cubism_faceTurn", Matrix3f::new);
+		uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, "cubism_faceTurn4", Matrix4f::new);
 		// IrisFaceUniforms writes the region of the face whose LODs draw, for IrisDhRegionMixin. Else nothing is dropped.
 		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "cubism_dhRegion", () -> new Vector4f(IrisFaceUniforms.NO_REGION));
 		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "cubism_dhCamera", Vector4f::new);
-		uniforms.uniformMatrix3(UniformUpdateFrequency.PER_FRAME, "cubism_crossTurn", FrameCrossing::backTurn);
+		uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, "cubism_crossTurn4", () -> new Matrix4f(FrameCrossing.backTurn()));
 		uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME, "cubism_daySkyColor", () -> new Vector3f(CubeSky.daySky()));
-		// The turn of each face into the frame of the camera face, for the program of Voxy, which takes no arrays and no 3 by 3 matrices.
-		for (int face = 0; face < SeamLayout.FACES.length; face++) {
-			int f = face;
-			uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, "cubism_voxyTurn" + f, () -> {
-				SeamLayout layout = SeamClient.layout;
-				if (layout == null) {
-					return new Matrix4f();
-				}
-				// The face of the camera as this frame sees it. Sodium switches its camera face later in the frame.
-				int[] m = layout.motion(f, SeamFaces.faceOfCamera(Minecraft.getInstance().gameRenderer.mainCamera()));
-				return new Matrix4f(m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, m[9], m[10], m[11], 1);
-			});
-		}
 		uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "cubism_core", CubeSky::core);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "cubism_centerY", CubeSky::centerY);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "cubism_orbit", CubeSky::orbit);

@@ -37,6 +37,12 @@ subprojects {
 		distanthorizons {
 			transitive = false
 		}
+		iris {
+			transitive = false
+		}
+		complementary {
+			transitive = false
+		}
 		lithium {
 			transitive = false
 		}
@@ -63,6 +69,8 @@ subprojects {
 	dependencies {
 		sodium "maven.modrinth:sodium:${sodium_version}"
 		distanthorizons "maven.modrinth:distanthorizons:${distanthorizons_version}"
+		iris "maven.modrinth:iris:${iris_version}"
+		complementary "maven.modrinth:complementary-unbound:${complementary_version}@zip"
 		lithium "maven.modrinth:lithium:${lithium_version}"
 		chunky "maven.modrinth:chunky:${chunky_version}"
 		lithostitched "maven.modrinth:lithostitched:${lithostitched_version}"
@@ -71,6 +79,7 @@ subprojects {
 		servercore "maven.modrinth:servercore:${servercore_version}"
 		badoptimizations "maven.modrinth:badoptimizations:${badoptimizations_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
+		compileOnly "maven.modrinth:iris:${iris_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
 		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
 		compileOnly "maven.modrinth:tectonic:${tectonic_version}"
