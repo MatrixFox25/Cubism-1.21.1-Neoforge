@@ -1,12 +1,14 @@
 {
 	"required": true,
 	"package": "dev.cubism.neoforge.clientmixin",
+	"plugin": "dev.cubism.compat.CoreMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ClientChunkCacheMixin",
 		"LevelRendererAccessor",
 		"ViewAreaInvoker",
 		"LevelRendererMixin",
+		"RenderSectionDistanceMixin",
 		"RenderSectionMixin",
 		"WorldBorderLevelRendererMixin"
 	],

@@ -58,6 +58,15 @@ subprojects {
 		badoptimizations {
 			transitive = false
 		}
+		sable {
+			transitive = false
+		}
+		createmod {
+			transitive = false
+		}
+		aeronautics {
+			transitive = false
+		}
 	}
 
 	dependencies {
@@ -70,6 +79,9 @@ subprojects {
 		alternatecurrent "maven.modrinth:alternate-current:${alternate_current_version}"
 		servercore "maven.modrinth:servercore:${servercore_version}"
 		badoptimizations "maven.modrinth:badoptimizations:${badoptimizations_version}"
+		sable "maven.modrinth:sable:${sable_version}"
+		createmod "maven.modrinth:create:${create_version}"
+		aeronautics "maven.modrinth:create-aeronautics:${aeronautics_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
 		compileOnly "maven.modrinth:lithostitched:${lithostitched_version}"
@@ -81,6 +93,7 @@ subprojects {
 		compileOnly "maven.modrinth:moreculling:${moreculling_version}"
 		compileOnly "maven.modrinth:alternate-current:${alternate_current_version}"
 		compileOnly "maven.modrinth:servercore:${servercore_version}"
+		compileOnly "maven.modrinth:sable:${sable_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.
@@ -93,10 +106,24 @@ subprojects {
 		into layout.buildDirectory.dir('sodium')
 	}
 
+	// The same for the poses and the physics engine of Sable.
+	def unpackSable = tasks.register('unpackSable', Sync) {
+		from(zipTree(configurations.sable.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('sable')
+	}
+
 	dependencies {
 		compileOnly fileTree(layout.buildDirectory.dir('sodium')) {
 			include '*.jar'
 			builtBy unpackSodium
+		}
+		compileOnly fileTree(layout.buildDirectory.dir('sable')) {
+			include '*.jar'
+			builtBy unpackSable
 		}
 	}
 

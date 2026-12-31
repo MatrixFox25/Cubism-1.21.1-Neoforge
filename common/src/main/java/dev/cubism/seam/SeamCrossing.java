@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import dev.cubism.compat.sable.Ships;
 import dev.cubism.gravity.GravityEntityAccess;
 import dev.cubism.gravity.GravityLock;
 import dev.cubism.cube.SeamLayout;
@@ -98,7 +99,9 @@ public final class SeamCrossing {
 			// A passenger crosses with the vehicle that carries it. A player in flight crosses on its own client, which
 			// the server follows when the movement arrives: a crossing from here would pull a fast glider back.
 			// A guided cart is past the diagonal on its way to the rail across, and stays in that face.
-			if (entity.isPassenger() || entity instanceof Player player && flies(player) || entity instanceof AbstractMinecart guided && GUIDED.containsKey(guided)) {
+			// A ship of Sable carries all who are on it over the edge (see ShipCrossing).
+			if (entity.isPassenger() || entity instanceof Player player && flies(player) || entity instanceof AbstractMinecart guided && GUIDED.containsKey(guided)
+				|| Ships.carries(entity)) {
 				continue;
 			}
 			Vec3 middle = entity.getBoundingBox().getCenter();

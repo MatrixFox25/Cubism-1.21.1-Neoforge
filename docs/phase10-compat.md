@@ -269,3 +269,61 @@ also with Terralith and after a restart. `/locate` found YUNG's fortress in the 
 
 - The buildings by eye. The runs count pieces and cut pieces, not how a building looks at an edge.
 - Large structures that are not made from template pools. They must fit on one face, so they are rare on a small cube.
+
+## Sable and Create Aeronautics
+
+Sable 2.0.7 works, with Create 6.0.10 and Create Aeronautics 1.3.3. Sable moves the ships of Aeronautics, and all
+of the support is for Sable: Aeronautics asks it for the pull and the air at a place, and needs no mixin of its own.
+
+Before this, the game crashed at the start. Sable replaces some methods that Cubism changes too. `CoreMixinPlugin` leaves
+out two mixins of Cubism when Sable is there, and the integration does their work in the code of Sable.
+
+- A ship keeps its blocks in a plot far out in storage and has a pose in the world. `ShipCrossing` moves that pose to the
+  next face when the center of the ship is past the diagonal, with its speed. All that hangs on the ship goes in the same
+  step: ships that it touches or is tied to, ropes, and all who stand or sit on it.
+- The pull goes to the cube at each place, and the air gets thin with the distance from it. Balloons, propellers and
+  levitite follow.
+- The physics engine gets the blocks of the next face past an edge, so a ship lands on them (`ShipTerrain`).
+- The client holds every ship in the region of the local player (`ShipView`), as the renderer and the collision of Sable
+  know one frame only. A ship of another face can be seen and clicked.
+- A ship that turns back into blocks over an edge puts them on the face that owns the place. A block that cannot lie on its
+  side, such as a chest, drops with what is in it.
+
+### Checked
+
+- The game tests of `ShipTestCases` on a Tiny cube, at the edge from up to east: a ship falls over the edge with no step in
+  its place, turn and speed; it is pulled to the cube; it lands on the next face and falls when that ground goes; a pig rides
+  over the edge; a towed ship and its rope come along; a ship tied to the world stays; blocks go to the next face; a raycast
+  hits the ship. With Aeronautics, levitite floats and a hot air balloon lifts away from the cube on the diagonal.
+- A client with software rendering: a player stands on a ship that flies over the edge, then goes back to the up face, looks at the ship
+  on the other face and breaks a block of it. Run with Sable, with Create and Aeronautics too, and with Sodium. The
+  screenshots were looked at by eye.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Psable -Pcreatemod -Paeronautics
+./gradlew :neoforge:runClientTest -Pships -Psable -Pcreatemod -Paeronautics
+```
+
+Three older tests fail with these mods, because of the tests and not of the cube: `chunksacrosstheedge` and
+`clientsgettheplaceofacrossing` have a player without a client, to whom Sable and Aeronautics may not send their packets.
+`everymixinapplies` loads the mixins of all mods on the server, and those of Aeronautics or Create for the client cannot load
+there. All tests pass without the mods, and the last one also passes with Sable alone.
+
+### Known limits
+
+Most of these are known from the code, not from a run.
+
+- Blocks become a ship on one face only. What lies past the diagonal stays behind.
+- A ship that is tied to the world by a rope or a bearing does not cross. It hangs over the edge until it is free.
+- Mobs and items on one face do not touch a ship that hangs over from the next. The local player does.
+- Raycasts of the server, such as those of arrows and mobs, do not hit a ship of another face.
+- Ropes sag straight down in the frame of their face, also over an edge.
+- A rope of Aeronautics shows in the wrong place to a player on another face than its ship.
+- Create's trains, and contraptions that are not on a ship, do not go over an edge.
+
+### Not checked
+
+- A real GPU, shader packs, other edges, corners, large cubes, and ships of more than about 200 blocks.
+- Ships in space and in the Nether, two players, a dedicated server with a client, and a restart with a ship over an edge.
+- Building and steering a ship by hand: the tests make their ships and move them with code.
+- The other blocks of Aeronautics, such as propellers, gyroscopes and wheels, and other versions of the mods.

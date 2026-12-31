@@ -43,6 +43,8 @@ neoForge {
 			}
 			// -Pedges shows only the scenes of EdgeDriver.
 			systemProperty 'cubism.clienttest.edges', providers.gradleProperty('edges').present.toString()
+			// -Pships shows only the scenes of ShipDriver. They need -Psable.
+			systemProperty 'cubism.clienttest.ships', providers.gradleProperty('ships').present.toString()
 			// -Ptour=file takes screenshots of the world "tour" at the places in that file, see TourDriver.
 			if (providers.gradleProperty('tour').present) {
 				systemProperty 'cubism.clienttest.tour', providers.gradleProperty('tour').get()
@@ -83,9 +85,10 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 
 // -P and a name of this list, as in -Psodium, run the client test and the game tests with that mod. A mod loads only from
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
-// Cubism, and Entity Culling and BadOptimizations are only for the client.
+// Cubism, and Entity Culling and BadOptimizations are only for the client. Aeronautics needs -Psable and
+// -Pcreatemod too: a configuration of Gradle cannot have the name create.
 ['sodium', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
-	'servercore'].each { mod ->
+	'servercore', 'sable', 'createmod', 'aeronautics'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['distanthorizons', 'entityculling', 'badoptimizations'])) {
@@ -98,6 +101,8 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 		}
 		def install = tasks.register("install${mod.capitalize()}For${run.capitalize()}", Copy) {
 			dependsOn remove
+			// One folder holds all the jars, and a copy fails when another task deletes one at the same time.
+			mustRunAfter tasks.named { it.startsWith('remove') && it.endsWith("For${run.capitalize()}") }
 			from(configurations.named(mod)) {
 				rename { file }
 			}

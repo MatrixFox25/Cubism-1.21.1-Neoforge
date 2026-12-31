@@ -11,9 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** A compass points the way over the edges to a target on another face, as the straight line in the unfolded plane. */
-@Mixin(CompassItemPropertyFunction.class)
+// Sable replaces the method, so this needs a higher priority. Its version stores the target a second time, in the ship.
+@Mixin(value = CompassItemPropertyFunction.class, priority = 1100)
 public abstract class CompassAngleStateMixin {
-	@ModifyVariable(method = "getAngleFromEntityToPos", at = @At("STORE"), ordinal = 0)
+	@ModifyVariable(method = "getAngleFromEntityToPos", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
 	private Vec3 cubism$unfoldTarget(Vec3 target, Entity owner) {
 		SeamLayout layout = SeamClient.layout;
 		return layout == null ? target : SeamPaths.aim(layout, owner.position(), target);

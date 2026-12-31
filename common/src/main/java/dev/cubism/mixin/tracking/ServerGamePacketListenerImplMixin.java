@@ -34,7 +34,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The movement check treats world Y as the vertical axis: it ignores errors on Y and reads Y for jumps.
  * These handlers move both rules to the local vertical axis of the player.
  */
-@Mixin(ServerGamePacketListenerImpl.class)
+// Sable first turns a movement on a ship, which comes in the plot of the ship, into one in the world.
+@Mixin(value = ServerGamePacketListenerImpl.class, priority = 1100)
 public abstract class ServerGamePacketListenerImplMixin {
 	/** A crossing on the client lands within this many blocks of where the server turns the last position, in blocks. */
 	@Unique private static final double MAX_CROSSING_MOVE = 32.0;

@@ -58,7 +58,7 @@ public final class SeamTests {
 	private static final int Y = 200;
 
 	/** One test at its own place along the edge. */
-	private record Edge(ServerLevel level, SeamLayout layout, int last, int y, int z) {
+	record Edge(ServerLevel level, SeamLayout layout, int last, int y, int z) {
 		/** The position {@code i} blocks toward the east face from the last block of the up face, {@code j} blocks up. */
 		BlockPos at(int i, int j) {
 			return new BlockPos(this.last + i, this.y + j, this.z);
@@ -80,7 +80,7 @@ public final class SeamTests {
 	}
 
 	/** Loads the chunks on both sides of the edge, clears the space, and then runs the test. */
-	private static void onEdge(GameTestHelper helper, int z, java.util.function.Consumer<Edge> test) {
+	static void onEdge(GameTestHelper helper, int z, java.util.function.Consumer<Edge> test) {
 		ServerLevel level = helper.getLevel();
 		SeamLayout layout = SeamLayout.of(level);
 		helper.assertTrue(layout != null, "the test world is not a cube");
