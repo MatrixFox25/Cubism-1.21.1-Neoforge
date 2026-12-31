@@ -52,6 +52,74 @@ its log. Everything else of Lithium stays on.
 
 - The speed, other versions, and whether `mixin.block.fluid.flow` breaks water: the game tests did not show it.
 
+## Performance mods
+
+Most performance mods need nothing from Cubism. These did:
+
+- **Entity Culling** 1.12.3: it traces from the camera through storage, where another face lies far away. An entity or a block
+  entity of another face is now never culled. Entity Culling also gives an entity that vanilla does not draw only a part of
+  its tick, and the mobs that `TurnedFaces` draws walked over the next face without turning their bodies.
+- **More Culling** 1.0.11: it compares the camera with the stored place of signs, item frames and beacon beams. These culls are
+  off while the other faces draw, and stay on for the face of the camera.
+- **BadOptimizations** 3.0.3: `neoforge.mods.toml` turns off its caches of the sky color and of the lightmap. Each face has its
+  own time of day, and these caches keep one color and one light.
+- **Alternate Current** 1.9.0: its redstone dust ended at an edge. It now goes over the edge.
+- **ServerCore** 1.5.19: its activation range, which is off by default, measured in storage, so mobs across an edge stood still.
+  It now measures over the edge.
+- **C2ME** 0.4.0-alpha.0.124: the game stopped while a world loaded, because Cubism put its terrain into functions that C2ME had
+  compiled already.
+
+The game refuses to start with **ScalableLux** and **Moonrise**. ScalableLux brings the light engine Starlight, which reads a
+square of chunks in storage. Its light ended at an edge, and the world would have kept that light. Moonrise holds the same
+engine and replaces the code of explosions that Cubism changes, so the game stopped while it started.
+
+### Checked
+
+All runs used a Tiny cube, and the clients software rendering. The game tests passed with each of these mods alone:
+
+- With the changes above: Alternate Current and C2ME, with a new test for dust on glass at an edge.
+- Before the changes above, without a failure: Lithium (see above), FerriteCore 7.0.3, ModernFix 5.29.2, ServerCore,
+  Krypton FNP 0.2.28.1, Noisium Forked 2.7.0, zfastnoise 1.0.13, Clumps 19.0.0.1, AI Improvements 0.5.3, Saturn 0.1.5,
+  Ksyxis 1.4.6, Structure Layout Optimizer 1.0.14, Does It Tick 2.0.2, Immersive Optimization 0.3.1, Packet Fixer 3.3.1,
+  Let Me Despawn 1.26.11.1, FastEvent 1.1.2 and More Culling.
+
+They also passed with Lithium, FerriteCore, ModernFix, ServerCore, Alternate Current, Krypton FNP, C2ME and Clumps together.
+
+The scenes of `-Pedges` ran with each of these mods, and the screenshots were compared by eye with a run without mods:
+
+- Entity Culling, More Culling, BadOptimizations, ImmediatelyFast 1.6.16, Dynamic FPS 3.11.4, Particle Core 0.3.3,
+  Cull Leaves 4.1.1, Gnetum 3.3.8, AsyncParticles 21.1.5.1-alpha.3 and OBE 2.0.0-beta.10
+- With Sodium 0.8.15: Sodium Extra 0.9.7, Better Block Entities 1.3.5, Flerovium 1.2.1 and Sodium Leaf Culling 2.0.2
+- Together: Sodium, Sodium Extra, Lithium, Entity Culling, More Culling, BadOptimizations, ImmediatelyFast, Dynamic FPS,
+  Particle Core, FerriteCore, ModernFix, ServerCore, Alternate Current and Clumps
+
+Three changes were also compared with runs that left them out, by code that is not in the mod:
+
+- Entity Culling: a cow on the east face turned its body with the change, and did not without it.
+- More Culling: signs on the south face kept their text with the change, and one in each view lost it without.
+- ServerCore with its activation range on: a pig across an edge stayed active with the change, and not without it.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Palternatecurrent -Pservercore
+./gradlew :neoforge:runClientTest -Pedges -Pentityculling
+./gradlew :neoforge:runClientTest -Pedges -Pbadoptimizations
+```
+
+### Known limits
+
+- Entity Culling and Better Block Entities save nothing on the other faces: `TurnedFaces` draws what lies there without them.
+  From its code, a block entity that Better Block Entities puts into the terrain draws twice there.
+- From its code, Immersive Optimization takes the distance to block entities, and in single player what the camera sees, in
+  storage. Things across an edge may tick less often.
+
+### Not checked
+
+- The speed. No run measured whether these mods make a cube faster.
+- Item frames, maps and beacon beams with More Culling. Only signs were looked at.
+- Other versions, a real GPU, two players, a client on a server with these mods, and options other than the defaults, except
+  for the activation range of ServerCore.
+- What the mods do in a cube world outside the scenes and the tests, such as the particles of Particle Core and AsyncParticles.
+
 ## Distant Horizons
 
 Distant Horizons 3.5.0 works. The game refuses to start with an older one: the ground search that Cubism changes is new in

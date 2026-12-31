@@ -177,13 +177,13 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/entityculling/EntityCullingLink.java` | compat | todo | (6 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/entityculling/EntityCullingLink.java` | compat | ported | Entity Culling for 1.21.1 has no frustum of its own, so that part is gone. |
 
 ### client: compat/entityculling/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/entityculling/mixin/CullTaskMixin.java` | compat | todo | (6 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/entityculling/mixin/CullTaskMixin.java` | compat | ported |  |
 
 ### client: compat/flashback
 
@@ -788,7 +788,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. Keeps the plain one from before C2ME compiles it. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | ported | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported |  |
@@ -1043,7 +1043,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `neoforge/src/main/resources/data/cubism/neoforge/biome_modifier/core_cavern.json` | B | ported | Review. |
 | `common/src/client/resources/cubism.client.compat.voicechat.mixins.json` | later | todo |  |
 | `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | ported |  |
-| `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | todo |  |
+| `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.flashback.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | todo |  |
 | `common/src/client/resources/cubism.compat.lambdabettergrass.mixins.json` | later | todo |  |
