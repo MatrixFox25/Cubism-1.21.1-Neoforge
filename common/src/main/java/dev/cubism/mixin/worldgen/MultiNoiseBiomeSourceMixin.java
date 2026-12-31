@@ -21,6 +21,9 @@ public abstract class MultiNoiseBiomeSourceMixin implements CubeClimate.Source {
 	@Unique
 	private volatile @Nullable CubeClimate cubism$climate;
 
+	@Unique
+	private CubeClimate.Finder.@Nullable Factory cubism$finder;
+
 	@Shadow
 	protected abstract Climate.ParameterList<Holder<Biome>> parameters();
 
@@ -37,6 +40,16 @@ public abstract class MultiNoiseBiomeSourceMixin implements CubeClimate.Source {
 	@Override
 	public Climate.ParameterList<Holder<Biome>> cubism$parameters() {
 		return this.parameters();
+	}
+
+	@Override
+	public CubeClimate.Finder.@Nullable Factory cubism$finder() {
+		return this.cubism$finder;
+	}
+
+	@Override
+	public void cubism$setFinder(CubeClimate.Finder.Factory finder) {
+		this.cubism$finder = finder;
 	}
 
 	@WrapMethod(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;")

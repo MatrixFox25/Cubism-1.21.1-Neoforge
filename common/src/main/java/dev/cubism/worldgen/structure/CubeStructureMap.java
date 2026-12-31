@@ -16,7 +16,6 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -158,7 +157,7 @@ public final class CubeStructureMap {
 
 	/** True when every structure of the set is a jigsaw structure that moves onto its face from past the square. */
 	private static boolean movesOntoFace(Holder<StructureSet> set) {
-		return set.value().structures().stream().allMatch(entry -> entry.structure().value().type() == StructureType.JIGSAW && !entry.structure().is(BuiltinStructures.ANCIENT_CITY));
+		return set.value().structures().stream().allMatch(entry -> StructureKinds.isJigsaw(entry.structure().value()) && !entry.structure().is(BuiltinStructures.ANCIENT_CITY));
 	}
 
 	private static boolean fits(Holder<StructureSet> set, List<Holder<Biome>> biomes) {

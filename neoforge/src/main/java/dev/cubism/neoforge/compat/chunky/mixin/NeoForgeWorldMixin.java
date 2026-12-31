@@ -5,16 +5,16 @@ import dev.cubism.compat.chunky.CubeBorder;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.server.level.ServerLevel;
 import org.popcraft.chunky.platform.Border;
+import org.popcraft.chunky.platform.NeoForgeWorld;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * The border of a cube level is the whole cube, so {@code /chunky worldborder} selects every face. The target is named,
- * as the build compiles against the Fabric jar of Chunky, which has no NeoForge class.
+ * The border of a cube level is the whole cube, so {@code /chunky worldborder} selects every face.
  */
-@Mixin(targets = "org.popcraft.chunky.platform.NeoForgeWorld", remap = false)
+@Mixin(value = NeoForgeWorld.class, remap = false)
 public abstract class NeoForgeWorldMixin {
 	@Shadow
 	@Final

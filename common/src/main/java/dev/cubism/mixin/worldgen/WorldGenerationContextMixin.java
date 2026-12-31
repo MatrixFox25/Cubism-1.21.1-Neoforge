@@ -21,7 +21,7 @@ public abstract class WorldGenerationContextMixin implements VanillaHeights {
 	private void cubism$findCube(ChunkGenerator generator, LevelHeightAccessor heights, CallbackInfo ci) {
 		SeamLayout layout = SeamLayout.of(generator);
 		// The Nether keeps its storage frame, which is the vanilla one.
-		this.cubism$layout = layout != null && !layout.nether ? layout : null;
+		this.cubism$layout = layout != null && !layout.nether && !VanillaHeights.ABOVE_GROUND.get() ? layout : null;
 	}
 
 	@Override

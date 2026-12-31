@@ -89,7 +89,7 @@ public final class CubeNetworking {
 			ByteBufCodecs.VAR_INT, SeamLayout.Shape::edgeRounding,
 			ByteBufCodecs.VAR_INT, SeamLayout.Shape::deepslateDepth,
 			ByteBufCodecs.VAR_INT, SeamLayout.Shape::coreDepth,
-			ByteBufCodecs.BOOL, SeamLayout.Shape::nether,
+			ByteBufCodecs.VAR_INT, SeamLayout.Shape::netherHeight,
 			SeamLayout.Shape::new
 		);
 		public static final StreamCodec<RegistryFriendlyByteBuf, SeamPayload> CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, ResourceKey<Level>, SeamLayout.Shape, Map<ResourceKey<Level>, SeamLayout.Shape>>map(

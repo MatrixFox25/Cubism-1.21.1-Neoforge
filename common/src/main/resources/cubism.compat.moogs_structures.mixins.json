@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.compat.moogs_structures.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"AssemblerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

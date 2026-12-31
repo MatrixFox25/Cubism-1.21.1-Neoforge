@@ -4,6 +4,7 @@ import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
 import com.mojang.serialization.JsonOps;
 import dev.cubism.worldgen.CubeClimate;
+import dev.cubism.worldgen.CubeDensityFunctions;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.SeamRandomState;
 import net.minecraft.core.HolderLookup;
@@ -33,16 +34,25 @@ public abstract class ChunkGeneratorMixin {
 		if (SeamLayout.isNether(generator)) {
 			// The server makes the overworld first. A cube Nether beside a world without a cube gets the smallest cube.
 			SeamLayout overworld = SeamLayout.ofServerLevel(Level.OVERWORLD);
-			layout = SeamLayout.nether(overworld != null ? overworld : new SeamLayout(CubeSettings.DEFAULT.diameterChunks()));
+			layout = SeamLayout.nether(
+				overworld != null ? overworld : new SeamLayout(CubeSettings.DEFAULT.diameterChunks()), generator.generatorSettings().value().noiseSettings().height()
+			);
 			// The options of the world shape the overworld only.
 			settings = CubeSettings.DEFAULT;
 		} else {
 			settings = CubeSettings.of(generator);
 			layout = SeamLayout.of(settings);
 			CubismMod.LOGGER.info("Cube world settings: {}", CubeSettings.CODEC.encodeStart(JsonOps.INSTANCE, settings).getOrThrow());
-			if (generator.getBiomeSource() instanceof CubeClimate.Source source) {
-				source.cubism$setClimate(CubeClimate.of(settings, source.cubism$parameters(), layout));
-			}
+		}
+		CubeClimate.Source source = CubeClimate.source(generator.getBiomeSource());
+		if (source != null) {
+			CubeClimate.Finder.Factory finder = source.cubism$finder();
+			source.cubism$setClimate(CubeClimate.of(
+				settings, source.cubism$parameters(), finder == null ? null : finder.of(source.cubism$parameters(), layout), layout
+			));
+		}
+		if (generator.getBiomeSource() instanceof CubeClimate.Wrapper wrapper) {
+			wrapper.cubism$onCube(CubeDensityFunctions.visitor(layout, settings, seed));
 		}
 		((CubeSettings.Holder) (Object) generator).cubism$setLayout(layout);
 		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value(), settings, seed);

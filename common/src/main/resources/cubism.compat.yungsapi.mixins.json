@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"package": "dev.cubism.compat.yungsapi.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"JigsawStructureAssemblerMixin",
+		"SettingsAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
