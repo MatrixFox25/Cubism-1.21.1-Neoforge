@@ -589,6 +589,9 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - **Create Crafts & Additions 1.7.2**: a wire between connectors has the length and the cost that it has on the cube, carries
   energy, and hangs to where the other connector shows.
 - **Create: New Age 1.2.0**: the same for its wires.
+- **Create: The Factory Must Grow 1.2.0**: the same for its cables, with the length of the spool that they take. It replaces a
+  method of the pipes of Create that Cubism also changes. The mixin of Cubism (`FluidPropagatorMixin`) is now applied after that,
+  as it failed beside it.
 
 ## Maps
 

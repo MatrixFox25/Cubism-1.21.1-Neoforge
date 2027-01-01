@@ -453,7 +453,12 @@ cubism.compat.create_new_age.client.mixins.json
 cubism.compat.create_new_age.mixins.json
 dev/cubism/neoforge/client/compat/create_new_age/mixin/*.java
 dev/cubism/neoforge/compat/create_new_age/mixin/*.java
+cubism.compat.tfmg.client.mixins.json
+cubism.compat.tfmg.mixins.json
+dev/cubism/neoforge/client/compat/tfmg/mixin/*.java
+dev/cubism/neoforge/compat/tfmg/mixin/*.java
 dev/cubism/neoforge/test/CraftsAndAdditionsTestCases.java
+dev/cubism/neoforge/test/FactoryTestCases.java
 dev/cubism/neoforge/test/NewAgeTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java

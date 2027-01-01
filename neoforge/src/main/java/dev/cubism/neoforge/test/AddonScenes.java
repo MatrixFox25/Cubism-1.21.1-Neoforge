@@ -60,6 +60,7 @@ public final class AddonScenes {
 			CraftsAndAdditionsTestCases::ends, () -> CAItems.COPPER_SPOOL.asStack(4)));
 		with(scenes, "create_new_age", () -> new Scene("create_new_age", e -> NewAgeTestCases.wire(e, AddonTests.player(e, ItemStack.EMPTY), HEIGHT),
 			e -> NewAgeTestCases.wire(e, AddonTests.player(e, CNAItems.COPPER_WIRE.asStack()), HEIGHT), NewAgeTestCases::ends, () -> CNAItems.COPPER_WIRE.asStack(4)));
+		with(scenes, "tfmg", () -> new Scene("tfmg", e -> FactoryTestCases.cable(e, AddonTests.player(e, FactoryTestCases.spool()), HEIGHT), e -> {}, FactoryTestCases::ends, FactoryTestCases::spool));
 		return scenes;
 	}
 

@@ -17,8 +17,11 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** The search along a line of pipes goes on over an edge in the frame of the pipe it started at, see TurnedPipe. */
-@Mixin(FluidPropagator.class)
+/**
+ * The search along a line of pipes goes on over an edge in the frame of the pipe it started at, see TurnedPipe.
+ * After The Factory Must Grow, which replaces the search with its own.
+ */
+@Mixin(value = FluidPropagator.class, priority = 1100)
 public abstract class FluidPropagatorMixin {
 	@WrapOperation(method = "propagateChangedPipe", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelAccessor;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
 	private static BlockEntity cubism$pumpAcrossEdge(LevelAccessor level, BlockPos pos, Operation<BlockEntity> original) {
