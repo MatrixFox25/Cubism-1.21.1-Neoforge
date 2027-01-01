@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.CubismMod;
+import dev.cubism.debug.LoadTrace;
 import dev.cubism.worldgen.CubePregen;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeSettings;
@@ -22,6 +23,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.BooleanSupplier;
 
 @Mixin(MinecraftServer.class)
 public abstract class MinecraftServerMixin {
@@ -69,6 +72,32 @@ public abstract class MinecraftServerMixin {
 	@Unique
 	private boolean cubism$newWorld;
 
+	@Unique
+	private long cubism$tickStart;
+
+	@Inject(method = "loadLevel", at = @At("HEAD"))
+	private void cubism$traceLoadLevel(CallbackInfo ci) {
+		// A dedicated server has no client to start the trace.
+		LoadTrace.beginIfIdle("server loads the level");
+		LoadTrace.event("server: loadLevel start");
+	}
+
+	@Inject(method = "prepareLevels", at = @At("TAIL"))
+	private void cubism$traceReady(CallbackInfo ci) {
+		LoadTrace.event("server: initial chunks done, server ready");
+	}
+
+	@Inject(method = "tickServer", at = @At("HEAD"))
+	private void cubism$traceTickStart(BooleanSupplier haveTime, CallbackInfo ci) {
+		this.cubism$tickStart = Util.getNanos();
+		LoadTrace.serverTickStart();
+	}
+
+	@Inject(method = "tickServer", at = @At("TAIL"))
+	private void cubism$traceTickEnd(BooleanSupplier haveTime, CallbackInfo ci) {
+		LoadTrace.serverTick(this.overworld(), Util.getNanos() - this.cubism$tickStart);
+	}
+
 	@Shadow
 	private long nextTickTimeNanos;
 
@@ -105,6 +134,7 @@ public abstract class MinecraftServerMixin {
 		CubePregen.Progress progress = CubePregen.track(level, layout, CubeSettings.of(level.getChunkSource().getGenerator()));
 		progress.pregenTotal = pregen.total();
 		CubismMod.LOGGER.info("Generating {} chunk columns of the cube before the first player joins", pregen.total());
+		LoadTrace.event("server: pre-generation start, " + pregen.total() + " columns");
 		long start = Util.getMillis();
 		long lastLog = start;
 		CubePregen.unsyncedWrites = true;
@@ -113,10 +143,11 @@ public abstract class MinecraftServerMixin {
 				if (!this.isRunning()) {
 					return;
 				}
-				progress.pregenDone = pregen.done();
+				LoadTrace.serverSample(level, "pre-generation", pregen.describe());
+				progress.pregenDone = pregen.ready();
 				if (Util.getMillis() - lastLog > 5000L) {
 					lastLog = Util.getMillis();
-					CubismMod.LOGGER.info("Generated {} of {} chunk columns", pregen.done(), pregen.total());
+					CubismMod.LOGGER.info("Generated {} of {} chunk columns", pregen.ready(), pregen.total());
 				}
 				this.nextTickTimeNanos = Util.getNanos() + 10_000_000L;
 				this.waitUntilNextTick();
@@ -127,6 +158,7 @@ public abstract class MinecraftServerMixin {
 		}
 		progress.pregenDone = pregen.total();
 		progress.pregenFinished = true;
+		LoadTrace.event("server: pre-generation done in " + (Util.getMillis() - start) + " ms");
 		CubismMod.LOGGER.info("Generated {} chunk columns in {} s", pregen.total(), (Util.getMillis() - start) / 1000L);
 	}
 
@@ -134,5 +166,6 @@ public abstract class MinecraftServerMixin {
 	private void cubism$forgetLevels(CallbackInfo ci) {
 		SeamLayout.clearServerLevels();
 		CubePregen.stopTracking();
+		LoadTrace.end("server stopped");
 	}
 }

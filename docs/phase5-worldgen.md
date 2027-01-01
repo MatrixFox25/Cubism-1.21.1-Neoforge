@@ -89,6 +89,12 @@ As upstream, a new world of up to 32 chunks generates whole before the first pla
 20184 chunk columns, took 596 s on a server with 4 cores, and the spawn face alone, 8236 columns, took 310 s.
 Both were measured before `SurfaceCache`.
 
+The pre-generation now also does the last step of a chunk, the updates of its fluids and plants, and waits until all
+chunks are saved, as upstream. Before, that step ran when a player first came near. On a cube of 16 chunks with the spawn
+face pre-generated, 6700 columns, the saved world had 208998 blocks that waited for it, and now none in the columns that
+were asked for. It did not get slower: 281 s, and 293 s before, with both servers on the same 4 cores at once. The server
+no longer saves chunks that are still being made.
+
 The map for the view from space reads the ground of up to 55296 columns once per world. It ran on every core from the
 moment the first player joined, and on a cube of 7 chunks it was not done after 8 minutes on 4 cores. It now takes one
 thread, starts with the pre-generation when there is one, and has cells of at least 4 blocks. On a new cube of 7 chunks,
@@ -123,7 +129,6 @@ looked at.
 
 ## Not ported
 
-- The generation floor, which skips noise far under a wedge. Speed only.
 - Hoodoo and iceberg tapering at the wedge walls (`MaterialSystemMixin`). Cosmetic.
 - `LegLanding`, which settles structure supports on the ground across a seam. Ported in Phase 6.
 - Structure maps, biome maps and the loading screen. Phase 9.

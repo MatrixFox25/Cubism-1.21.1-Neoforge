@@ -792,7 +792,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | ported | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | partial | Spawn and pre-generation. Load tracing returns with the screens. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseStateProviderMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RegionFileStorageMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/SpaceChunksMixin.java` | B | ported |  |
@@ -844,8 +844,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. The generation floor is missing. |
-| `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | ported | One router rewrite, with a cache by surface point. |
+| `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | ported | The chunks around the spawn keep the ticket of vanilla, so they do not unload. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | ported |  |
