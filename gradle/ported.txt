@@ -26,6 +26,7 @@ dev/cubism/worldgen/structure/FeatureTransaction.java
 dev/cubism/mixin/worldgen/AboveBottomAnchorMixin.java
 dev/cubism/mixin/worldgen/BelowTopAnchorMixin.java
 dev/cubism/mixin/worldgen/ChunkGeneratorMixin.java
+dev/cubism/mixin/worldgen/ClimateSamplerAccessor.java
 dev/cubism/mixin/worldgen/ConfiguredFeatureMixin.java
 dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java
 dev/cubism/mixin/worldgen/MinecraftServerMixin.java

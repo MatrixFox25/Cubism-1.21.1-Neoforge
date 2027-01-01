@@ -69,7 +69,7 @@ public final class StructureVerifier {
 		// The generator is new because it keeps the sea level of the first layout that it sees.
 		this.generator = new NoiseBasedChunkGenerator(biomes, settings);
 		RandomState random = RandomState.create(settings.value(), noises, seed);
-		((SeamRandomState) (Object) random).cubism$enableSeams(this.layout, settings.value(), cube, seed);
+		((SeamRandomState) (Object) random).cubism$enableSeams(this.layout, cube, seed);
 		this.state = ChunkGeneratorStructureState.createForNormal(random, seed, biomes, sets);
 		StructureMargins.register(this.state, this.layout);
 	}

@@ -55,6 +55,6 @@ public abstract class ChunkGeneratorMixin {
 			wrapper.cubism$onCube(CubeDensityFunctions.visitor(layout, settings, seed));
 		}
 		((CubeSettings.Holder) (Object) generator).cubism$setLayout(layout);
-		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, generator.generatorSettings().value(), settings, seed);
+		((SeamRandomState) (Object) randomState).cubism$enableSeams(layout, settings, seed);
 	}
 }

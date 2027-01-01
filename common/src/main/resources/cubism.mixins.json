@@ -11,6 +11,7 @@
 		"worldgen.BelowTopAnchorMixin",
 		"worldgen.ChunkGeneratorBiomesMixin",
 		"worldgen.ChunkGeneratorMixin",
+		"worldgen.ClimateSamplerAccessor",
 		"worldgen.LevelChunkMixin",
 		"worldgen.MaterialSystemMixin",
 		"worldgen.RegionFileStorageMixin",

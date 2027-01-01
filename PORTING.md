@@ -788,7 +788,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. Keeps the plain one from before C2ME compiles it. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. Keeps the plain one from before C2ME compiles it. Changes the climate sampler in place, as Fabric API keeps the seed in it. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | ported | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported |  |

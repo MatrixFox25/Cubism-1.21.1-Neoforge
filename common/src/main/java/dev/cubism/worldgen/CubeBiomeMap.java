@@ -72,7 +72,7 @@ public final class CubeBiomeMap {
 			this.layout = SeamLayout.of(cube);
 			this.rules = CubeClimate.of(cube, ((CubeClimate.Source) biomes).cubism$parameters(), this.layout);
 			RandomState state = RandomState.create(settings, noises, seed);
-			((SeamRandomState) (Object) state).cubism$enableSeams(this.layout, settings, cube, seed);
+			((SeamRandomState) (Object) state).cubism$enableSeams(this.layout, cube, seed);
 			this.randomState = state;
 			this.climate = state.sampler();
 		}

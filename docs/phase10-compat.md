@@ -184,6 +184,12 @@ Distant Horizons 3.5.0 works. The game refuses to start with an older one: the g
 
 As upstream, the terrain of each face draws once with the camera turned into that face (`DhFaces`), the detail and the load
 order go by the distance on the cube, and the terrain outside the faces is not made. What differs from upstream:
+## Forgified Fabric API
+
+Its biome module keeps the seed of the world in the climate sampler of a level. A cube had a new sampler without it, and no
+cube world started with the mod (`this.seed is null`). `RandomStateMixin` now puts the functions of the cube into the sampler
+that is there.
+
 
 - On 1.21.1 Distant Horizons draws with OpenGL. `GlShaderMixin` patches its shaders as they load, and `GlTerrainShaderMixin`
   sets the values of each face. The mixins of upstream for the renderer of 26.3 have no use here.
