@@ -445,6 +445,11 @@ dev/cubism/neoforge/test/PowerGridTestCases.java
 dev/cubism/neoforge/test/PowerGridTests.java
 # Phase 10: add-ons of Create
 dev/cubism/neoforge/test/AddonTests.java
+cubism.compat.createaddition.client.mixins.json
+cubism.compat.createaddition.mixins.json
+dev/cubism/neoforge/client/compat/createaddition/mixin/*.java
+dev/cubism/neoforge/compat/createaddition/mixin/*.java
+dev/cubism/neoforge/test/CraftsAndAdditionsTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 # Phase 10: maps

@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.createaddition.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"WireNodeRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

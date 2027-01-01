@@ -1,5 +1,6 @@
 package dev.cubism.neoforge.test;
 
+import com.mrh0.createaddition.index.CAItems;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.SeamTests.Edge;
 import dev.cubism.platform.Platform;
@@ -54,6 +55,8 @@ public final class AddonScenes {
 
 	public static List<Scene> loaded() {
 		List<Scene> scenes = new ArrayList<>();
+		with(scenes, "createaddition", () -> new Scene("createaddition", e -> CraftsAndAdditionsTestCases.wire(e, AddonTests.player(e, CAItems.COPPER_SPOOL.asStack()), HEIGHT), e -> {},
+			CraftsAndAdditionsTestCases::ends, () -> CAItems.COPPER_SPOOL.asStack(4)));
 		return scenes;
 	}
 

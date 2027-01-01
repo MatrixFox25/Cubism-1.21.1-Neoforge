@@ -158,6 +158,12 @@ config = "cubism.compat.powergrid.mixins.json"
 config = "cubism.compat.powergrid.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.createaddition.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.createaddition.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

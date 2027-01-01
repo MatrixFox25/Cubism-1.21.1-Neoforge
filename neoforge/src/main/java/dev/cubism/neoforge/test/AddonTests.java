@@ -33,6 +33,7 @@ public final class AddonTests {
 	@GameTestGenerator
 	public static Collection<TestFunction> addons() {
 		List<TestFunction> tests = new ArrayList<>();
+		with(tests, "createaddition", () -> CraftsAndAdditionsTestCases.all());
 		return tests;
 	}
 

@@ -586,6 +586,9 @@ them the distance was the problem: on two faces that are stored far apart, a wir
 The far end is now taken where it shows on the face of the first one (`AcrossEdges`). The lines and boxes that Create and its
 add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 
+- **Create Crafts & Additions 1.7.2**: a wire between connectors has the length and the cost that it has on the cube, carries
+  energy, and hangs to where the other connector shows.
+
 ## Maps
 
 Xaero's Minimap 26.6.0 and Xaero's World Map 1.47.0 work, alone and together. They read the world as it is stored: the six
