@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.lostcities.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ForgeEventHandlersMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

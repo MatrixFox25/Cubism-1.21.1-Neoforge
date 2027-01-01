@@ -4,11 +4,23 @@ import de.maxhenkel.voicechat.voice.server.ServerPlayerManager;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.platform.Platform;
 import dev.cubism.seam.SeamInteraction;
+import mcjty.lostcities.config.LostCityProfile;
+import mcjty.lostcities.setup.Config;
+import mcjty.lostcities.setup.Registration;
+import mcjty.lostcities.varia.ChunkCoord;
+import mcjty.lostcities.worldgen.IDimensionInfo;
+import mcjty.lostcities.worldgen.LostCityFeature;
+import mcjty.lostcities.worldgen.highway.HighwayPlannerSettings;
+import mcjty.lostcities.worldgen.highway.HubKey;
+import mcjty.lostcities.worldgen.highway.IntercityHighwayPlanner;
+import mcjty.lostcities.worldgen.lost.BuildingInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -41,6 +53,97 @@ public final class CompatTests {
 		helper.assertTrue(near, "a player past the edge does not hear a voice 24 blocks away");
 		helper.assertFalse(far, "a player past the edge hears a voice from beyond its range");
 		helper.succeed();
+	}
+
+	/** The mod writes its blocks past the rule of the world generation, and the chunks past an edge belong to no face. */
+	@GameTest(template = "empty")
+	public static void citiesEndBeforeTheEdge(GameTestHelper helper) {
+		if (!Platform.INSTANCE.isModLoaded("lostcities")) {
+			helper.succeed();
+			return;
+		}
+		ServerLevel level = helper.getLevel();
+		SeamLayout layout = SeamLayout.of(level);
+		int face = SeamLayout.indexOf(Direction.DOWN);
+		int edge = (layout.offsetX(face) + layout.radius) >> 4;
+		int outside = 0;
+		Cities.turnOn(level);
+		try {
+			helper.assertTrue(Cities.isCity(level, edge - 2, 0), "there is no city in the chunk before the last one, so the test shows nothing");
+			helper.assertFalse(Cities.isCity(level, edge - 1, 0), "a city stands in the chunk at the edge");
+			helper.assertFalse(Cities.isCity(level, edge, 0), "a city stands past the edge");
+			for (int chunkX = edge - 2; chunkX <= edge; chunkX++) {
+				ChunkAccess chunk = level.getChunk(chunkX, 0);
+				for (BlockPos pos : BlockPos.betweenClosed(
+					chunk.getPos().getMinBlockX(), level.getMinBuildHeight(), 0, chunk.getPos().getMaxBlockX(), level.getMaxBuildHeight() - 1, 15
+				)) {
+					if (!chunk.getBlockState(pos).isAir() && !layout.insideWedge(pos.getX(), pos.getY(), pos.getZ())) {
+						outside++;
+					}
+				}
+			}
+			helper.assertTrue(Cities.hasBuilt(level, edge - 2), "the mod built nothing in the last chunk of the city");
+		} finally {
+			Cities.turnOff();
+		}
+		helper.assertTrue(outside == 0, outside + " blocks of the city lie outside the wedge");
+		helper.succeed();
+	}
+
+	/** Every place is a good city for this plan, so without the edges it joins the faces, which lie in a row. */
+	@GameTest(template = "empty")
+	public static void highwaysStayOnTheFace(GameTestHelper helper) {
+		if (Platform.INSTANCE.isModLoaded("lostcities")) {
+			ServerLevel level = helper.getLevel();
+			SeamLayout layout = SeamLayout.of(level);
+			int roads = Cities.highways(level, layout.offsetX(SeamLayout.FACES.length - 1) >> 4);
+			helper.assertTrue(roads == 0, roads + " highways between places that are not on one face");
+		}
+		helper.succeed();
+	}
+
+	/** Loads the classes of the mod only when a test gets here. */
+	private static final class Cities {
+		/** No face of this cube is long enough for a highway. */
+		private static int highways(ServerLevel level, int lastChunkX) {
+			IntercityHighwayPlanner planner = new IntercityHighwayPlanner(
+				level.getSeed(), level.dimension().location().toString(), HighwayPlannerSettings.fromProfile(new LostCityProfile("test", true)), (x, z) -> 1.0F
+			);
+			int roads = 0;
+			int last = planner.getPlanningCell(lastChunkX, 0).planningCellX();
+			for (int x = -2; x <= last + 2; x++) {
+				for (int z = -2; z <= 2; z++) {
+					roads += planner.getOwnedRoutes(new HubKey(x, z)).size();
+				}
+			}
+			return roads;
+		}
+
+		private static void turnOn(ServerLevel level) {
+			Config.registerLostCityDimension(level, level.dimension(), "onlycities");
+		}
+
+		private static void turnOff() {
+			Config.resetProfileCache();
+			LostCityFeature.globalDimensionInfoDirtyCounter++;
+		}
+
+		private static boolean isCity(ServerLevel level, int chunkX, int chunkZ) {
+			IDimensionInfo info = Registration.LOSTCITY_FEATURE.get().getDimensionInfo(level);
+			return BuildingInfo.isCityRaw(new ChunkCoord(level.dimension(), chunkX, chunkZ), info, info.getProfile());
+		}
+
+		/** The ground of a city is flat and at one of a few heights, so most of its chunk is not ground of the world. */
+		private static boolean hasBuilt(ServerLevel level, int chunkX) {
+			IDimensionInfo info = Registration.LOSTCITY_FEATURE.get().getDimensionInfo(level);
+			BuildingInfo building = BuildingInfo.getBuildingInfo(new ChunkCoord(level.dimension(), chunkX, 0), info);
+			int floor = building.getCityGroundLevel();
+			int solid = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(chunkX << 4, floor - 1, 0, (chunkX << 4) + 15, floor - 1, 15)) {
+				solid += level.getBlockState(pos).isAir() ? 0 : 1;
+			}
+			return building.isCity && solid > 200;
+		}
 	}
 
 	/** Loads the classes of the mod only when a test gets here. */
