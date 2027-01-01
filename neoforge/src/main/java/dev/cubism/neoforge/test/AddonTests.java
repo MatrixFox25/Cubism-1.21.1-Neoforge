@@ -40,6 +40,7 @@ public final class AddonTests {
 		with(tests, "create_optical", () -> OpticalTestCases.all());
 		with(tests, "drivebywire", () -> DriveByWireTestCases.all());
 		with(tests, "verticalchainconveyors", () -> UprightChainTestCases.all());
+		with(tests, "create_hypertube", () -> HypertubeTestCases.all());
 		return tests;
 	}
 

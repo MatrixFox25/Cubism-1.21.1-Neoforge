@@ -2,23 +2,27 @@ package dev.cubism.neoforge.test;
 
 import com.george_vi.electroenergetics.CEEItems;
 import com.mrh0.createaddition.index.CAItems;
+import com.pedrorok.hypertube.registry.ModBlocks;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionPacket;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.SeamTests.Edge;
 import dev.cubism.platform.Platform;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import org.antarcticgardens.cna.CNAItems;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** What the client run shows of each add-on of Create that is loaded, at the edge between the up and the east face. */
 public final class AddonScenes {
@@ -75,7 +79,21 @@ public final class AddonScenes {
 		with(scenes, "verticalchainconveyors", () -> new Scene("verticalchainconveyors", e -> chain(e, Direction.SOUTH, Items.CHAIN), e -> {}, (e, up, east) -> UprightChainTestCases.wheels(e, up, east, Direction.SOUTH, Direction.SOUTH, 32),
 			() -> new ItemStack(Items.CHAIN, 16)));
 		with(scenes, "createmoreconveyor", () -> new Scene("createmoreconveyor", e -> chain(e, Direction.DOWN, Items.GOLD_NUGGET), e -> {}, AddonScenes::flatWheels, () -> new ItemStack(Items.IRON_NUGGET, 16)));
+		with(scenes, "create_hypertube", () -> new Scene("create_hypertube", e -> HypertubeTestCases.tunnel(HypertubeTestCases.behind(e), HEIGHT), e -> {}, HypertubeTestCases::ends, () -> ModBlocks.HYPERTUBE.asStack(16)));
 		return scenes;
+	}
+
+	/** A ride of the player over the edge, from the blocks of the scene of that mod. */
+	public record Ride(String mod, BiConsumer<Edge, ServerPlayer> start) {
+		public void start(ServerLevel level, int z) {
+			this.start.accept(edge(level, z), level.players().getFirst());
+		}
+	}
+
+	public static List<Ride> rides() {
+		List<Ride> rides = new ArrayList<>();
+		with(rides, "create_hypertube", () -> new Ride("create_hypertube", (e, player) -> HypertubeTestCases.ride(HypertubeTestCases.behind(e), player, HEIGHT)));
+		return rides;
 	}
 
 	private static void chain(Edge e, Direction facing, Item item) {
@@ -95,7 +113,7 @@ public final class AddonScenes {
 		CreateTestCases.motor(e, up.below(), Direction.UP, 32);
 	}
 
-	private static void with(List<Scene> scenes, String mod, Supplier<Scene> scene) {
+	private static <T> void with(List<T> scenes, String mod, Supplier<T> scene) {
 		if (Platform.INSTANCE.isModLoaded(mod)) {
 			scenes.add(scene.get());
 		}

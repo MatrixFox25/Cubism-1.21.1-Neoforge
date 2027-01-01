@@ -200,6 +200,12 @@ config = "cubism.compat.verticalchainconveyors.mixins.json"
 config = "cubism.compat.verticalchainconveyors.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.create_hypertube.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.create_hypertube.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

@@ -605,6 +605,10 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   (`EdgeWheels`), and what comes out is turned into the frame of each wheel. Chains between flat wheels worked before.
 - **Create: More Conveyor 1.0.1**: it replaces the check of a chain by its own, for chains of other items. A chain over an edge
   has the length and the cost that it has on the cube there too. Before, even a chain of Create took no items over an edge.
+- **Create: Hypertubes 0.6.1**: a curve is kept in the frame of its first tube, with the far end where it shows there
+  (`EdgeTubes`). Both ends join, the blocks that make it solid stand on both faces, and a straight row of tubes goes on over an
+  edge too. The path of a ride has each point on the face that it goes over. The player crosses an edge on its own client by the
+  same rule as on foot, and the look and the camera of the mod turn with it.
 
 ### Checked
 
@@ -619,24 +623,30 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   - Vertical Chain Conveyors: a chain between two upright wheels, and between a flat and an upright one, each way. The chain meets
     both rims and moves with them, the far wheel turns, and a package comes to it where the chain ends.
   - More Conveyor: the tests of the chains of Create, as it changes these.
+  - Hypertubes: a curve, its cost, its solid blocks on both faces, saving and loading of both ends, breaking one end, and a curve
+    that is too long. A cow rides through a curve over the edge each way, and through a straight row, stays in the tube and
+    flies out the right way.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
-- The first three together, and the other three together with Crafts & Additions and Sable. Vertical Chain Conveyors and
-  More Conveyor each alone with Create. With More Conveyor `everyMixinApplies` fails, as it does without this work, because the
+- The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
+  with Sable. Vertical Chain Conveyors and More Conveyor each alone with Create. With More Conveyor `everyMixinApplies` fails, as it does without this work, because the
   mod loads a class of the client on a server.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
+- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pelectroenergetics -Poptical -Pdrivebywire -Psable
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pverticalconveyors
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pmoreconveyor
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Phypertube
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
 ### Known limits
 
+- Hypertubes: the camera behind the rider swings around as the rider comes to the next face.
 - Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
 
 ### Not checked
@@ -644,6 +654,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - The pantographs and the catenary of Electro Energetics at an edge, and trains that take current from them.
 - The splitters, mirrors and condensers of Optical past an edge.
 - Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
+- The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.
 - The other machines of these mods at an edge.
 - A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
 - A wire or a beam at a corner of the cube, where three faces meet.

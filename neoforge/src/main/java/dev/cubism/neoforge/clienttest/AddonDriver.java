@@ -2,7 +2,9 @@ package dev.cubism.neoforge.clienttest;
 
 import dev.cubism.neoforge.test.AddonScenes;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -25,10 +27,12 @@ final class AddonDriver {
 	private static final Logger LOGGER = LoggerFactory.getLogger("cubism-clienttest");
 	private static final int FIRST = 240;
 	private static final int EACH = 180;
+	private static final int RIDE = 130;
 
 	private static int ticks;
 	private static volatile boolean laid;
 	private static List<AddonScenes.Scene> scenes = List.of();
+	private static List<AddonScenes.Ride> rides = List.of();
 
 	private AddonDriver() {
 	}
@@ -65,7 +69,8 @@ final class AddonDriver {
 	static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		ticks++;
-		if (ticks > 10) {
+		int ride = ticks - FIRST - EACH * scenes.size();
+		if (ticks > 10 && (rides.isEmpty() || ride < 0)) {
 			player.getAbilities().flying = player.getAbilities().mayfly;
 			player.setDeltaMovement(Vec3.ZERO);
 			player.onUpdateAbilities();
@@ -73,6 +78,7 @@ final class AddonDriver {
 		switch (ticks) {
 			case 20 -> {
 				scenes = AddonScenes.loaded();
+				rides = AddonScenes.rides();
 				minecraft.options.hideGui = true;
 				minecraft.getTutorial().setStep(TutorialSteps.NONE);
 				minecraft.options.chatVisibility().set(ChatVisiblity.HIDDEN);
@@ -92,7 +98,9 @@ final class AddonDriver {
 			default -> {
 				if (ticks >= FIRST && (ticks - FIRST) / EACH < scenes.size()) {
 					show(minecraft, player, (ticks - FIRST) / EACH, (ticks - FIRST) % EACH);
-				} else if (ticks > FIRST && ticks == FIRST + EACH * scenes.size()) {
+				} else if (ticks > FIRST && ride < RIDE * rides.size()) {
+					ride(minecraft, player, rides.get(ride / RIDE), ride % RIDE);
+				} else if (ticks > FIRST && ride == RIDE * rides.size()) {
 					LOGGER.info("ADDON stops");
 					minecraft.stop();
 				}
@@ -159,6 +167,23 @@ final class AddonDriver {
 				}
 			}
 			default -> {
+			}
+		}
+	}
+
+	/** First the view of the rider, then it goes again with the camera behind it. */
+	private static void ride(Minecraft minecraft, LocalPlayer player, AddonScenes.Ride ride, int tick) {
+		if (tick == 0) {
+			ClientDriver.command(minecraft, "gamemode survival");
+		}
+		if (tick == 5 || tick == 70) {
+			minecraft.options.setCameraType(tick == 5 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+			int z = z(IntStream.range(0, scenes.size()).filter(i -> scenes.get(i).mod().equals(ride.mod())).findFirst().orElseThrow());
+			MachineDriver.server(minecraft, level -> ride.start(level, z));
+		} else if (tick > 5) {
+			LOGGER.info("ADDON rides {} at {} {} on face {} looks {} {}", ride.mod(), tick, player.position(), MachineDriver.region(minecraft, player.position()), player.getYRot(), player.getXRot());
+			if (tick % 65 > 10 && tick % 65 < 52 && tick % 5 == 0) {
+				ClientDriver.shot(minecraft, "r_" + ride.mod() + "_" + (100 + tick));
 			}
 		}
 	}

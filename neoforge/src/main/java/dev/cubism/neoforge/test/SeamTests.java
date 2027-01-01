@@ -122,7 +122,7 @@ public final class SeamTests {
 	 * Forces the chunks of the positions and runs the task once they all tick. The test server does not wait between
 	 * ticks, so a fixed number of ticks says nothing about how far the generation of the cube got.
 	 */
-	private static void whenTicking(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
+	static void whenTicking(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
 		ServerLevel level = helper.getLevel();
 		for (BlockPos pos : positions) {
 			level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
