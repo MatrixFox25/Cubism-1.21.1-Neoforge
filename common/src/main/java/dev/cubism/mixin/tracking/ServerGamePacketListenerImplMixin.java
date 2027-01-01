@@ -42,6 +42,9 @@ public abstract class ServerGamePacketListenerImplMixin {
 	/** A crossing on the client lands within this many blocks of where the server turns the last position, in blocks. */
 	@Unique private static final double MAX_CROSSING_MOVE = 32.0;
 
+	/** A player who sinks by less than this in a tick floats, as in vanilla. */
+	@Unique private static final double FALL_SPEED = 0.03125;
+
 	@Shadow public ServerPlayer player;
 	@Shadow private double lastGoodX;
 	@Shadow private double lastGoodY;
@@ -146,13 +149,25 @@ public abstract class ServerGamePacketListenerImplMixin {
 	 * A player floats in space, or falls toward a side of the planet, which is not down in storage. Without allow-flight
 	 * the server kicked that player after 80 ticks. The flag counts as off there, not the limit as higher: that also ends
 	 * the count, which otherwise went on in space and kicked the player in the first tick back over a face.
+	 *
+	 * <p>A player who falls does not float either. Vanilla means to check that, but it reads the movement only after it has
+	 * set it to 0, so each fall of more than 80 ticks was a kick: one of about 160 blocks, and the sky of a cube is higher.
 	 */
 	@ModifyExpressionValue(method = "tick", at = {
 		@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clientIsFloating:Z", opcode = Opcodes.GETFIELD),
 		@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clientVehicleIsFloating:Z", opcode = Opcodes.GETFIELD)
 	})
-	private boolean cubism$floatsInSpace(boolean floating) {
+	private boolean cubism$floats(boolean floating) {
 		SeamLayout layout = floating ? SeamLayout.of(this.player.level()) : null;
-		return floating && (layout == null || SeamInteraction.regionFace(layout, this.player.getX(), this.player.getZ()) != SeamLayout.SPACE);
+		if (layout == null) {
+			return floating;
+		}
+		if (SeamInteraction.regionFace(layout, this.player.getX(), this.player.getZ()) == SeamLayout.SPACE) {
+			return false;
+		}
+		Vec3 pull = layout.gravity.airGravity(this.player.getX(), this.player.getY(), this.player.getZ());
+		Vec3 movement = this.player.getKnownMovement();
+		// A locked player falls straight down in storage, also where the pull over an edge turns.
+		return -movement.y < FALL_SPEED && (pull == null || movement.dot(pull) < FALL_SPEED);
 	}
 }

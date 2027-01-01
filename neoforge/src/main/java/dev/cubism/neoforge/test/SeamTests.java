@@ -641,9 +641,9 @@ public final class SeamTests {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
 		double out = layout.gravity.exosphereRadius() + 200.0;
-		boolean space = floats(player, new Vec3(SeamLayout.SPACE_X + out, layout.centerY, 0.5), 400);
-		boolean back = floats(player, new Vec3(0.5, 300.0, 0.5), 40);
-		boolean face = floats(player, new Vec3(0.5, 300.0, 0.5), 100);
+		boolean space = moves(player, new Vec3(SeamLayout.SPACE_X + out, layout.centerY, 0.5), Vec3.ZERO, 400);
+		boolean back = moves(player, new Vec3(0.5, 300.0, 0.5), Vec3.ZERO, 40);
+		boolean face = moves(player, new Vec3(0.5, 300.0, 0.5), Vec3.ZERO, 100);
 		level.getServer().getPlayerList().remove(player);
 		helper.assertTrue(space, "kicked in space");
 		helper.assertTrue(back, "kicked after the way back");
@@ -651,17 +651,38 @@ public final class SeamTests {
 		helper.succeed();
 	}
 
-	/** Teleports a player and holds it there as its client would, and returns whether it is still on the server. */
-	private static boolean floats(ServerPlayer player, Vec3 at, int ticks) {
+	/** A fall of 200 ticks is no kick on a server without allow-flight, and a rise of as long is one. */
+	// The mock player, see chunksAcrossTheEdge.
+	@SuppressWarnings("removal")
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void noKickForALongFall(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel().getServer().overworld();
+		helper.assertFalse(level.getServer().isFlightAllowed(), "the server allows flight, so the test shows nothing");
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		boolean falls = moves(player, new Vec3(0.5, 310.0, 0.5), new Vec3(0.0, -1.0, 0.0), 200);
+		double end = player.getY();
+		boolean rises = moves(player, new Vec3(0.5, 120.0, 0.5), new Vec3(0.0, 0.5, 0.0), 200);
+		level.getServer().getPlayerList().remove(player);
+		helper.assertTrue(falls, "kicked in a fall");
+		helper.assertTrue(Math.abs(end - 110.0) < 0.01, "the player did not fall 200 blocks, but to Y " + end);
+		helper.assertFalse(rises, "not kicked for rising, so the test shows nothing");
+		helper.succeed();
+	}
+
+	/** Teleports a player and moves it by a step in each tick as its client would, and returns whether it is still on the server. */
+	private static boolean moves(ServerPlayer player, Vec3 from, Vec3 step, int ticks) {
 		var sent = ((EmbeddedChannel) player.connection.getConnection().channel()).outboundMessages();
 		sent.clear();
-		player.teleportTo(player.serverLevel(), at.x, at.y, at.z, 0.0F, 0.0F);
+		player.teleportTo(player.serverLevel(), from.x, from.y, from.z, 0.0F, 0.0F);
 		for (Object message : List.copyOf(sent)) {
 			if (message instanceof ClientboundPlayerPositionPacket position) {
 				player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(position.getId()));
 			}
 		}
+		Vec3 at = from;
 		for (int i = 0; i < ticks && !player.hasDisconnected(); i++) {
+			at = at.add(step);
 			player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, false));
 			player.connection.tick();
 		}
