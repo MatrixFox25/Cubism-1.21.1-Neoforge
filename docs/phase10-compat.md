@@ -1,5 +1,12 @@
 # Phase 10: other mods
 
+## All together
+
+The scenes of `-Pedges` ran once with Sodium, Iris with Complementary Unbound, Distant Horizons, Lithium, Chunky,
+Lithostitched, Entity Culling, both maps of Xaero, Sound Physics and Simple Voice Chat in one game. The edges looked as with
+each mod alone, the teleports of both maps landed on the block, and a voice and the sound rays went over the edge. The game
+tests passed with Lithium, Chunky, Lithostitched, Simple Voice Chat, Alternate Current and ServerCore together.
+
 ## Sodium
 
 Sodium 0.8.12 to 0.8.15 for 1.21.1 works. The game refuses to start with an older one: 0.6 has other internals.
@@ -177,6 +184,25 @@ Three changes were also compared with runs that left them out, by code that is n
   for the activation range of ServerCore.
 - What the mods do in a cube world outside the scenes and the tests, such as the particles of Particle Core and AsyncParticles.
 
+## Forgified Fabric API
+
+Its biome module keeps the seed of the world in the climate sampler of a level. A cube had a new sampler without it, and no
+cube world started with the mod (`this.seed is null`). `RandomStateMixin` now puts the functions of the cube into the sampler
+that is there.
+
+The game tests passed with it and Do a Barrel Roll together:
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pfabricapi -Pbarrelroll
+```
+
+## Do a Barrel Roll
+
+Do a Barrel Roll 3.7.3 works. It needs Forgified Fabric API. A crossing keeps the roll, as upstream: a driver that is not in
+the mod glided over the edge between the top and the east face four times, twice level and twice with a roll that it set, to
+the left and to the right. The glide went on at the same speed, the look turned with the face, and the screenshots before and
+after the crossing join. Not checked: the other edges, steering with a mouse, and two players.
+
 ## Distant Horizons
 
 Distant Horizons 3.5.0 works. The game refuses to start with an older one: the ground search that Cubism changes is new in
@@ -184,12 +210,6 @@ Distant Horizons 3.5.0 works. The game refuses to start with an older one: the g
 
 As upstream, the terrain of each face draws once with the camera turned into that face (`DhFaces`), the detail and the load
 order go by the distance on the cube, and the terrain outside the faces is not made. What differs from upstream:
-## Forgified Fabric API
-
-Its biome module keeps the seed of the world in the climate sampler of a level. A cube had a new sampler without it, and no
-cube world started with the mod (`this.seed is null`). `RandomStateMixin` now puts the functions of the cube into the sampler
-that is there.
-
 
 - On 1.21.1 Distant Horizons draws with OpenGL. `GlShaderMixin` patches its shaders as they load, and `GlTerrainShaderMixin`
   sets the values of each face. The mixins of upstream for the renderer of 26.3 have no use here.
@@ -272,6 +292,8 @@ All on a dedicated server with a Tiny cube and one seed. For each set, up to 2,0
 both faces, and every terrain function gave the same value on both.
 
 - Tectonic with Terralith
+- Tectonic alone, with its options "alternate continents scaling" and "alternate erosion scaling" on, which use
+  `ConfigNoiseMixin`, and with both off
 - Biomes O' Plenty with Regions Unexplored
 - Oh The Biomes We've Gone with Continents and Amplified Nether
 - Terralith with Continents, Geophilic, Incendium and Nullscape
@@ -288,7 +310,7 @@ A world with Terralith and YUNG's strongholds and fortresses was still a cube af
 
 ### Not checked
 
-- The option "smoother scaling" of Tectonic, which has a mixin of its own, and every other option of these mods.
+- Every other option of these mods.
 - Other sizes of the cube, except for the starts of structures below, the frame rate, and the time to make a world.
 - A data pack that replaces a whole dimension, in a world of its own. A game test covers how the cube takes it.
 - The End. It is not a cube, so Nullscape and other mods for the End need nothing from Cubism.
