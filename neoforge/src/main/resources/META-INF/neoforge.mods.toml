@@ -182,6 +182,12 @@ config = "cubism.compat.electroenergetics.mixins.json"
 config = "cubism.compat.electroenergetics.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.create_optical.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.create_optical.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

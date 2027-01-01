@@ -596,6 +596,8 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   frame of its first end (`WireFrame`). A copy turned to the other face (`TurnedWires`) lets what stands there touch it, so a bare
   wire hurts on both faces, and a pantograph finds it. The server also sends the wires that come over an edge to who stands
   beyond it. Flywheel does not draw these wires on a cube, as each is turned to its face.
+- **Create Optical 0.4.2**: a beam goes straight on over an edge, which is upward on the next face. Sensors, receptors, mirrors and
+  splitters there get it in the direction that they see, and who stands in the beam stops it. It ends at the block where it does.
 
 ## Maps
 

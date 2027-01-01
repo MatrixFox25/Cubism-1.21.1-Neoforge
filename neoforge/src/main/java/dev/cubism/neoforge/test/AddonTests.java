@@ -37,6 +37,7 @@ public final class AddonTests {
 		with(tests, "create_new_age", () -> NewAgeTestCases.all());
 		with(tests, "tfmg", () -> FactoryTestCases.all());
 		with(tests, "electroenergetics", () -> ElectroEnergeticsTestCases.all());
+		with(tests, "create_optical", () -> OpticalTestCases.all());
 		return tests;
 	}
 

@@ -467,6 +467,12 @@ cubism.compat.electroenergetics.client.mixins.json
 dev/cubism/neoforge/client/compat/electroenergetics/mixin/*.java
 dev/cubism/neoforge/client/compat/electroenergetics/*.java
 dev/cubism/neoforge/test/ElectroEnergeticsTestCases.java
+cubism.compat.create_optical.mixins.json
+dev/cubism/neoforge/compat/create_optical/mixin/*.java
+dev/cubism/neoforge/compat/create_optical/*.java
+cubism.compat.create_optical.client.mixins.json
+dev/cubism/neoforge/client/compat/create_optical/mixin/*.java
+dev/cubism/neoforge/test/OpticalTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 # Phase 10: maps
