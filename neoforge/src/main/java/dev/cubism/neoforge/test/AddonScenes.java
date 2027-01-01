@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import org.antarcticgardens.cna.CNAItems;
 
 /** What the client run shows of each add-on of Create that is loaded, at the edge between the up and the east face. */
 public final class AddonScenes {
@@ -57,6 +58,8 @@ public final class AddonScenes {
 		List<Scene> scenes = new ArrayList<>();
 		with(scenes, "createaddition", () -> new Scene("createaddition", e -> CraftsAndAdditionsTestCases.wire(e, AddonTests.player(e, CAItems.COPPER_SPOOL.asStack()), HEIGHT), e -> {},
 			CraftsAndAdditionsTestCases::ends, () -> CAItems.COPPER_SPOOL.asStack(4)));
+		with(scenes, "create_new_age", () -> new Scene("create_new_age", e -> NewAgeTestCases.wire(e, AddonTests.player(e, ItemStack.EMPTY), HEIGHT),
+			e -> NewAgeTestCases.wire(e, AddonTests.player(e, CNAItems.COPPER_WIRE.asStack()), HEIGHT), NewAgeTestCases::ends, () -> CNAItems.COPPER_WIRE.asStack(4)));
 		return scenes;
 	}
 

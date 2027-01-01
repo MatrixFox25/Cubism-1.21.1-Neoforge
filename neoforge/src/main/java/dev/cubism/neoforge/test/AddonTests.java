@@ -34,6 +34,7 @@ public final class AddonTests {
 	public static Collection<TestFunction> addons() {
 		List<TestFunction> tests = new ArrayList<>();
 		with(tests, "createaddition", () -> CraftsAndAdditionsTestCases.all());
+		with(tests, "create_new_age", () -> NewAgeTestCases.all());
 		return tests;
 	}
 

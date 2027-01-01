@@ -164,6 +164,12 @@ config = "cubism.compat.createaddition.mixins.json"
 config = "cubism.compat.createaddition.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.create_new_age.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.create_new_age.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

@@ -449,7 +449,12 @@ cubism.compat.createaddition.client.mixins.json
 cubism.compat.createaddition.mixins.json
 dev/cubism/neoforge/client/compat/createaddition/mixin/*.java
 dev/cubism/neoforge/compat/createaddition/mixin/*.java
+cubism.compat.create_new_age.client.mixins.json
+cubism.compat.create_new_age.mixins.json
+dev/cubism/neoforge/client/compat/create_new_age/mixin/*.java
+dev/cubism/neoforge/compat/create_new_age/mixin/*.java
 dev/cubism/neoforge/test/CraftsAndAdditionsTestCases.java
+dev/cubism/neoforge/test/NewAgeTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 # Phase 10: maps
