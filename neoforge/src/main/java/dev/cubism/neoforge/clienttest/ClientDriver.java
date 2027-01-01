@@ -47,6 +47,8 @@ public final class ClientDriver {
 	private static final boolean LINKS = Boolean.getBoolean("cubism.clienttest.links");
 	/** With {@code -Dcubism.clienttest.wires=true}: only the scenes of {@link WireDriver}, which need Create: Power Grid. */
 	private static final boolean WIRES = Boolean.getBoolean("cubism.clienttest.wires");
+	/** With {@code -Dcubism.clienttest.addons=true}: only the scenes of {@link AddonDriver}, for each loaded add-on of Create. */
+	private static final boolean ADDONS = Boolean.getBoolean("cubism.clienttest.addons");
 
 	private static boolean screens;
 	private static boolean created;
@@ -119,6 +121,10 @@ public final class ClientDriver {
 		}
 		if (WIRES) {
 			WireDriver.tick(minecraft);
+			return;
+		}
+		if (ADDONS) {
+			AddonDriver.tick(minecraft);
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);

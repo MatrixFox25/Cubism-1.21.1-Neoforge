@@ -2,7 +2,7 @@ package dev.cubism.neoforge.client.compat.powergrid.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import dev.cubism.neoforge.compat.powergrid.EdgeWires;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
@@ -17,6 +17,6 @@ public abstract class MultimeterItemRendererMixin {
 	@WrapOperation(method = "render(Lnet/createmod/catnip/render/SuperRenderTypeBuffer;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)V",
 		at = @At(value = "INVOKE", target = "Ldev/ryanhcode/sable/companion/SableCompanion;projectOutOfSubLevel(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$leadAcrossEdge(SableCompanion ships, Level level, Vec3 terminal, Operation<Vec3> original) {
-		return EdgeWires.shown(level, original.call(ships, level, terminal), Minecraft.getInstance().player.position());
+		return AcrossEdges.shown(level, original.call(ships, level, terminal), Minecraft.getInstance().player.position());
 	}
 }

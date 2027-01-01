@@ -2,7 +2,7 @@ package dev.cubism.neoforge.compat.powergrid.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import dev.cubism.neoforge.compat.powergrid.EdgeWires;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.patryk3211.powergrid.electricity.wire.HangingWireEntity;
@@ -20,6 +20,6 @@ public abstract class WireEndsMixin {
 
 	@WrapOperation(method = "grabEndpointPositions", at = @At(value = "INVOKE", ordinal = 1, target = "Lorg/patryk3211/powergrid/electricity/wire/IWireEndpoint;getExactPosition(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 cubism$secondEndAcrossEdge(IWireEndpoint endpoint, Level level, Operation<Vec3> original) {
-		return EdgeWires.shown(level, original.call(endpoint, level), this.terminalPos1);
+		return AcrossEdges.shown(level, original.call(endpoint, level), this.terminalPos1);
 	}
 }

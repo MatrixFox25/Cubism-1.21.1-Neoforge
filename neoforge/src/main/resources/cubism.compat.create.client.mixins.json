@@ -20,6 +20,7 @@
 		"ClickToLinkOutlineMixin",
 		"EjectorTargetHandlerMixin",
 		"LightTextureAccessor",
+		"OutlinerMixin",
 		"PackagePortTargetSelectionHandlerMixin",
 		"PassengerRotationMixin",
 		"PointingMixin",

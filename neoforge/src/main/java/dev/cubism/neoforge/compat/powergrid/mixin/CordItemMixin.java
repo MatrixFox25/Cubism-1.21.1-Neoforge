@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.powergrid.EdgeWires;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +28,6 @@ public abstract class CordItemMixin {
 
 	@WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
 	private static double cubism$strandsAcrossEdge(Vec3 first, Vec3 second, Operation<Double> original, @Local(argsOnly = true) Player player) {
-		return original.call(first, EdgeWires.shown(player.level(), second, first));
+		return original.call(first, AcrossEdges.shown(player.level(), second, first));
 	}
 }

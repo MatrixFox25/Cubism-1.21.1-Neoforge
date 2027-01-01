@@ -579,6 +579,13 @@ with a place. A wire now lives in the frame of one face, with its far end past t
 - A wire at a corner of the cube, where three faces meet.
 - The other blocks of Power Grid at an edge, such as its generators and transformers, and its add-ons.
 
+## Add-ons of Create
+
+Other add-ons of Create also have things that reach from one block to another, and these now go over the edges. For most of
+them the distance was the problem: on two faces that are stored far apart, a wire was too long, or it was drawn into space.
+The far end is now taken where it shows on the face of the first one (`AcrossEdges`). The lines and boxes that Create and its
+add-ons draw around blocks (the `Outliner`) show on the face that they are on.
+
 ## Maps
 
 Xaero's Minimap 26.6.0 and Xaero's World Map 1.47.0 work, alone and together. They read the world as it is stored: the six

@@ -3,6 +3,7 @@ package dev.cubism.neoforge.compat.powergrid.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.powergrid.EdgeWires;
 import java.util.List;
 import net.minecraft.world.level.Level;
@@ -19,12 +20,12 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class WireItemMixin {
 	@WrapOperation(method = "connect", at = @At(value = "INVOKE", ordinal = 1, target = "Lorg/patryk3211/powergrid/electricity/wire/IWireEndpoint;getExactPosition(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$targetAcrossEdge(IWireEndpoint target, Level level, Operation<Vec3> original, @Local(name = "lastPoint") Vec3 start) {
-		return EdgeWires.shown(level, original.call(target, level), start);
+		return AcrossEdges.shown(level, original.call(target, level), start);
 	}
 
 	@WrapOperation(method = "mergeWires", at = @At(value = "INVOKE", ordinal = 1, target = "Lorg/patryk3211/powergrid/electricity/wire/BlockWireEntityEndpoint;getExactPosition(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$otherWireAcrossEdge(BlockWireEntityEndpoint target, Level level, Operation<Vec3> original, @Local(name = "lastPoint") Vec3 start) {
-		return EdgeWires.shown(level, original.call(target, level), start);
+		return AcrossEdges.shown(level, original.call(target, level), start);
 	}
 
 	@WrapOperation(method = "mergeWires", at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/electricity/wire/BlockWireEntity;extend(Ljava/util/List;IZ)V"))

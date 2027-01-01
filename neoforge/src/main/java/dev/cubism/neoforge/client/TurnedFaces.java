@@ -488,10 +488,7 @@ public final class TurnedFaces {
 				continue;
 			}
 			Vec3 moved = SeamInteraction.move(m, entity.getPosition(partial));
-			// A wire of Power Grid is longer than that.
-			AABB box = entity.getBoundingBoxForCulling();
-			AABB shown = new AABB(SeamInteraction.move(m, box.getMinPosition()), SeamInteraction.move(m, box.getMaxPosition()));
-			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0).minmax(shown))) {
+			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0).minmax(shownBox(entity.getBoundingBoxForCulling(), m)))) {
 				continue;
 			}
 			if (SeamClient.ENTITY_CULLING) {
@@ -537,13 +534,18 @@ public final class TurnedFaces {
 		pose.last().normal().rotate(rotation.conjugate(new Quaternionf())).rotateLocal(SeamClient.lightFrame);
 	}
 
+	/** The wires of a block entity reach far from it, and a wire that is an entity is long. */
+	private static AABB shownBox(AABB box, int[] m) {
+		return box.isInfinite() ? box : new AABB(SeamInteraction.move(m, box.getMinPosition()), SeamInteraction.move(m, box.getMaxPosition()));
+	}
+
 	private static <T extends BlockEntity> void drawBlockEntity(RenderLevelStageEvent event, int[] m, T blockEntity, float partial,
 			PoseStack pose, MultiBufferSource buffers) {
 		var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
 		BlockPos pos = blockEntity.getBlockPos();
 		Vec3 corner = SeamInteraction.move(m, Vec3.atLowerCornerOf(pos));
 		if (renderer == null || !blockEntity.getType().isValid(blockEntity.getBlockState())
-			|| !event.getFrustum().isVisible(new AABB(corner, corner).inflate(2.0))) {
+			|| !event.getFrustum().isVisible(shownBox(renderer.getRenderBoundingBox(blockEntity), m).minmax(new AABB(corner, corner).inflate(2.0)))) {
 			return;
 		}
 		Vec3 camera = event.getCamera().getPosition();

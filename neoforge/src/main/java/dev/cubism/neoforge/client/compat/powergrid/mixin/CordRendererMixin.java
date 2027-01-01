@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.client.render.FaceLightmaps;
 import dev.cubism.neoforge.compat.create.AcrossEdges;
-import dev.cubism.neoforge.compat.powergrid.EdgeWires;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CordRendererMixin {
 	@WrapOperation(method = "render(Lorg/patryk3211/powergrid/electricity/wire/powercord/CordEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;position()Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 cubism$distanceWhereSeen(LocalPlayer player, Operation<Vec3> original, @Local(argsOnly = true) CordEntity cord) {
-		return EdgeWires.shown(cord.level(), original.call(player), cord.position());
+		return AcrossEdges.shown(cord.level(), original.call(player), cord.position());
 	}
 
 	@WrapOperation(method = "lambda$render$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LightTexture;pack(II)I"))
@@ -33,7 +32,7 @@ public abstract class CordRendererMixin {
 
 	@WrapOperation(method = {"lambda$render$0", "lambda$renderPreview$1"}, at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/electricity/wire/BlockWireEndpoint;getExactPosition(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$strandAcrossEdge(BlockWireEndpoint strand, Level level, Operation<Vec3> original, @Local(argsOnly = true, ordinal = 0) Vec3 cord) {
-		return EdgeWires.shown(level, original.call(strand, level), cord);
+		return AcrossEdges.shown(level, original.call(strand, level), cord);
 	}
 
 	@WrapOperation(method = "lambda$render$0", at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/electricity/wire/powercord/SocketEndpoint;getFacing(Lnet/minecraft/world/level/Level;)Lnet/minecraft/core/Direction;"))

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.powergrid.EdgeWires;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,6 +27,6 @@ public abstract class HangingWireEntityMixin {
 
 	@WrapOperation(method = "create", at = @At(value = "INVOKE", ordinal = 1, target = "Lorg/patryk3211/powergrid/electricity/wire/BlockWireEndpoint;getExactPosition(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$lengthAcrossEdge(BlockWireEndpoint second, Level level, Operation<Vec3> original, @Local(argsOnly = true, ordinal = 0) BlockWireEndpoint first) {
-		return EdgeWires.shown(level, original.call(second, level), first.getExactPosition(level));
+		return AcrossEdges.shown(level, original.call(second, level), first.getExactPosition(level));
 	}
 }

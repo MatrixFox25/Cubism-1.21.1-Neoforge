@@ -1,0 +1,65 @@
+package dev.cubism.neoforge.test;
+
+import dev.cubism.cube.SeamLayout;
+import dev.cubism.neoforge.test.SeamTests.Edge;
+import dev.cubism.platform.Platform;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+
+/** What the client run shows of each add-on of Create that is loaded, at the edge between the up and the east face. */
+public final class AddonScenes {
+	/** Lower wires would hang through the corner of the cube. */
+	private static final int HEIGHT = 5;
+
+	private AddonScenes() {}
+
+	/**
+	 * {@code blocks} comes some ticks before {@code links}. Then the player clicks with {@code item} on what {@code ends} put
+	 * on a post of each face, when there is any.
+	 */
+	public record Scene(String mod, Consumer<Edge> blocks, Consumer<Edge> links, Ends ends, Supplier<ItemStack> item) {
+		public void lay(ServerLevel level, int z, boolean linked) {
+			Edge e = edge(level, z);
+			if (linked) {
+				this.links.accept(e);
+				return;
+			}
+			this.blocks.accept(e);
+			if (this.ends != null) {
+				Edge own = edge(level, z + 2);
+				for (int i = 1; i < 3; i++) {
+					own.set(own.at(-1, i), CreateTestCases.IRON);
+					own.set(own.real(own.at(i, -1)), CreateTestCases.IRON);
+				}
+				this.ends.put(own, own.at(-1, 3), own.real(own.at(3, -1)));
+			}
+		}
+	}
+
+	public interface Ends {
+		void put(Edge e, BlockPos up, BlockPos east);
+	}
+
+	/** The edge at the top of the floor of the client run. */
+	private static Edge edge(ServerLevel level, int z) {
+		SeamLayout layout = SeamLayout.of(level);
+		return new Edge(level, layout, layout.offsetX(SeamLayout.indexOf(Direction.UP)) + (199 - layout.centerY), 199, z);
+	}
+
+	public static List<Scene> loaded() {
+		List<Scene> scenes = new ArrayList<>();
+		return scenes;
+	}
+
+	private static void with(List<Scene> scenes, String mod, Supplier<Scene> scene) {
+		if (Platform.INSTANCE.isModLoaded(mod)) {
+			scenes.add(scene.get());
+		}
+	}
+}

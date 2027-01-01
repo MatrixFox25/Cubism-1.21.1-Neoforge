@@ -12,6 +12,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -48,6 +49,18 @@ public final class AcrossEdges {
 	public static int @Nullable [] motion(@Nullable BlockGetter level, Vec3i from, Vec3i to) {
 		SeamLayout layout = layout(level);
 		return layout == null ? null : SeamInteraction.regionMotion(layout, from.getX(), from.getZ(), to.getX(), to.getZ());
+	}
+
+	/** The motion from the face of one place to that of another, or null on one face. */
+	public static int @Nullable [] motion(@Nullable BlockGetter level, Vec3 from, Vec3 to) {
+		SeamLayout layout = layout(level);
+		return layout == null ? null : SeamInteraction.regionMotion(layout, from.x, from.z, to.x, to.z);
+	}
+
+	/** Where a place shows on the face of {@code near}. */
+	public static Vec3 shown(@Nullable BlockGetter level, Vec3 pos, Vec3 near) {
+		int[] m = motion(level, pos, near);
+		return m == null ? pos : SeamInteraction.move(m, pos);
 	}
 
 	/** Where a block shows on the face of {@code near}. */

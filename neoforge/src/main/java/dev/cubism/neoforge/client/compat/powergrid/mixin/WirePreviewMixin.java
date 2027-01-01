@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.cubism.client.SeamClient;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.powergrid.EdgeWires;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ public abstract class WirePreviewMixin {
 	@ModifyVariable(method = "tick", name = "hitPoint", at = @At(value = "INVOKE", ordinal = 0, target = "Ldev/ryanhcode/sable/companion/SableCompanion;projectOutOfSubLevel(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$targetAcrossEdge(Vec3 target, @Local(name = "currentPos") Vec3 start) {
 		cubism$target = target;
-		return EdgeWires.shown(Minecraft.getInstance().level, target, start);
+		return AcrossEdges.shown(Minecraft.getInstance().level, target, start);
 	}
 
 	/** A wire that will start at its second end hangs down on the face of that. */
@@ -47,7 +48,7 @@ public abstract class WirePreviewMixin {
 	private static void cubism$hangAsPlaced(CallbackInfo ci) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (renderPath == 1 && EdgeWires.startsAtSecond(level, renderedPos1, cubism$target)) {
-			renderedPos2 = EdgeWires.shown(level, renderedPos1, cubism$target);
+			renderedPos2 = AcrossEdges.shown(level, renderedPos1, cubism$target);
 			renderedPos1 = cubism$target;
 		}
 	}
@@ -55,19 +56,19 @@ public abstract class WirePreviewMixin {
 	@WrapMethod(method = "render")
 	private static void cubism$onFaceOfStart(SuperRenderTypeBuffer buffer, PoseStack pose, ClientLevel level, LocalPlayer player, Vec3 camera, Operation<Void> original) {
 		Vec3 start = renderPath == 0 ? null : renderPath == 3 ? renderedCordEndpoint.getExactPosition(level) : renderedPos1;
-		int[] m = start == null ? null : EdgeWires.motion(level, start, player.position());
+		int[] m = start == null ? null : AcrossEdges.motion(level, start, player.position());
 		if (m == null) {
 			original.call(buffer, pose, level, player, camera);
 			return;
 		}
 		pose.pushPose();
 		pose.mulPose(SeamClient.motionRotation(m));
-		original.call(buffer, pose, level, player, EdgeWires.shown(level, camera, start));
+		original.call(buffer, pose, level, player, AcrossEdges.shown(level, camera, start));
 		pose.popPose();
 	}
 
 	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getRopeHoldPosition(F)Lnet/minecraft/world/phys/Vec3;"))
 	private static Vec3 cubism$handAcrossEdge(LocalPlayer player, float partialTicks, Operation<Vec3> original) {
-		return EdgeWires.shown(player.level(), original.call(player, partialTicks), renderedCordEndpoint.getExactPosition(player.level()));
+		return AcrossEdges.shown(player.level(), original.call(player, partialTicks), renderedCordEndpoint.getExactPosition(player.level()));
 	}
 }

@@ -443,6 +443,10 @@ dev/cubism/neoforge/compat/powergrid/*.java
 dev/cubism/neoforge/compat/powergrid/mixin/*.java
 dev/cubism/neoforge/test/PowerGridTestCases.java
 dev/cubism/neoforge/test/PowerGridTests.java
+# Phase 10: add-ons of Create
+dev/cubism/neoforge/test/AddonTests.java
+dev/cubism/neoforge/test/AddonScenes.java
+dev/cubism/neoforge/clienttest/AddonDriver.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

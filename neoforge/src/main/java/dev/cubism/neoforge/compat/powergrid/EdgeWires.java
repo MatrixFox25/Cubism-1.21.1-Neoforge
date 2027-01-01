@@ -9,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.electricity.wire.BlockWireEntity;
 
 /**
@@ -19,24 +18,12 @@ import org.patryk3211.powergrid.electricity.wire.BlockWireEntity;
 public final class EdgeWires {
 	private EdgeWires() {}
 
-	/** The motion from the face of one place to that of another, or null on one face. */
-	public static int @Nullable [] motion(@Nullable Level level, Vec3 from, Vec3 to) {
-		SeamLayout layout = AcrossEdges.layout(level);
-		return layout == null ? null : SeamInteraction.regionMotion(layout, from.x, from.z, to.x, to.z);
-	}
-
-	/** Where a place shows on the face of {@code near}. */
-	public static Vec3 shown(@Nullable Level level, Vec3 pos, Vec3 near) {
-		int[] m = motion(level, pos, near);
-		return m == null ? pos : SeamInteraction.move(m, pos);
-	}
-
 	/**
 	 * True when a wire has to start at its second end. Its entity is halfway between the ends, at the height of the first.
 	 * Over an edge that can be past the wedge, in a chunk that no face needs, but never from both ends.
 	 */
 	public static boolean startsAtSecond(Level level, Vec3 first, Vec3 second) {
-		int[] m = motion(level, second, first);
+		int[] m = AcrossEdges.motion(level, second, first);
 		if (m == null) {
 			return false;
 		}
@@ -68,7 +55,7 @@ public final class EdgeWires {
 
 	/** The pieces of a wire along blocks on the face of {@code from}, as the face of {@code to} has them. */
 	public static List<BlockWireEntity.Point> turned(Level level, List<BlockWireEntity.Point> points, Vec3 from, Vec3 to) {
-		int[] m = motion(level, from, to);
+		int[] m = AcrossEdges.motion(level, from, to);
 		return m == null ? points : turned(points, m);
 	}
 

@@ -8,6 +8,28 @@ def ported = providers.fileContents(layout.projectDirectory.file('gradle/ported.
 	.collect { it.trim() }
 	.findAll { it && !it.startsWith('#') }
 
+// The add-ons of Create that have an integration, and the libraries that they need in a run.
+ext.createAddons = [
+	createaddition: "createaddition:${createaddition_version}",
+	createnewage: "create-new-age:${createnewage_version}",
+	tfmg: "create-tfmg:${tfmg_version}",
+	electroenergetics: "create-electro-energetics:${electroenergetics_version}",
+	hypertube: "hypertube:${hypertube_version}",
+	bitsnbobs: "create-bits-n-bobs:${bitsnbobs_version}",
+	azimuth: "azimuth-api:${azimuth_version}",
+	struts: "strut-your-stuff:${struts_version}",
+	coasters: "create-coasters-simulated:${coasters_version}",
+	optical: "create-optical:${optical_version}",
+	pantographs: "create-pantographs-and-wires:${pantographs_version}",
+	dragonlib: "dragonlib:${dragonlib_version}",
+	geckolib: "geckolib:${geckolib_version}",
+	ropeways: "ropeways:${ropeways_version}",
+	drivebywire: "drive-by-wire-sable:${drivebywire_version}",
+	aerocables: "create-aero-cables:${aerocables_version}",
+	moreconveyor: "create-more-conveyor:${moreconveyor_version}",
+	verticalconveyors: "create-vertical-chain-conveyors:${verticalconveyors_version}",
+].collectEntries { mod, artifact -> [mod, artifact.toString()] }
+
 subprojects {
 	apply plugin: 'java'
 
@@ -100,6 +122,13 @@ subprojects {
 		lostcities {
 			transitive = false
 		}
+	}
+	rootProject.createAddons.each { mod, artifact ->
+		configurations.create(mod) {
+			transitive = false
+		}
+		dependencies.add(mod, "maven.modrinth:${artifact}")
+		dependencies.add('compileOnly', "maven.modrinth:${artifact}")
 	}
 
 	dependencies {
