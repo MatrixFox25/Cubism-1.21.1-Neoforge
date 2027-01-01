@@ -500,3 +500,85 @@ Most of these are known from the code, not from a run.
   that no test clicks.
 - Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
 - Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.
+
+## Maps
+
+Xaero's Minimap 26.6.0 and Xaero's World Map 1.47.0 work, alone and together. They read the world as it is stored: the six
+faces lie in a row along X, each seen from above. As upstream:
+
+- The marker of a waypoint on another face shows in the world where that place shows, with the distance to there.
+- A teleport to a waypoint gives the command the cube coordinates that it reads.
+- In space, which is stored 10 million blocks away, the maps put the player beside the row of faces.
+
+What differs from upstream:
+
+- "Teleport here" of the world map also gives cube coordinates (`MapTeleporterMixin`). It went to the wrong place.
+- A teleport to another dimension uses the cube of that dimension. The cube of the Nether is smaller.
+
+### Checked
+
+All on a Tiny cube with software rendering, with both maps together and with each alone. "Without" is a run without
+the mixins of this section. The place looked at was past the edge between the up and the east face.
+
+| | With | Without |
+|---|---|---|
+| Marker of a waypoint on the east face, seen from the up face | at the block | 277 blocks beside it |
+| Teleport to that waypoint, and to that place on the world map | at the block | in space |
+| Teleport to a place on the east face of the Nether on the world map | at the block | 313 blocks above it |
+| Place of a player in space on the maps | beside the faces | 10 million blocks away |
+
+```bash
+./gradlew :neoforge:runClientTest -Pedges -Pxaerominimap -Pxaeroworldmap
+```
+
+### Known limits
+
+- From their code, the maps show no neighbor across an edge. The minimap is empty past the edge of a face, its radar shows no mob of the next
+  face, and a waypoint there points along the row of faces.
+- The maps show and keep the stored coordinates, not the cube coordinates of the F3 screen. A waypoint typed in with
+  coordinates from F3 is right only on the up face.
+- One of the five runs with the minimap stopped while it joined the world. The minimap asks for the folder of a single player world while the server
+  does the same, and vanilla does not allow that at the same time. No code of Cubism was part of it.
+
+### Not checked
+
+- Teleports to a waypoint in another dimension, a death point, shared waypoints, cave maps, and other edges and sizes.
+- A client on a server, and the options of the maps other than the defaults.
+
+## Sound mods
+
+Sound Physics Remastered 1.5.5 and Simple Voice Chat 2.6.28 work, as upstream. Cubism already plays the sounds of the next face
+from where that face shows.
+
+- **Sound Physics Remastered**: its rays now go on over an edge, so walls and ground there muffle and echo. This holds for the
+  copy of the level that it reads and for its option "unsafe level access".
+- **Simple Voice Chat**: the server measures the range of a voice over the edge, and the client plays the voice from where the
+  speaker shows. The server needs Cubism for the first and the client for the second.
+
+### Checked
+
+- Game test: a player past an edge hears a voice 24 blocks away, and not one with a range of 15 blocks. It fails without the
+  change. The other game tests pass with the mod.
+- Client, up face, with sounds from the east face: the rays of Sound Physics meet the ground of the east face, and air without
+  the change. A sound that it traces again starts where the place shows. A voice packet with a place on the east face plays
+  from where that shows.
+- The scenes of `-Pedges` with Sound Physics alone, and with it, Simple Voice Chat and both maps together.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pvoicechat
+ALSOFT_DRIVERS=null ./gradlew :neoforge:runClientTest -Pedges -Psoundphysics -Pvoicechat
+```
+
+`ALSOFT_DRIVERS=null` is for a computer without a sound card, where the sound engine does not start.
+
+### Known limits
+
+- From its code, a recording of Simple Voice Chat takes the stored place of a voice that has a fixed place, such as one of an
+  add-on. It takes the right place for the voices of players.
+
+### Not checked
+
+- By ear: there was no sound card and no microphone. The checks read positions and blocks, not sound.
+- Two real players who talk. The client check hands a packet to the part that plays it, and it was a packet with a place, not
+  one of a player.
+- Groups, whispering, add-ons of Simple Voice Chat, and options of both mods other than the defaults and those above.

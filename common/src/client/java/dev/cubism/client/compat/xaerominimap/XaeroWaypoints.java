@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import xaero.common.minimap.waypoints.Waypoint;
+import xaero.hud.minimap.world.MinimapWorld;
 
 /**
  * Xaero's Minimap keeps the storage position of a waypoint. For a waypoint on another face, that position lies far out
@@ -25,7 +26,7 @@ public final class XaeroWaypoints {
 		if (layout == null) {
 			return null;
 		}
-		Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+		Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
 		int cameraFace = SeamInteraction.regionFace(layout, camera.x, camera.z);
 		int face = SeamInteraction.regionFace(layout, waypoint.getX(), waypoint.getZ());
 		if (cameraFace < 0 || face < 0 || face == cameraFace) {
@@ -34,10 +35,13 @@ public final class XaeroWaypoints {
 		return BlockPos.containing(SeamInteraction.move(layout.motion(face, cameraFace), center(waypoint, camera.y)));
 	}
 
-	/** The block of the waypoint in cube coordinates, which commands read. Null off the cube. */
-	public static @Nullable BlockPos cube(Waypoint waypoint) {
-		SeamLayout layout = SeamClient.layout;
+	/**
+	 * The block of the waypoint in cube coordinates, which commands read. Null off the cube. The waypoint can be in
+	 * another dimension than the player, whose cube has another size.
+	 */
+	public static @Nullable BlockPos cube(Waypoint waypoint, MinimapWorld world) {
 		Minecraft minecraft = Minecraft.getInstance();
+		SeamLayout layout = world.getDimId() == null ? SeamClient.layout : SeamLayout.ofClientLevel(world.getDimId());
 		if (layout == null || minecraft.player == null) {
 			return null;
 		}

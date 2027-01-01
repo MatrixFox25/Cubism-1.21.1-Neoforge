@@ -38,11 +38,12 @@ commands, structures, core, loot sources, Steadfast and Heavy Boots, dedicated s
 
 **Compat after the core works.** These have a NeoForge 1.21.1 build on Modrinth: Sodium 0.8.15,
 Iris 1.8.14-beta.1, Distant Horizons 3.5.0, Lithium 0.15.4, Chunky 1.4.23, Entity Culling 1.12.3,
-Xaero's Minimap 26.6.0, Sound Physics Remastered 1.5.5, Lithostitched 1.8.1, C2ME (alpha).
+Xaero's Minimap 26.6.0, Xaero's World Map 1.47.0, Sound Physics Remastered 1.5.5, Simple Voice Chat
+2.6.28, Lithostitched 1.8.1, C2ME (alpha).
 
 **Out:** Voxy and Flashback (no NeoForge 1.21.1 build found on Modrinth), the End (upstream does
-not support it). Decide later on voice chat, LambdaBetterGrass, ServerReplay, Voxy WorldGen and
-Xaero's World Map (availability not checked).
+not support it). Decide later on LambdaBetterGrass, ServerReplay and Voxy WorldGen (availability not
+checked).
 
 ## Rules for every phase
 

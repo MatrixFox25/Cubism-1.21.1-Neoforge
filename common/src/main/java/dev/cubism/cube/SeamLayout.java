@@ -306,6 +306,12 @@ public final class SeamLayout {
 		clientGeneration++;
 	}
 
+	/** The layout of a level that the server sent to this client, by its key, also of a level the client is not in. */
+	public static @Nullable SeamLayout ofClientLevel(ResourceKey<Level> dimension) {
+		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
+		return levels == null ? null : levels.get(dimension);
+	}
+
 	/** Counts the changes of the client levels, for a level that keeps its layout between reads. */
 	public static int clientGeneration() {
 		return clientGeneration;
@@ -324,8 +330,7 @@ public final class SeamLayout {
 		if (!level.isClientSide()) {
 			return null;
 		}
-		Map<ResourceKey<Level>, SeamLayout> levels = clientLevels;
-		return levels == null ? null : levels.get(level.dimension());
+		return ofClientLevel(level.dimension());
 	}
 
 

@@ -261,21 +261,21 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/SoundSeams.java` | compat | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/SoundSeams.java` | compat | ported |  |
 
 ### client: compat/sound_physics_remastered/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/ClonedClientLevelMixin.java` | compat | todo | (12 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/SoundPhysicsMixin.java` | compat | todo | (2 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/UnsafeClientLevelMixin.java` | compat | todo | (2 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/ClonedClientLevelMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/SoundPhysicsMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/sound_physics_remastered/mixin/UnsafeClientLevelMixin.java` | compat | ported |  |
 
 ### client: compat/voicechat/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/voicechat/mixin/AudioChannelMixin.java` | later | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/voicechat/mixin/AudioChannelMixin.java` | later | ported |  |
 
 ### client: compat/voxy
 
@@ -305,22 +305,22 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/xaerominimap/XaeroWaypoints.java` | compat | todo | (5 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/xaerominimap/XaeroWaypoints.java` | compat | ported | A teleport uses the cube of the dimension of the waypoint. |
 
 ### client: compat/xaerominimap/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/EntityUtilsMixin.java` | compat | todo |  |
-| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointTeleportMixin.java` | compat | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointWorldRenderReaderMixin.java` | compat | todo | (10 compile errors) |
-| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointWorldRendererMixin.java` | compat | todo | (7 compile errors) |
+| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/EntityUtilsMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointTeleportMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointWorldRenderReaderMixin.java` | compat | ported |  |
+| `common/src/client/java/dev/cubism/client/compat/xaerominimap/mixin/WaypointWorldRendererMixin.java` | compat | ported |  |
 
 ### client: compat/xaeroworldmap/mixin
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/compat/xaeroworldmap/mixin/EntityUtilMixin.java` | later | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/xaeroworldmap/mixin/EntityUtilMixin.java` | later | ported |  |
 
 ### client: debug
 
@@ -555,7 +555,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/compat/voicechat/mixin/ServerPlayerManagerMixin.java` | later | todo |  |
+| `common/src/main/java/dev/cubism/compat/voicechat/mixin/ServerPlayerManagerMixin.java` | later | ported |  |
 
 ### main: compat/voxyworldgenv3
 
@@ -1041,22 +1041,22 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `neoforge/src/main/resources/META-INF/services/dev.cubism.platform.Platform` | B | ported |  |
 | `neoforge/src/main/resources/cubism.neoforge.mixins.json` | B | todo | Review. |
 | `neoforge/src/main/resources/data/cubism/neoforge/biome_modifier/core_cavern.json` | B | ported | Review. |
-| `common/src/client/resources/cubism.client.compat.voicechat.mixins.json` | later | todo |  |
+| `common/src/client/resources/cubism.client.compat.voicechat.mixins.json` | later | ported |  |
 | `common/src/client/resources/cubism.compat.distanthorizons.client.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.entityculling.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.flashback.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/client/resources/cubism.compat.iris.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.lambdabettergrass.mixins.json` | later | todo |  |
 | `common/src/client/resources/cubism.compat.sodium.mixins.json` | compat | ported |  |
-| `common/src/client/resources/cubism.compat.sound_physics_remastered.mixins.json` | compat | todo |  |
+| `common/src/client/resources/cubism.compat.sound_physics_remastered.mixins.json` | compat | ported |  |
 | `common/src/client/resources/cubism.compat.voxy.mixins.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
-| `common/src/client/resources/cubism.compat.xaerominimap.mixins.json` | compat | todo |  |
-| `common/src/client/resources/cubism.compat.xaeroworldmap.mixins.json` | later | todo |  |
+| `common/src/client/resources/cubism.compat.xaerominimap.mixins.json` | compat | ported |  |
+| `common/src/client/resources/cubism.compat.xaeroworldmap.mixins.json` | later | ported | Also lists `MapTeleporterMixin`, which upstream does not have. |
 | `common/src/main/resources/cubism.compat.chunky.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.distanthorizons.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.lithostitched.mixins.json` | compat | ported |  |
 | `common/src/main/resources/cubism.compat.server_replay.mixins.json` | later | todo |  |
-| `common/src/main/resources/cubism.compat.voicechat.mixins.json` | later | todo |  |
+| `common/src/main/resources/cubism.compat.voicechat.mixins.json` | later | ported |  |
 | `common/src/main/resources/cubism.compat.voxyworldgenv3.mixins.json` | later | todo |  |
 | `common/src/main/resources/data/cubism/villager_trade/wandering_trader/copper_nautilus_armor.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
 | `common/src/main/resources/data/cubism/villager_trade/wandering_trader/diamond_nautilus_armor.json` | D | dropped | Not available for NeoForge 1.21.1, or item does not exist. |
