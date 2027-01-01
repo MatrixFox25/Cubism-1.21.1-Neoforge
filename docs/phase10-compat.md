@@ -600,6 +600,9 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   splitters there get it in the direction that they see, and who stands in the beam stops it. It ends at the block where it does.
 - **Drive-By-Wire with Sable 0.3.0**: the links hold positions and have no limit, so they work without a change. The lines of
   them are drawn over the edge.
+- **Create: Vertical Chain Conveyors 1.3.1**: a chain over an edge can also join wheels that stand upright or hang. Two such
+  wheels with the same way in storage lie different ways on two faces, so the math of the mod gets both in one frame
+  (`EdgeWheels`), and what comes out is turned into the frame of each wheel. Chains between flat wheels worked before.
 
 ### Checked
 
@@ -611,15 +614,19 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
     on each face that a bare wire hurts.
   - Optical: a beam through a sensor to a receptor over the edge, which stops with a cow in the way and with its source.
   - Drive-By-Wire: a lever lights a lamp on the next face.
+  - Vertical Chain Conveyors: a chain between two upright wheels, and between a flat and an upright one, each way. The chain meets
+    both rims and moves with them, the far wheel turns, and a package comes to it where the chain ends.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
-- The first three together, and the other three together with Crafts & Additions and Sable.
+- The first three together, and the other three together with Crafts & Additions and Sable. Vertical Chain Conveyors alone with
+  Create.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pelectroenergetics -Poptical -Pdrivebywire -Psable
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pverticalconveyors
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
@@ -631,6 +638,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 
 - The pantographs and the catenary of Electro Energetics at an edge, and trains that take current from them.
 - The splitters, mirrors and condensers of Optical past an edge.
+- Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
 - The other machines of these mods at an edge.
 - A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
 - A wire or a beam at a corner of the cube, where three faces meet.

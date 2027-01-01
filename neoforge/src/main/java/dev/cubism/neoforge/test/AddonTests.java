@@ -39,6 +39,7 @@ public final class AddonTests {
 		with(tests, "electroenergetics", () -> ElectroEnergeticsTestCases.all());
 		with(tests, "create_optical", () -> OpticalTestCases.all());
 		with(tests, "drivebywire", () -> DriveByWireTestCases.all());
+		with(tests, "verticalchainconveyors", () -> UprightChainTestCases.all());
 		return tests;
 	}
 

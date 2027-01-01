@@ -319,6 +319,7 @@ dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java
 # Phase 10: Sodium
 dev/cubism/compat/CompatMixinPlugin.java
+dev/cubism/compat/MergedHandler.java
 cubism.compat.sodium.mixins.json
 pack.mcmeta
 dev/cubism/client/compat/sodium/*.java
@@ -476,6 +477,12 @@ dev/cubism/neoforge/test/OpticalTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 dev/cubism/neoforge/test/DriveByWireTestCases.java
+cubism.compat.verticalchainconveyors.mixins.json
+dev/cubism/neoforge/compat/verticalchainconveyors/mixin/*.java
+dev/cubism/neoforge/compat/verticalchainconveyors/*.java
+cubism.compat.verticalchainconveyors.client.mixins.json
+dev/cubism/neoforge/client/compat/verticalchainconveyors/mixin/*.java
+dev/cubism/neoforge/test/UprightChainTestCases.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

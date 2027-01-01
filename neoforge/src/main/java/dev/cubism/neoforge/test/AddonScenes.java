@@ -2,6 +2,8 @@ package dev.cubism.neoforge.test;
 
 import com.george_vi.electroenergetics.CEEItems;
 import com.mrh0.createaddition.index.CAItems;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectionPacket;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.SeamTests.Edge;
 import dev.cubism.platform.Platform;
@@ -12,7 +14,10 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import org.antarcticgardens.cna.CNAItems;
 
 /** What the client run shows of each add-on of Create that is loaded, at the edge between the up and the east face. */
@@ -67,7 +72,26 @@ public final class AddonScenes {
 		with(scenes, "create_optical", () -> new Scene("create_optical", e -> OpticalTestCases.beam(e, 128), e -> {}, null, () -> ItemStack.EMPTY));
 		with(scenes, "drivebywire", () -> new Scene("drivebywire", e -> DriveByWireTestCases.link(e, e.at(-3, 1), e.real(e.at(1, -3))), e -> {},
 			DriveByWireTestCases::ends, () -> DriveByWireTestCases.wire()));
+		with(scenes, "verticalchainconveyors", () -> new Scene("verticalchainconveyors", e -> chain(e, Direction.SOUTH, Items.CHAIN), e -> {}, (e, up, east) -> UprightChainTestCases.wheels(e, up, east, Direction.SOUTH, Direction.SOUTH, 32),
+			() -> new ItemStack(Items.CHAIN, 16)));
 		return scenes;
+	}
+
+	private static void chain(Edge e, Direction facing, Item item) {
+		BlockPos up = e.at(-3, HEIGHT);
+		BlockPos east = e.real(e.at(HEIGHT, -3));
+		if (facing == Direction.DOWN) {
+			flatWheels(e, up, east);
+		} else {
+			UprightChainTestCases.wheels(e, up, east, facing, facing, 32);
+		}
+		new ChainConveyorConnectionPacket(up, east, new ItemStack(item), true).handle(CreateTestCases.player(e.level(), GameType.CREATIVE));
+	}
+
+	private static void flatWheels(Edge e, BlockPos up, BlockPos east) {
+		e.set(up, AllBlocks.CHAIN_CONVEYOR.getDefaultState());
+		e.set(east, AllBlocks.CHAIN_CONVEYOR.getDefaultState());
+		CreateTestCases.motor(e, up.below(), Direction.UP, 32);
 	}
 
 	private static void with(List<Scene> scenes, String mod, Supplier<Scene> scene) {
