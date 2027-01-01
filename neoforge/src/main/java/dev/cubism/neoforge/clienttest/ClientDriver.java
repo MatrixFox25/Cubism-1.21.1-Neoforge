@@ -46,6 +46,9 @@ public final class ClientDriver {
 	/** With {@code -Dcubism.clienttest.links=true}: only the scenes of {@link LinkDriver}, which need Create. */
 	private static final boolean LINKS = Boolean.getBoolean("cubism.clienttest.links");
 
+	/** With {@code -Dcubism.clienttest.crossing=true}: only {@link CrossDriver}, which measures what a crossing costs. */
+	private static final boolean CROSSING = Boolean.getBoolean("cubism.clienttest.crossing");
+
 	private static boolean screens;
 	private static boolean created;
 	private static int loadingTicks;
@@ -55,6 +58,41 @@ public final class ClientDriver {
 	private static int walkFrom;
 
 	private ClientDriver() {
+	}
+
+	@SubscribeEvent
+	public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+		if (ENABLED && CROSSING) {
+			CrossDriver.frame();
+		}
+	}
+
+	@SubscribeEvent
+	public static void onChunk(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
+		if (ENABLED && CROSSING && event.getLevel().isClientSide()) {
+			CrossDriver.chunk(true);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onChunkGone(net.neoforged.neoforge.event.level.ChunkEvent.Unload event) {
+		if (ENABLED && CROSSING && event.getLevel().isClientSide()) {
+			CrossDriver.chunk(false);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre event) {
+		if (ENABLED && CROSSING) {
+			CrossDriver.serverTick(true);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onServerTicked(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+		if (ENABLED && CROSSING) {
+			CrossDriver.serverTick(false);
+		}
 	}
 
 	@SubscribeEvent
@@ -84,10 +122,12 @@ public final class ClientDriver {
 			return;
 		}
 		if (!created) {
-			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen) {
+			// Immersive Portals shows a screen of its own on the first start.
+			if (minecraft.screen instanceof TitleScreen || minecraft.screen instanceof AccessibilityOnboardingScreen
+				|| minecraft.screen != null && minecraft.screen.getClass().getName().startsWith("qouteall.")) {
 				screens = true;
 			}
-			if (screens && (EDGES || SHIPS || MACHINES || ScreenDriver.tick(minecraft))) {
+			if (screens && (EDGES || SHIPS || MACHINES || CROSSING || ScreenDriver.tick(minecraft))) {
 				created = true;
 				createWorld(minecraft);
 			}
@@ -97,6 +137,10 @@ public final class ClientDriver {
 			if (minecraft.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen && ++loadingTicks % 60 == 40 && loadingTicks < 600) {
 				shot(minecraft, "0_loading_" + loadingTicks);
 			}
+			return;
+		}
+		if (CROSSING) {
+			CrossDriver.tick(minecraft);
 			return;
 		}
 		if (EDGES) {

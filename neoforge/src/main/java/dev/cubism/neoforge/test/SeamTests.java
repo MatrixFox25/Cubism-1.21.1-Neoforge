@@ -7,6 +7,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.platform.Platform;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamRails;
 import dev.cubism.seam.SeamTrackingView;
@@ -554,6 +555,11 @@ public final class SeamTests {
 	@SuppressWarnings("removal")
 	@GameTest(template = "empty", timeoutTicks = 100000)
 	public static void clientsGetThePlaceOfACrossing(GameTestHelper helper) {
+		// That mod wraps the packets of entities in one of its own, which this test does not read.
+		if (Platform.INSTANCE.isModLoaded("imm_ptl")) {
+			helper.succeed();
+			return;
+		}
 		onEdge(helper, -140, e -> {
 			ServerPlayer player = helper.makeMockServerPlayerInLevel();
 			player.teleportTo(e.level, e.last - 5.5, e.y, e.z + 0.5, 0.0F, 0.0F);
@@ -617,6 +623,11 @@ public final class SeamTests {
 	@SuppressWarnings("removal")
 	@GameTest(template = "empty", timeoutTicks = 100000)
 	public static void chunksAcrossTheEdge(GameTestHelper helper) {
+		// That mod tracks the chunks itself, see CompatTests.portalsKeepBothFaces.
+		if (Platform.INSTANCE.isModLoaded("imm_ptl")) {
+			helper.succeed();
+			return;
+		}
 		onEdge(helper, 100, e -> {
 			ServerPlayer player = helper.makeMockServerPlayerInLevel();
 			player.teleportTo(e.level, e.last - 1.5, e.y, e.z + 0.5, 0.0F, 0.0F);

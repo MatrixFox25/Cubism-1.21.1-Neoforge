@@ -6,12 +6,14 @@ import dev.cubism.mixin.tracking.ChunkMapAccessor;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -28,6 +30,48 @@ public record SeamTrackingView(
 	ChunkTrackingView.Positioned base, int regionMinX, int regionMaxX, int regionMinZ, int regionMaxZ, LongSet seamChunks, LongSet nearSeamChunks, LongSet simulatedSeamChunks
 ) implements ChunkTrackingView {
 	public static final int REFRESH_TICKS = 20;
+	private static final int SEAM_HOLD_CHUNKS = 4;
+	// Only the ground just across a seam skips the queue of the square. More of it held back the chunks under the player,
+	// as a chunk is sent only when its neighbors are generated too.
+	private static final int SEAM_NEAR_CHUNKS = 2;
+	// Light reaches 15 blocks from a seam, and half a chunk is 8.
+	private static final int LIGHT_REACH = 24;
+
+	/** The view of a player at its position now. {@code previous} is the view that it had, which keeps some of its chunks. */
+	public static SeamTrackingView around(SeamLayout layout, ServerPlayer player, int viewDistance, @Nullable ChunkTrackingView previous) {
+		// Vanilla counts the distance from the chunk of the player, which reaches about one chunk further than the
+		// distance from the player itself. Without the extra chunk, the far ring of a face showed only while the player
+		// stood on that face.
+		int seamDistance = viewDistance + 1;
+		LongOpenHashSet seamChunks = new LongOpenHashSet();
+		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), seamDistance, seamChunks);
+		if (previous instanceof SeamTrackingView) {
+			// A chunk that just left the distance stays for a few chunks of walking, so that moving along an edge does
+			// not drop and send the chunks at the border of the distance again and again. The square of the face that
+			// the player just left stays too, so that a crossing does not drop it and send it again as seam chunks.
+			LongOpenHashSet loose = new LongOpenHashSet();
+			layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), seamDistance + SEAM_HOLD_CHUNKS, loose);
+			previous.forEach(pos -> {
+				if (loose.contains(pos.toLong())) {
+					seamChunks.add(pos.toLong());
+				}
+			});
+		}
+		LongOpenHashSet nearSeamChunks = new LongOpenHashSet();
+		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), Math.min(viewDistance, SEAM_NEAR_CHUNKS), nearSeamChunks);
+		LongOpenHashSet simulatedSeamChunks = new LongOpenHashSet();
+		int simulationDistance = Math.min(viewDistance, player.server.getPlayerList().getSimulationDistance());
+		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), simulationDistance, simulatedSeamChunks);
+		int region = layout.regionAt(player.getBlockX(), player.getBlockZ());
+		int regionX = layout.offsetX(region < 0 ? layout.faceIndexAt(player.getBlockX()) : region);
+		int half = region == SeamLayout.SPACE ? SeamLayout.SPACE_HALF : layout.spacing / 2;
+		return new SeamTrackingView(
+			new ChunkTrackingView.Positioned(player.chunkPosition(), viewDistance),
+			SectionPos.blockToSectionCoord(regionX - half), SectionPos.blockToSectionCoord(regionX + half),
+			SectionPos.blockToSectionCoord(-half), SectionPos.blockToSectionCoord(half),
+			seamChunks, nearSeamChunks, simulatedSeamChunks
+		);
+	}
 
 	/**
 	 * Radius 1 gives the chunk the block-ticking level. ChunkMap sends a chunk to players only when it reaches that
@@ -120,6 +164,13 @@ public record SeamTrackingView(
 				consumer.accept(pos);
 			}
 		}
+	}
+
+	/** True for a chunk so near an edge that light of another face gets into it. */
+	public static boolean lightCrosses(@Nullable SeamLayout layout, int chunkX, int chunkZ) {
+		int x = SectionPos.sectionToBlockCoord(chunkX, 8);
+		int z = SectionPos.sectionToBlockCoord(chunkZ, 8);
+		return layout != null && layout.inRegion(x, z) && layout.nearEdge(x, z, LIGHT_REACH);
 	}
 
 	/** Calls {@code onEnter} and {@code onLeave} for the chunks that are in only one of the two views. */

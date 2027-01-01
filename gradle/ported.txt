@@ -317,6 +317,7 @@ dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
 dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java
+dev/cubism/neoforge/clienttest/CrossDriver.java
 # Phase 10: Sodium
 dev/cubism/compat/CompatMixinPlugin.java
 cubism.compat.sodium.mixins.json
@@ -456,3 +457,6 @@ dev/cubism/compat/lostcities/*.java
 dev/cubism/compat/lostcities/mixin/*.java
 cubism.compat.lostcities.neoforge.mixins.json
 dev/cubism/neoforge/compat/lostcities/mixin/*.java
+# Phase 10: Immersive Portals
+cubism.compat.imm_ptl.mixins.json
+dev/cubism/neoforge/compat/imm_ptl/mixin/*.java

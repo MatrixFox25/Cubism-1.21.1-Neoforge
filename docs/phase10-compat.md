@@ -666,3 +666,48 @@ The second needs a profile in `neoforge/run-verify/defaultconfigs/lostcities-ser
 - The older kinds of streets and highways, the option `optimizedHeightmap`, and cities at fixed places from a data pack.
 - The dimension of the mod that players reach by sleeping. It is no cube, so Cubism should leave it alone.
 - The screen of the mod with the mouse, other mods that add to the cities, and worlds from before this change.
+
+## Immersive Portals
+
+Immersive Portals for NeoForge 6.0.7 and its fork Immersive Portals Revamped 2.4.10 (`ip_aeronautics`, for Create Aeronautics)
+run with the cube. Upstream has no support for them. The mod replaces the chunk tracking of vanilla with its own, which loads a
+square around the stored position of the player. So the faces across the edges were empty, and each crossing, which moves that
+position into another region, dropped every chunk, sent the chunks of the next face and built all of their sections: a stutter.
+
+- The mod now loads the chunks that Cubism shows, see `SeamTrackingView`. Both faces stay loaded when a player crosses, and the
+  distance of a chunk, which the mod takes for the order of loading and for the range of entities, counts across the edge.
+- Light changes at an edge go to every player who has the chunk, as without the mod. They went only to players with the chunk at
+  the rim of their view, and the ground at an edge could stay dark.
+- Cubism reads the chunks of the client from the store of the mod. Without that it drew no other face without Sodium.
+- The mod replaces the methods that send sounds and entities to the players in range, and Cubism failed to start a world on
+  that: with 6.0.7 always, with Revamped when Sable was not there. Those changes of Cubism are now left out if the mod is there.
+
+### Checked
+
+- The same flight over an edge, six times, with a view distance of 8 chunks, Sodium and Revamped. Chunks that came and went around
+  each of the last five crossings: 208 to 301 and 182 to 234 without the change, 2 to 25 and 2 to 14 with it. About the same with
+  Distant Horizons, Lithium, Entity Culling, Create, Sable, Create Aeronautics, Ad Astra and Cubes Without Borders too and a view
+  distance of 16. While the cube was still generated, more chunks came.
+- A game test: the chunks across the edge are loaded, those behind the player stay after a crossing, and light changes at the
+  edge are sent. All game tests pass with 6.0.7. With Revamped, Lithium, Create, Sable and Aeronautics only `everymixinapplies`
+  fails, as it does without Revamped.
+- The scenes of `-Pedges` with 6.0.7, with Revamped and Sodium, and with Revamped and all of the mods above, by eye.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pimmersiveportals -Pclothconfig
+./gradlew :neoforge:runClientTest -Pcrossing -Pimmersiveportals -Pclothconfig
+```
+
+Immersive Portals 6.0.7 does not start with the version of Sodium that this port uses, as one of its own mixins
+fails. Revamped is only on CurseForge, so Gradle has no name for it. Its jar goes into `neoforge/run-clienttest/mods` by hand.
+
+### Known limits
+
+- From its code, the mod loads a plain square around the other end of a portal. Near an edge, the next face is empty there.
+
+### Not checked
+
+- Portals: none was made in a cube, neither on a face nor over an edge.
+- The length of the stutter. Software rendering here takes longer for a frame than the work of a crossing, and the longest
+  frames were the same with and without the change. The count of the chunks shows the cause.
+- A dedicated server with a client, and other versions of the mods.

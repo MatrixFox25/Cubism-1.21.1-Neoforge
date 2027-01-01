@@ -24,6 +24,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import qouteall.imm_ptl.core.chunk_loading.ImmPtlChunkTracking;
 
 /** Other mods across an edge. A test passes without its mod, see the -P names in build.gradle. */
 @GameTestHolder("cubism")
@@ -100,6 +101,59 @@ public final class CompatTests {
 			helper.assertTrue(roads == 0, roads + " highways between places that are not on one face");
 		}
 		helper.succeed();
+	}
+
+	/** The mod loads chunks around the stored position, so it sent no other face, and a crossing sent everything again. */
+	// The only mock player in 1.21.1 that the chunk map tracks. Its replacement comes with the test framework of NeoForge.
+	@SuppressWarnings("removal")
+	@GameTest(template = "empty", timeoutTicks = 400)
+	public static void portalsKeepBothFaces(GameTestHelper helper) {
+		if (!Platform.INSTANCE.isModLoaded("imm_ptl")) {
+			helper.succeed();
+			return;
+		}
+		ServerLevel level = helper.getLevel();
+		SeamLayout layout = SeamLayout.of(level);
+		int edge = 200 - layout.centerY;
+		Vec3 up = new Vec3(edge - 1.5, 200.0, 0.5);
+		// As the up face counts: 10 blocks past the edge and 20 down.
+		Vec3 east = Vec3.atCenterOf(SeamInteraction.owner(layout, new BlockPos(edge + 10, 180, 0)));
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.teleportTo(level, up.x, up.y, up.z, 0.0F, 0.0F);
+		// The mod looks at a player every 13 ticks, and drops a chunk after up to 65.
+		helper.runAfterDelay(20, () -> {
+			boolean across = Portals.loads(player, east);
+			player.teleportTo(level, east.x, east.y, east.z, 0.0F, 0.0F);
+			helper.runAfterDelay(100, () -> {
+				boolean here = Portals.loads(player, east);
+				boolean behind = Portals.loads(player, up);
+				boolean light = Portals.getsLight(player, east);
+				level.getServer().getPlayerList().remove(player);
+				helper.assertTrue(across, "the face across the edge is not loaded");
+				helper.assertTrue(here, "the face of the player is not loaded after the crossing");
+				helper.assertTrue(behind, "the crossing dropped the face behind the player");
+				helper.assertTrue(light, "the player does not get the light changes at the edge");
+				helper.succeed();
+			});
+		});
+	}
+
+	private static final class Portals {
+		private static boolean loads(ServerPlayer player, Vec3 pos) {
+			BlockPos block = BlockPos.containing(pos);
+			var records = ImmPtlChunkTracking.getWatchRecordForChunk(player.level().dimension(), block.getX() >> 4, block.getZ() >> 4);
+			return records != null && records.containsKey(player);
+		}
+
+		/** The mod sends light changes only for the chunks at the rim of the view, which those at an edge need not be. */
+		private static boolean getsLight(ServerPlayer player, Vec3 pos) {
+			BlockPos block = BlockPos.containing(pos);
+			var record = ImmPtlChunkTracking.getWatchRecordForChunk(player.level().dimension(), block.getX() >> 4, block.getZ() >> 4).get(player);
+			// The mock client takes no chunks, and the test server has a view distance of 0, which makes every chunk the rim.
+			record.isLoadedToPlayer = true;
+			record.isBoundary = false;
+			return ImmPtlChunkTracking.getPlayersViewingChunk(player.level().dimension(), block.getX() >> 4, block.getZ() >> 4, true).contains(player);
+		}
 	}
 
 	/** Loads the classes of the mod only when a test gets here. */
