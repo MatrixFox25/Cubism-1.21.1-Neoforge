@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.compat.create.AcrossEdges;
@@ -63,6 +65,12 @@ public abstract class RotationPropagatorMixin {
 		}
 		BlockPos diff = AcrossEdges.shown(level, to.getBlockPos(), from.getBlockPos()).subtract(from.getBlockPos());
 		boolean beside = diff.distManhattan(BlockPos.ZERO) == 1;
+		// Belts and chain conveyors pass their speed on themselves. A conveyor names it about the up of its face.
+		boolean chain = from instanceof ChainConveyorBlockEntity;
+		float custom = chain || from instanceof BeltBlockEntity ? from.propagateRotationTo(to, stateFrom, stateTo, diff, false, false) : 0.0F;
+		if (custom != 0.0F) {
+			return chain ? custom : custom * cubism$sense(there, rotateFrom.getRotationAxis(stateFrom));
+		}
 		if (beside) {
 			Direction direction = Direction.getNearest(diff.getX(), diff.getY(), diff.getZ());
 			Direction back = SeamInteraction.rotate(there, direction.getOpposite());

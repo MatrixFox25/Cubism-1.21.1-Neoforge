@@ -99,12 +99,13 @@ import org.jetbrains.annotations.Nullable;
  * two, {@code at(0, 0)}, is over neither.
  */
 public final class CreateTestCases {
-	private static final BlockState IRON = Blocks.IRON_BLOCK.defaultBlockState();
+	static final BlockState IRON = Blocks.IRON_BLOCK.defaultBlockState();
 
 	private CreateTestCases() {}
 
 	static Collection<TestFunction> all() {
-		return List.of(
+		List<TestFunction> tests = new ArrayList<>(CreateLinkTestCases.all());
+		tests.addAll(List.of(
 			test("shaftGoesOverTheEdge", CreateTestCases::shaftGoesOverTheEdge),
 			test("gearboxTurnsTheEdge", CreateTestCases::gearboxTurnsTheEdge),
 			test("cogsMeshOverTheEdge", CreateTestCases::cogsMeshOverTheEdge),
@@ -125,26 +126,27 @@ public final class CreateTestCases {
 			test("curveFitsEveryEdge", CreateTestCases::curveFitsEveryEdge),
 			test("trainGoesOverTheBend", helper -> withTrain(helper, 130, 6, (e, train) -> new Ride(helper, e, train, 0.4, true, 0.8).start())),
 			test("trainFindsStationOverTheBend", helper -> trainFindsStationOverTheEdge(helper, 150, 6))
-		);
+		));
+		return tests;
 	}
 
-	private static TestFunction test(String name, Consumer<GameTestHelper> body) {
+	static TestFunction test(String name, Consumer<GameTestHelper> body) {
 		return new TestFunction("defaultBatch", name.toLowerCase(java.util.Locale.ROOT), "cubism:empty", 1200, 0L, true, body);
 	}
 
-	private static BlockEntity blockEntity(Edge e, BlockPos pos) {
+	static BlockEntity blockEntity(Edge e, BlockPos pos) {
 		return e.level().getBlockEntity(e.real(pos));
 	}
 
-	private static float speed(Edge e, BlockPos pos) {
+	static float speed(Edge e, BlockPos pos) {
 		return blockEntity(e, pos) instanceof KineticBlockEntity kinetic ? kinetic.getSpeed() : Float.NaN;
 	}
 
-	private static BlockState axis(BlockState state, Axis axis) {
+	static BlockState axis(BlockState state, Axis axis) {
 		return state.setValue(BlockStateProperties.AXIS, axis);
 	}
 
-	private static void motor(Edge e, BlockPos pos, Direction facing, int speed) {
+	static void motor(Edge e, BlockPos pos, Direction facing, int speed) {
 		e.set(pos, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, facing));
 		BlockEntityBehaviour.get(e.level(), pos, ScrollValueBehaviour.TYPE).setValue(speed);
 	}
@@ -226,11 +228,11 @@ public final class CreateTestCases {
 		});
 	}
 
-	private static int count(Edge e, BlockPos pos) {
+	static int count(Edge e, BlockPos pos) {
 		return blockEntity(e, pos) instanceof BarrelBlockEntity barrel ? barrel.countItem(Items.APPLE) : -1;
 	}
 
-	private static ItemStack apples(int count) {
+	static ItemStack apples(int count) {
 		return new ItemStack(Items.APPLE, count);
 	}
 
@@ -255,7 +257,7 @@ public final class CreateTestCases {
 		});
 	}
 
-	private static ItemStack held(Edge e, BlockPos pos) {
+	static ItemStack held(Edge e, BlockPos pos) {
 		return blockEntity(e, pos) instanceof DepotBlockEntity depot ? depot.getHeldItem() : ItemStack.EMPTY;
 	}
 
@@ -396,7 +398,7 @@ public final class CreateTestCases {
 	}
 
 	/** Tracks of {@code length} blocks from the edge on both faces, with ground under them. */
-	private static void tracks(Edge e, int length) {
+	static void tracks(Edge e, int length) {
 		BlockState track = AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.XO);
 		Axis down = e.east(Direction.DOWN).getAxis();
 		for (int i = 1; i <= length; i++) {
@@ -445,14 +447,14 @@ public final class CreateTestCases {
 		});
 	}
 
-	private static FakePlayer player(ServerLevel level, GameType mode) {
+	static FakePlayer player(ServerLevel level, GameType mode) {
 		FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "[Tracks]"));
 		player.setGameMode(mode);
 		return player;
 	}
 
 	/** What a player does with a track in the hand on a block: the first click picks a track, and the second leads to the block. */
-	private static void click(ServerPlayer player, BlockPos pos) {
+	static void click(ServerPlayer player, BlockPos pos) {
 		BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(pos).add(0.0, 1.0, 0.0), Direction.UP, pos, false);
 		player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
 	}

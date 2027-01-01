@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockOutline;
+import dev.cubism.client.CubeFlight;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.create.CubeTracks;
@@ -13,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,5 +37,11 @@ public abstract class TrackBlockOutlineMixin {
 			seen.add(away ? EdgeCurve.shown(layout, curve, eye) : curve);
 		}
 		return seen;
+	}
+
+	/** The view leans over an edge, and the eye with it. The curve must be the one that the crosshair is on. */
+	@WrapOperation(method = "pickCurves", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition(F)Lnet/minecraft/world/phys/Vec3;"))
+	private static Vec3 cubism$pointFromShownEye(LocalPlayer player, float partialTicks, Operation<Vec3> original) {
+		return CubeFlight.eyePosition(player, partialTicks, original.call(player, partialTicks));
 	}
 }

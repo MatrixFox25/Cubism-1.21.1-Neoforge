@@ -180,19 +180,19 @@ final class MachineDriver {
 	}
 
 	/** Looks at a place that is given in the frame of the up face. */
-	private static void aim(Minecraft minecraft, LocalPlayer player, Vec3 target) {
+	static void aim(Minecraft minecraft, LocalPlayer player, Vec3 target) {
 		SeamLayout layout = SeamLayout.of(minecraft.level);
 		Vec3 way = SeamInteraction.intoRegionOf(layout, target, player.getX(), player.getZ()).subtract(player.getEyePosition());
 		player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
 		player.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
 	}
 
-	private static void server(Minecraft minecraft, java.util.function.Consumer<ServerLevel> task) {
+	static void server(Minecraft minecraft, java.util.function.Consumer<ServerLevel> task) {
 		var server = minecraft.getSingleplayerServer();
 		server.execute(() -> task.accept(server.overworld()));
 	}
 
-	private static int region(Minecraft minecraft, Vec3 pos) {
+	static int region(Minecraft minecraft, Vec3 pos) {
 		return SeamInteraction.regionFace(SeamLayout.of(minecraft.level), pos.x, pos.z);
 	}
 
@@ -243,7 +243,7 @@ final class MachineDriver {
 		}
 	}
 
-	private static void floor(ServerLevel level) {
+	static void floor(ServerLevel level) {
 		SeamLayout layout = SeamLayout.of(level);
 		for (int z = -12; z <= 12; z++) {
 			for (int x = 304; x <= 327; x++) {
