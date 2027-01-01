@@ -1,6 +1,8 @@
 package dev.cubism.client;
 
 import dev.cubism.client.compat.BarrelRoll;
+import dev.cubism.client.compat.sable.ClientShips;
+import dev.cubism.compat.sable.Ships;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.debug.LoadTrace;
 import dev.cubism.gravity.GravityEntityAccess;
@@ -160,7 +162,8 @@ public final class CubeFlight {
 		weight = Mth.clamp(weight + (flies ? 1.0F : -1.0F) / EASE_TICKS, 0.0F, 1.0F);
 		float startYRot = player.getYRot();
 		float startXRot = player.getXRot();
-		if (flies || !player.isPassenger() && !player.isSpectator() || SeamCrossing.ridden(player.getRootVehicle()) == player) {
+		// A ship of Sable takes the player over with it (see ShipView).
+		if (!Ships.carries(player) && (flies || !player.isPassenger() && !player.isSpectator() || SeamCrossing.ridden(player.getRootVehicle()) == player)) {
 			cross(player, flies);
 		}
 		float crossYRot = player.getYRot();
@@ -1015,6 +1018,7 @@ public final class CubeFlight {
 		screenUpO.set(turnLook(m, screenUpO));
 		syncedLook.set(look(player.getYRot(), player.getXRot()));
 		((TurnableAvatarState) player).cubism$turn(m, player.getBbHeight() / 2.0);
+		ClientShips.follow(player);
 		if (LoadTrace.active()) {
 			RECENT_TICKS.forEach(LoadTrace::event);
 			RECENT_TICKS.clear();

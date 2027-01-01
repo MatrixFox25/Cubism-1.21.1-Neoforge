@@ -1,6 +1,7 @@
 package dev.cubism.seam;
 
 import dev.cubism.mixin.entity.EntityAccessor;
+import dev.cubism.compat.sable.Ships;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,6 +72,14 @@ public final class SeamInteraction {
 	 * the seam rendering shows.
 	 */
 	public static BlockHitResult clip(Level level, SeamLayout layout, ClipContext context) {
+		// A ray from or to a block of a ship starts or ends in the plot of the ship, and Sable takes it out of there first.
+		if (Ships.LOADED && (regionFace(layout, context.getFrom().x, context.getFrom().z) < 0 || regionFace(layout, context.getTo().x, context.getTo().z) < 0)) {
+			return level.clip(context);
+		}
+		return Ships.nearer(level, context, clipBlocks(level, layout, context));
+	}
+
+	private static BlockHitResult clipBlocks(Level level, SeamLayout layout, ClipContext context) {
 		int[] owner = new int[3];
 		return BlockGetter.traverseBlocks(context.getFrom(), context.getTo(), context, (c, pos) -> {
 			if (layout.insideWedge(pos.getX(), pos.getY(), pos.getZ()) || !layout.ownerStorage(pos.getX(), pos.getY(), pos.getZ(), owner)) {

@@ -110,6 +110,8 @@ public final class TurnedFaces {
 	private static Vec3 lastSort = Vec3.ZERO;
 	public static int drawn;
 	private static int drawnBodies;
+	/** True while the entities and block entities of the other faces draw. */
+	private static boolean drawingBodies;
 	private static int built;
 
 	static {
@@ -119,6 +121,11 @@ public final class TurnedFaces {
 	}
 
 	private TurnedFaces() {
+	}
+
+	/** For mods that draw some bodies on their own, where they are stored: on another face, they must draw them here as vanilla does. */
+	public static boolean drawingBodies() {
+		return drawingBodies;
 	}
 
 	/** For the scripted client run. */
@@ -375,10 +382,15 @@ public final class TurnedFaces {
 	public static void onStage(RenderLevelStageEvent event) {
 		var stage = event.getStage();
 		if (stage == RenderLevelStageEvent.Stage.AFTER_ENTITIES && home >= 0 && layout != null && Minecraft.getInstance().level == level) {
-			if (SeamClient.MORE_CULLING) {
-				MoreCullingLink.withoutCameraCulls(() -> drawBodies(event));
-			} else {
-				drawBodies(event);
+			drawingBodies = true;
+			try {
+				if (SeamClient.MORE_CULLING) {
+					MoreCullingLink.withoutCameraCulls(() -> drawBodies(event));
+				} else {
+					drawBodies(event);
+				}
+			} finally {
+				drawingBodies = false;
 			}
 			return;
 		}

@@ -64,6 +64,15 @@ subprojects {
 		badoptimizations {
 			transitive = false
 		}
+		sable {
+			transitive = false
+		}
+		createmod {
+			transitive = false
+		}
+		aeronautics {
+			transitive = false
+		}
 		xaerominimap {
 			transitive = false
 		}
@@ -90,6 +99,9 @@ subprojects {
 		alternatecurrent "maven.modrinth:alternate-current:${alternate_current_version}"
 		servercore "maven.modrinth:servercore:${servercore_version}"
 		badoptimizations "maven.modrinth:badoptimizations:${badoptimizations_version}"
+		sable "maven.modrinth:sable:${sable_version}"
+		createmod "maven.modrinth:create:${create_version}"
+		aeronautics "maven.modrinth:create-aeronautics:${aeronautics_version}"
 		xaerominimap "maven.modrinth:xaeros-minimap:${xaerominimap_version}"
 		xaeroworldmap "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		soundphysics "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
@@ -106,6 +118,8 @@ subprojects {
 		compileOnly "maven.modrinth:moreculling:${moreculling_version}"
 		compileOnly "maven.modrinth:alternate-current:${alternate_current_version}"
 		compileOnly "maven.modrinth:servercore:${servercore_version}"
+		compileOnly "maven.modrinth:sable:${sable_version}"
+		compileOnly "maven.modrinth:create:${create_version}"
 		compileOnly "maven.modrinth:xaeros-minimap:${xaerominimap_version}"
 		compileOnly "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		compileOnly "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
@@ -122,10 +136,38 @@ subprojects {
 		into layout.buildDirectory.dir('sodium')
 	}
 
+	// The same for the poses and the physics engine of Sable.
+	def unpackSable = tasks.register('unpackSable', Sync) {
+		from(zipTree(configurations.sable.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('sable')
+	}
+
+	// And for the renderer and the library of Create.
+	def unpackCreate = tasks.register('unpackCreate', Sync) {
+		from(zipTree(configurations.createmod.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('create')
+	}
+
 	dependencies {
 		compileOnly fileTree(layout.buildDirectory.dir('sodium')) {
 			include '*.jar'
 			builtBy unpackSodium
+		}
+		compileOnly fileTree(layout.buildDirectory.dir('sable')) {
+			include '*.jar'
+			builtBy unpackSable
+		}
+		compileOnly fileTree(layout.buildDirectory.dir('create')) {
+			include '*.jar'
+			builtBy unpackCreate
 		}
 	}
 

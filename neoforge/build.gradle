@@ -43,6 +43,12 @@ neoForge {
 			}
 			// -Pedges shows only the scenes of EdgeDriver.
 			systemProperty 'cubism.clienttest.edges', providers.gradleProperty('edges').present.toString()
+			// -Pships shows only the scenes of ShipDriver. They need -Psable.
+			systemProperty 'cubism.clienttest.ships', providers.gradleProperty('ships').present.toString()
+			// -Pmachines shows only the scenes of MachineDriver. They need -Pcreatemod.
+			systemProperty 'cubism.clienttest.machines', providers.gradleProperty('machines').present.toString()
+			// -Plinks shows only the scenes of LinkDriver, with belts and chains. They need -Pcreatemod.
+			systemProperty 'cubism.clienttest.links', providers.gradleProperty('links').present.toString()
 			// -Ptour=file takes screenshots of the world "tour" at the places in that file, see TourDriver.
 			if (providers.gradleProperty('tour').present) {
 				systemProperty 'cubism.clienttest.tour', providers.gradleProperty('tour').get()
@@ -84,10 +90,12 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // -P and a name of this list, as in -Psodium, run the client test and the game tests with that mod. A mod loads only from
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
 // Cubism, and Iris, Entity Culling, BadOptimizations, the maps of Xaero and Sound Physics are only for the client.
+// Aeronautics needs -Psable and -Pcreatemod too: a configuration of Gradle cannot have the name create.
 // They share a folder, and Gradle ran two at once: one then failed on a jar that the other had just deleted.
 def earlier = [runClientTest: [], runGameTestServer: []]
 ['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
-	'servercore', 'xaerominimap', 'xaeroworldmap', 'soundphysics', 'voicechat'].each { mod ->
+	'servercore', 'sable', 'createmod', 'aeronautics', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
+	'voicechat'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['iris', 'distanthorizons', 'entityculling', 'badoptimizations', 'xaerominimap', 'xaeroworldmap', 'soundphysics'])) {

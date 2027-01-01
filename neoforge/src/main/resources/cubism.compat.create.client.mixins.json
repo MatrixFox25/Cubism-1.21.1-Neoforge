@@ -1,0 +1,38 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.create.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AllPartialModelsMixin",
+		"ArmInteractionPointHandlerMixin",
+		"BeltConnectorHandlerMixin",
+		"BeltRendererMixin",
+		"BeltVisualMixin",
+		"CarriageBodyMixin",
+		"CarriageCouplingRendererMixin",
+		"ChainConveyorConnectionHandlerMixin",
+		"ChainConveyorInteractionHandlerMixin",
+		"ChainConveyorRendererMixin",
+		"ChainConveyorRidingHandlerMixin",
+		"ChainConveyorShapeMixin",
+		"ChainPackageInteractionHandlerMixin",
+		"ClickToLinkOutlineMixin",
+		"EjectorTargetHandlerMixin",
+		"LightTextureAccessor",
+		"PackagePortTargetSelectionHandlerMixin",
+		"PassengerRotationMixin",
+		"PointingMixin",
+		"StationRendererMixin",
+		"TargetOutlineMixin",
+		"TextureBinderMixin",
+		"TrackBlockOutlineMixin",
+		"TrackMarkMixin",
+		"TrackPlacementPreviewMixin",
+		"TrackTargetingClientMixin",
+		"VisualizationManagerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
