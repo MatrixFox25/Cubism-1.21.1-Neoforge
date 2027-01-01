@@ -389,7 +389,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/player/CameraMixin.java` | C | ported | Hook Camera.setup; 1.21.1 has no camera render state. |
 | `common/src/client/java/dev/cubism/client/mixin/player/ClientAvatarStateMixin.java` | C | ported | Cape motion fields live on Player; rotate them there. |
 | `common/src/client/java/dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java` | C | ported | Elytra pose is computed in the model; rotate velocity input there. |
-| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | ported | See `ClientPacketListenerMixin`, `SeamClientEvents` and the picking mixins. |
+| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | ported | The load trace. For the rest see `ClientPacketListenerMixin`, `SeamClientEvents` and the picking mixins. |
 | `common/src/client/java/dev/cubism/client/mixin/player/RiddenRotationMixin.java` | C | ported | Keep existing mounts; drop HappyGhast and Nautilus. |
 | `common/src/client/java/dev/cubism/client/mixin/player/LocalPlayerMixin.java` | B | ported |  |
 | `common/src/client/java/dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java` | B | ported |  |
@@ -403,7 +403,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java` | C | ported | Hook MinecartRenderer.render. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java` | C | ported | Hook BlockEntityRenderDispatcher.render. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | The light pipeline of NeoForge has `clientmixin/QuadLighterMixin`. |
-| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | ported | Only counts for the load trace. `TurnedFaces` needs no record of the section positions. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | ported | Move state extraction logic into the render call. |

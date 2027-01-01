@@ -239,9 +239,11 @@ dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java
 dev/cubism/client/mixin/player/EntityPickMixin.java
 dev/cubism/client/mixin/player/GameRendererPickMixin.java
 dev/cubism/client/mixin/player/LocalPlayerMixin.java
+dev/cubism/client/mixin/player/MinecraftMixin.java
 dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java
 dev/cubism/client/mixin/player/PlayerFlightMixin.java
 dev/cubism/client/mixin/player/RiddenRotationMixin.java
+dev/cubism/client/mixin/render/CompileTaskMixin.java
 dev/cubism/client/mixin/render/LevelEntitiesMixin.java
 dev/cubism/client/mixin/world/ClientPacketListenerMixin.java
 META-INF/services/dev.cubism.client.platform.ClientPlatform
