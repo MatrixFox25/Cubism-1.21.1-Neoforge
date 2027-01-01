@@ -9,8 +9,6 @@ import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamTrackingView;
 import dev.cubism.cube.SeamLayout;
 import java.util.Queue;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
@@ -33,13 +31,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Sends a player the neighbor-face chunks that it can see across seams, together with the vanilla square. */
 @Mixin(ChunkMap.class)
 public abstract class ChunkMapMixin {
-	private static final int SEAM_HOLD_CHUNKS = 4;
-	// Only the ground just across a seam skips the queue of the square. More of it held back the chunks under the player,
-	// as a chunk is sent only when its neighbors are generated too.
-	private static final int SEAM_NEAR_CHUNKS = 2;
-	// Light reaches 15 blocks from a seam, and half a chunk is 8.
-	private static final int LIGHT_REACH = 24;
-
 	@Shadow @Final ServerLevel level;
 
 	@Shadow
@@ -95,38 +86,7 @@ public abstract class ChunkMapMixin {
 		}
 		ci.cancel();
 		int viewDistance = this.getPlayerViewDistance(player);
-		// Vanilla counts the distance from the chunk of the player, which reaches about one chunk further than the
-		// distance from the player itself. Without the extra chunk, the far ring of a face showed only while the player
-		// stood on that face.
-		int seamDistance = viewDistance + 1;
-		LongOpenHashSet seamChunks = new LongOpenHashSet();
-		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), seamDistance, seamChunks);
-		if (player.getChunkTrackingView() instanceof SeamTrackingView previous) {
-			// A chunk that just left the distance stays for a few chunks of walking, so that moving along an edge does
-			// not drop and send the chunks at the border of the distance again and again. The square of the face that
-			// the player just left stays too, so that a crossing does not drop it and send it again as seam chunks.
-			LongOpenHashSet loose = new LongOpenHashSet();
-			layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), seamDistance + SEAM_HOLD_CHUNKS, loose);
-			previous.forEach(pos -> {
-				if (loose.contains(pos.toLong())) {
-					seamChunks.add(pos.toLong());
-				}
-			});
-		}
-		LongOpenHashSet nearSeamChunks = new LongOpenHashSet();
-		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), Math.min(viewDistance, SEAM_NEAR_CHUNKS), nearSeamChunks);
-		LongOpenHashSet simulatedSeamChunks = new LongOpenHashSet();
-		int simulationDistance = Math.min(viewDistance, this.level.getServer().getPlayerList().getSimulationDistance());
-		layout.collectNeighborChunks(player.getBlockX(), player.getBlockY(), player.getBlockZ(), simulationDistance, simulatedSeamChunks);
-		int region = layout.regionAt(player.getBlockX(), player.getBlockZ());
-		int regionX = layout.offsetX(region < 0 ? layout.faceIndexAt(player.getBlockX()) : region);
-		int half = region == SeamLayout.SPACE ? SeamLayout.SPACE_HALF : layout.spacing / 2;
-		SeamTrackingView next = new SeamTrackingView(
-			new ChunkTrackingView.Positioned(player.chunkPosition(), viewDistance),
-			SectionPos.blockToSectionCoord(regionX - half), SectionPos.blockToSectionCoord(regionX + half),
-			SectionPos.blockToSectionCoord(-half), SectionPos.blockToSectionCoord(half),
-			seamChunks, nearSeamChunks, simulatedSeamChunks
-		);
+		SeamTrackingView next = SeamTrackingView.around(layout, player, viewDistance, player.getChunkTrackingView());
 		if (!next.equals(player.getChunkTrackingView())) {
 			next.addTickets(this.level, player);
 			this.applyChunkTrackingView(player, next);
@@ -180,11 +140,6 @@ public abstract class ChunkMapMixin {
 	 */
 	@ModifyVariable(method = "getPlayers(Lnet/minecraft/world/level/ChunkPos;Z)Ljava/util/List;", at = @At("HEAD"), argsOnly = true)
 	private boolean cubism$sendLightAtEdge(boolean rimOnly, ChunkPos pos) {
-		if (!rimOnly) {
-			return false;
-		}
-		SeamLayout layout = SeamLayout.of(this.level);
-		return layout == null || !layout.inRegion(pos.getMiddleBlockX(), pos.getMiddleBlockZ())
-			|| !layout.nearEdge(pos.getMiddleBlockX(), pos.getMiddleBlockZ(), LIGHT_REACH);
+		return rimOnly && !SeamTrackingView.lightCrosses(SeamLayout.of(this.level), pos.x, pos.z);
 	}
 }

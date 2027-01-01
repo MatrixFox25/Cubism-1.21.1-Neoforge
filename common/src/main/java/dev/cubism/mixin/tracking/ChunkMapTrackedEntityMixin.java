@@ -14,12 +14,14 @@ import org.spongepowered.asm.mixin.injection.At;
  * An entity on another face is stored hundreds of blocks from the player, but it shows across the seam next to the
  * player. Its tracking distance is measured to the player position moved into the region of the entity. Vanilla
  * still requires that the player tracks the chunk of the entity, which holds only for chunks seen across seams.
+ * Immersive Portals replaces the method, and takes the distance of that chunk.
  */
-@Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity")
+// The priority lets this go into the method that Immersive Portals puts in place.
+@Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity", priority = 1100)
 public abstract class ChunkMapTrackedEntityMixin {
 	@Shadow @Final private Entity entity;
 
-	@ModifyExpressionValue(method = "updatePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;position()Lnet/minecraft/world/phys/Vec3;"))
+	@ModifyExpressionValue(method = "updatePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;position()Lnet/minecraft/world/phys/Vec3;"), require = 0)
 	private Vec3 cubism$playerInEntityFrame(Vec3 player) {
 		SeamLayout layout = SeamLayout.of(this.entity.level());
 		if (layout == null) {

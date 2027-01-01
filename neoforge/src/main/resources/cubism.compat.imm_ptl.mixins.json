@@ -1,0 +1,15 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.imm_ptl.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ImmPtlChunkTrackingMixin"
+	],
+	"client": [
+		"ImmPtlClientChunkMapMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

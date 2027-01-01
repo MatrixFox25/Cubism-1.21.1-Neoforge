@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Sounds, block events and level events reach the players in range. A player sees across a seam, so the range check
  * uses the player moved into the region of the event. The packet keeps the stored position, which the client moves
- * to where it shows.
+ * to where it shows. Immersive Portals replaces the method and asks who has the chunk of the event, so there is no range
+ * check to move with that mod.
  */
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin {
@@ -27,17 +28,17 @@ public abstract class PlayerListMixin {
 		LoadTrace.event("server: player joined at " + player.blockPosition());
 	}
 
-	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getX()D"))
+	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getX()D"), require = 0)
 	private double cubism$listenerX(ServerPlayer player, Operation<Double> original, @Local(argsOnly = true, ordinal = 0) double x, @Local(argsOnly = true, ordinal = 2) double z) {
 		return cubism$listener(player, x, z).x;
 	}
 
-	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getY()D"))
+	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getY()D"), require = 0)
 	private double cubism$listenerY(ServerPlayer player, Operation<Double> original, @Local(argsOnly = true, ordinal = 0) double x, @Local(argsOnly = true, ordinal = 2) double z) {
 		return cubism$listener(player, x, z).y;
 	}
 
-	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getZ()D"))
+	@WrapOperation(method = "broadcast", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getZ()D"), require = 0)
 	private double cubism$listenerZ(ServerPlayer player, Operation<Double> original, @Local(argsOnly = true, ordinal = 0) double x, @Local(argsOnly = true, ordinal = 2) double z) {
 		return cubism$listener(player, x, z).z;
 	}
