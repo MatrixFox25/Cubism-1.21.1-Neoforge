@@ -598,6 +598,42 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   beyond it. Flywheel does not draw these wires on a cube, as each is turned to its face.
 - **Create Optical 0.4.2**: a beam goes straight on over an edge, which is upward on the next face. Sensors, receptors, mirrors and
   splitters there get it in the direction that they see, and who stands in the beam stops it. It ends at the block where it does.
+- **Drive-By-Wire with Sable 0.3.0**: the links hold positions and have no limit, so they work without a change. The lines of
+  them are drawn over the edge.
+
+### Checked
+
+- A game test for each of them, at the edge from up to east of a Tiny cube, by clicks of a player without creative mode where
+  there is something to click:
+  - Crafts & Additions, New Age and The Factory Must Grow: the wire, its cost, energy or voltage at the far end, saving and
+    loading of both ends, and breaking one end. For the first two, also that a wire that is too long does not hold.
+  - Electro Energetics: the wire, its cost and length, the voltage at the far end, breaking one end, the limit of a wire, and a cow
+    on each face that a bare wire hurts.
+  - Optical: a beam through a sensor to a receptor over the edge, which stops with a cow in the way and with its source.
+  - Drive-By-Wire: a lever lights a lamp on the next face.
+- With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
+  Drive-By-Wire, which has no mixins.
+- The first three together, and the other three together with Crafts & Additions and Sable.
+- A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
+  each is started on the up face and ended from the east face. The screenshots were looked at by eye.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pelectroenergetics -Poptical -Pdrivebywire -Psable
+./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
+```
+
+### Known limits
+
+- Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
+
+### Not checked
+
+- The pantographs and the catenary of Electro Energetics at an edge, and trains that take current from them.
+- The splitters, mirrors and condensers of Optical past an edge.
+- The other machines of these mods at an edge.
+- A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
+- A wire or a beam at a corner of the cube, where three faces meet.
 
 ## Maps
 

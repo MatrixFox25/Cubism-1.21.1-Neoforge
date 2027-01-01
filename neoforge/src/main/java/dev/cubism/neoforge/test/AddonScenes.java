@@ -65,6 +65,8 @@ public final class AddonScenes {
 		with(scenes, "electroenergetics", () -> new Scene("electroenergetics", e -> ElectroEnergeticsTestCases.wire(e, AddonTests.player(e, CEEItems.COPPER_WIRE_SPOOL.asStack()), 3, HEIGHT), e -> {},
 			ElectroEnergeticsTestCases::ends, () -> CEEItems.COPPER_WIRE_SPOOL.asStack(4)));
 		with(scenes, "create_optical", () -> new Scene("create_optical", e -> OpticalTestCases.beam(e, 128), e -> {}, null, () -> ItemStack.EMPTY));
+		with(scenes, "drivebywire", () -> new Scene("drivebywire", e -> DriveByWireTestCases.link(e, e.at(-3, 1), e.real(e.at(1, -3))), e -> {},
+			DriveByWireTestCases::ends, () -> DriveByWireTestCases.wire()));
 		return scenes;
 	}
 

@@ -475,6 +475,7 @@ dev/cubism/neoforge/client/compat/create_optical/mixin/*.java
 dev/cubism/neoforge/test/OpticalTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
+dev/cubism/neoforge/test/DriveByWireTestCases.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json
