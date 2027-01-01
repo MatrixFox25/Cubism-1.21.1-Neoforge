@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
+import dev.cubism.debug.LoadTrace;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.seam.SeamTrackingView;
 import dev.cubism.cube.SeamLayout;
@@ -53,6 +54,16 @@ public abstract class ChunkMapMixin {
 	@Shadow
 	private static void dropChunk(ServerPlayer player, ChunkPos pos) {
 		throw new AssertionError();
+	}
+
+	@Inject(method = "scheduleChunkLoad", at = @At("HEAD"))
+	private void cubism$countLoad(CallbackInfoReturnable<?> cir) {
+		LoadTrace.LOADS.incrementAndGet();
+	}
+
+	@Inject(method = "save", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/storage/ChunkSerializer;write(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;)Lnet/minecraft/nbt/CompoundTag;"))
+	private void cubism$countSave(CallbackInfoReturnable<Boolean> cir) {
+		LoadTrace.SAVES.incrementAndGet();
 	}
 
 	/** Unloads that the running pass may still take, see {@link #cubism$countUnloads}. */

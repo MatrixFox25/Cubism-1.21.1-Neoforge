@@ -150,7 +150,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/compat/BarrelRoll.java` | compat | ported |  |
-| `common/src/client/java/dev/cubism/client/compat/XaeroSpace.java` | compat | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/XaeroSpace.java` | compat | ported |  |
 
 ### client: compat/distanthorizons
 
@@ -326,8 +326,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/debug/DebugLight.java` | B | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/debug/DebugTrace.java` | B | todo | (2 compile errors) |
+| `common/src/client/java/dev/cubism/client/debug/DebugLight.java` | B | ported | 1.21.1 has no environment attributes. It prints the sky light, the fog and the clouds of the level. |
+| `common/src/client/java/dev/cubism/client/debug/DebugTrace.java` | B | ported |  |
 | `common/src/client/java/dev/cubism/client/debug/LoadTraceClient.java` | B | ported |  |
 
 ### client: gui
@@ -357,7 +357,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/debug/LevelLoadTrackerMixin.java` | C | todo | Debug timing only; drop, or hook LevelLoadingScreen. (target gone: LevelLoadTracker; 5 compile errors; missing: start, finish, startClientLoad, loadingPacketsReceived …) |
+| `common/src/client/java/dev/cubism/client/mixin/debug/LevelLoadTrackerMixin.java` | C | dropped | Debug timing only, and 1.21.1 has no `LevelLoadTracker`. |
 
 ### client: mixin/gui
 
@@ -389,7 +389,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/player/CameraMixin.java` | C | ported | Hook Camera.setup; 1.21.1 has no camera render state. |
 | `common/src/client/java/dev/cubism/client/mixin/player/ClientAvatarStateMixin.java` | C | ported | Cape motion fields live on Player; rotate them there. |
 | `common/src/client/java/dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java` | C | ported | Elytra pose is computed in the model; rotate velocity input there. |
-| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | ported | See `ClientPacketListenerMixin`, `SeamClientEvents` and the picking mixins. |
+| `common/src/client/java/dev/cubism/client/mixin/player/MinecraftMixin.java` | C | ported | The load trace. For the rest see `ClientPacketListenerMixin`, `SeamClientEvents` and the picking mixins. |
 | `common/src/client/java/dev/cubism/client/mixin/player/RiddenRotationMixin.java` | C | ported | Keep existing mounts; drop HappyGhast and Nautilus. |
 | `common/src/client/java/dev/cubism/client/mixin/player/LocalPlayerMixin.java` | B | ported |  |
 | `common/src/client/java/dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java` | B | ported |  |
@@ -402,10 +402,10 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java` | C | ported | Hook MinecartRenderer.render. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java` | C | ported | Hook BlockEntityRenderDispatcher.render. |
-| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | Hook ModelBlockRenderer AO and flat paths; check NeoForge light pipeline. |
-| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
+| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | The light pipeline of NeoForge has `clientmixin/QuadLighterMixin`. |
+| `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | ported | Only counts for the load trace. `TurnedFaces` needs no record of the section positions. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. The trace of `DebugTrace` is left out. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | ported | Move state extraction logic into the render call. |
 | `common/src/client/java/dev/cubism/client/mixin/render/FeatureRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/GlCommandEncoderMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
@@ -594,7 +594,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/debug/LoadTrace.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/debug/StructureAudit.java` | B | todo | Debug tool. |
+| `common/src/main/java/dev/cubism/debug/StructureAudit.java` | B | ported |  |
 
 ### main: gravity
 
@@ -646,7 +646,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/debug/ChunkStatusTasksMixin.java` | B | todo | (missing: buildTerrain) |
+| `common/src/main/java/dev/cubism/mixin/debug/ChunkStatusTasksMixin.java` | B | ported | The terrain of 1.21.1 starts in `generateNoise`. |
 
 ### main: mixin/entity
 
@@ -788,11 +788,11 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedChunkGeneratorMixin.java` | C | partial | Terrain and surface parts that the backport needs so far. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseBasedCountPlacementMixin.java` | C | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseThresholdCountPlacementMixin.java` | C | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. Keeps the plain one from before C2ME compiles it. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/RandomStateMixin.java` | C | ported | Replaces the router once. Keeps the plain one from before C2ME compiles it. Changes the climate sampler in place, as Fabric API keeps the seed in it. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/StretchedAnchorMixin.java` | C | ported | No RelativeToSeaLevel anchor; adjust VerticalAnchor resolve. |
 | `common/src/main/java/dev/cubism/mixin/worldgen/DedicatedServerPropertiesMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | partial | Spawn and pre-generation. Load tracing returns with the screens. |
+| `common/src/main/java/dev/cubism/mixin/worldgen/MinecraftServerMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/NoiseStateProviderMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/RegionFileStorageMixin.java` | B | ported |  |
 | `common/src/main/java/dev/cubism/mixin/worldgen/SpaceChunksMixin.java` | B | ported |  |
@@ -844,8 +844,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | partial | One router rewrite, with a cache by surface point. The generation floor is missing. |
-| `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | partial | Without the chunk states for the loading screen. |
+| `common/src/main/java/dev/cubism/worldgen/CubeDensityFunctions.java` | C | ported | One router rewrite, with a cache by surface point. |
+| `common/src/main/java/dev/cubism/worldgen/CubePregen.java` | C | ported | The chunks around the spawn keep the ticket of vanilla, so they do not unload. |
 | `common/src/main/java/dev/cubism/worldgen/FlatDensitySampler.java` | C | dropped | FlatGround node in CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/SeamDensity.java` | C | dropped | Merged into CubeDensityFunctions. |
 | `common/src/main/java/dev/cubism/worldgen/CubeBiomeMap.java` | B | ported |  |
@@ -900,8 +900,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/MinecraftMixin.java` | C | ported | `SeamClientEvents` uses the login and clone events. |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/EntityMixin.java` | B | dropped | 1.21.1 has no `restituteMovementAfterCollisions`; `EntityContactMixin` covers the bounce on landing. |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/ClientPacketListenerMixin.java` | A | todo |  |
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EnhancedBlockModelLighterMixin.java` | compat | todo | (5 compile errors) |
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/FullFaceCalculatorMixin.java` | compat | todo | (3 compile errors) |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EnhancedBlockModelLighterMixin.java` | compat | replaced | See `clientmixin/QuadLighterMixin`. |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/FullFaceCalculatorMixin.java` | compat | replaced | See `clientmixin/QuadLighterMixin`. |
 
 ### resources
 

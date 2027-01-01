@@ -7,7 +7,6 @@ import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import org.spongepowered.asm.mixin.Final;
@@ -23,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = RandomState.class, priority = 800)
 public abstract class RandomStateMixin implements SeamRandomState {
 	@Shadow @Final @Mutable private NoiseRouter router;
-	@Shadow @Final @Mutable private Climate.Sampler sampler;
+	@Shadow @Final private Climate.Sampler sampler;
 	@Unique private NoiseRouter cubism$plain;
 
 	/** C2ME compiles the functions of the router to classes at the end of the constructor. Those classes take no function of the cube. */
@@ -33,7 +32,7 @@ public abstract class RandomStateMixin implements SeamRandomState {
 	}
 
 	@Override
-	public void cubism$enableSeams(SeamLayout layout, NoiseGeneratorSettings settings, CubeSettings cube, long seed) {
+	public void cubism$enableSeams(SeamLayout layout, CubeSettings cube, long seed) {
 		this.router = CubeDensityFunctions.onCube(this.cubism$plain, layout, cube, seed);
 		// As the constructor makes it: the climate sampler reads the router without the caches of a chunk.
 		DensityFunction.Visitor noCaches = function -> switch (function) {
@@ -41,14 +40,12 @@ public abstract class RandomStateMixin implements SeamRandomState {
 			case DensityFunctions.Marker marker -> marker.wrapped();
 			default -> function;
 		};
-		this.sampler = new Climate.Sampler(
-			this.router.temperature().mapAll(noCaches),
-			this.router.vegetation().mapAll(noCaches),
-			this.router.continents().mapAll(noCaches),
-			this.router.erosion().mapAll(noCaches),
-			this.router.depth().mapAll(noCaches),
-			this.router.ridges().mapAll(noCaches),
-			settings.spawnTarget()
-		);
+		ClimateSamplerAccessor climate = (ClimateSamplerAccessor) (Object) this.sampler;
+		climate.cubism$temperature(this.router.temperature().mapAll(noCaches));
+		climate.cubism$humidity(this.router.vegetation().mapAll(noCaches));
+		climate.cubism$continentalness(this.router.continents().mapAll(noCaches));
+		climate.cubism$erosion(this.router.erosion().mapAll(noCaches));
+		climate.cubism$depth(this.router.depth().mapAll(noCaches));
+		climate.cubism$weirdness(this.router.ridges().mapAll(noCaches));
 	}
 }

@@ -2,7 +2,9 @@ package dev.cubism.client.mixin.gui;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.cubism.client.debug.LoadTraceClient;
 import dev.cubism.client.gui.CubeLoadingView;
+import dev.cubism.debug.LoadTrace;
 import dev.cubism.worldgen.CubePregen;
 import dev.cubism.worldgen.CubeSettings;
 import net.minecraft.client.gui.Font;
@@ -15,6 +17,8 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * While a new cube world of this game pre-generates, the loading screen draws the cube in place of the square map
@@ -58,6 +62,16 @@ public abstract class LevelLoadingScreenMixin {
 		int done = progress.pregenDone;
 		float pregen = progress.settings.pregen() == CubeSettings.Pregen.SPAWN_FACE ? CubeLoadingView.fullShare(progress) : (float) done / total;
 		return Math.round(done < total ? 100.0F * PREGEN_SHARE * pregen : 100.0F * PREGEN_SHARE + (1.0F - PREGEN_SHARE) * vanilla);
+	}
+
+	@Inject(method = "<init>", at = @At("TAIL"))
+	private void cubism$traceOpen(CallbackInfo ci) {
+		LoadTrace.event("client: loading screen opened");
+	}
+
+	@Inject(method = "removed", at = @At("HEAD"))
+	private void cubism$traceClose(CallbackInfo ci) {
+		LoadTraceClient.loadingScreenClosed();
 	}
 
 	/** The pre-generation of a new cube world in this game, or null: those worlds keep the vanilla map. */

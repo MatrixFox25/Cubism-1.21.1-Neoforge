@@ -2,16 +2,26 @@ package dev.cubism.client.mixin.render;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.client.SeamClient;
+import dev.cubism.client.debug.DebugTrace;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
+	@Inject(method = "render", at = @At("HEAD"))
+	private void cubism$traceEntity(CallbackInfo ci, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true, ordinal = 1) float partialTicks) {
+		DebugTrace.entity(entity, partialTicks);
+	}
+
 	// Name tags and shadows show only near the camera. An entity of another face region shows next to it, not where it is stored.
 	@WrapOperation(method = "distanceToSqr(Lnet/minecraft/world/entity/Entity;)D", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
 	private double cubism$distanceAcrossSeam(Vec3 camera, Vec3 position, Operation<Double> original) {

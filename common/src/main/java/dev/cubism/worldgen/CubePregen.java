@@ -24,7 +24,15 @@ import java.util.Deque;
  * the generation status of every chunk column of the cube, which the loading screen of the same game draws.
  */
 public final class CubePregen {
+	/**
+	 * Holds a chunk at block ticking level until it is ready, and its neighbors at full status. The ticket is removed
+	 * then, and the chunks unload. Vanilla does the post-processing of generation, the shape updates of fluids and
+	 * plants, only when a chunk starts to tick. At full level that work stays in the chunk and runs when a player first
+	 * comes near, which makes the first visit slow.
+	 */
 	private static final TicketType<ChunkPos> TICKET = TicketType.create("cubism_pregen", Comparator.comparingLong(ChunkPos::toLong));
+	private static final int TICKET_RADIUS = 1;
+	/** Chunks with a ticket at one time. */
 	private static final int IN_FLIGHT = 96;
 	/** A larger cube is too many chunks to generate in advance. */
 	public static final int MAX_DIAMETER_CHUNKS = 128;
@@ -36,7 +44,10 @@ public final class CubePregen {
 	private final ServerLevel level;
 	private final long[] order;
 	private final Deque<ChunkPos> inFlight = new ArrayDeque<>();
+	/** Ready chunks that have no ticket of this class any more, until they are unloaded. */
+	private final Deque<ChunkPos> unloading = new ArrayDeque<>();
 	private int next;
+	private int ready;
 	private int done;
 
 	/**
@@ -184,33 +195,61 @@ public final class CubePregen {
 		return this.order.length;
 	}
 
+	/** Columns that are generated and ready, before their unload and save. */
+	public int ready() {
+		return this.ready;
+	}
+
 	public int done() {
 		return this.done;
 	}
 
-	/** One step, between runs of the chunk tasks. True when every chunk is generated. */
+	/** State of the queues, for the load trace. */
+	public String describe() {
+		return "pregen ready=" + this.ready + " done=" + this.done + "/" + this.order.length + " ticketed=" + this.next + " inFlight=" + this.inFlight.size()
+			+ " unloading=" + this.unloading.size();
+	}
+
+	/**
+	 * Adds tickets up to {@link #IN_FLIGHT}, and removes the tickets of ready chunks. A chunk counts as done when it is
+	 * unloaded, which saves it. True when every chunk is done. Chunks still waiting for their save held the server after
+	 * this, and the chunk loads of the first player waited behind them.
+	 */
 	public boolean tick() {
 		ServerChunkCache chunks = this.level.getChunkSource();
+		ChunkMapAccessor chunkMap = (ChunkMapAccessor) chunks.chunkMap;
 		this.inFlight.removeIf(pos -> {
-			if (chunks.getChunkNow(pos.x, pos.z) == null) {
+			ChunkHolder holder = chunkMap.cubism$updatingChunk(pos.toLong());
+			if (holder == null || holder.getTickingChunk() == null) {
 				return false;
 			}
-			chunks.removeRegionTicket(TICKET, pos, 0, pos);
-			this.done++;
+			chunks.removeRegionTicket(TICKET, pos, TICKET_RADIUS, pos);
+			this.unloading.add(pos);
+			this.ready++;
 			Progress tracked = progress;
 			if (tracked != null) {
 				tracked.markFull(pos);
 			}
 			return true;
 		});
+		this.unloading.removeIf(pos -> {
+			if (chunkMap.cubism$updatingChunk(pos.toLong()) == null && !chunkMap.cubism$pendingUnloads().containsKey(pos.toLong())) {
+				this.done++;
+				return true;
+			}
+			return false;
+		});
 		while (this.inFlight.size() < IN_FLIGHT && this.next < this.order.length) {
 			ChunkPos pos = new ChunkPos(this.order[this.next++]);
-			chunks.addRegionTicket(TICKET, pos, 0, pos);
+			chunks.addRegionTicket(TICKET, pos, TICKET_RADIUS, pos);
 			this.inFlight.add(pos);
 		}
-		// Applies the tickets and unloads the finished chunks.
-		chunks.tick(() -> true, false);
-		return this.done == this.order.length;
+		// Applies the tickets and unloads the finished chunks. Given time without end, vanilla also saves 20 chunks that
+		// still generate in every step, and each of them again when it unloads.
+		chunks.tick(() -> !chunkMap.cubism$unloadQueue().isEmpty(), false);
+		// The chunks around the spawn have a ticket of vanilla, so they stay in this.unloading.
+		return this.inFlight.isEmpty() && this.next == this.order.length
+			&& chunkMap.cubism$pendingUnloads().isEmpty() && chunkMap.cubism$unloadQueue().isEmpty() && chunkMap.cubism$toDrop().isEmpty();
 	}
 
 	/** Highest generation status seen for each chunk column of the cube, by face. */

@@ -26,7 +26,7 @@ other loose bodies too. In the client test the gap was up to 6.2 blocks for a sn
 One client joined a dedicated server through a proxy that added 75 ms each way, sprinted over the up to east edge and
 back twice, the second time jumping, and landed on the ground each time. The server log had no "moved wrongly" line.
 
-**Open problem: the ground at an edge arrives late.** After a teleport to the edge, the client had the ground there
+**The ground at an edge arrived late.** After a teleport to the edge, the first builds had the ground there
 after about 29 to 35 seconds. A vanilla world in the same setup sent it within a few seconds.
 
 - Cube generation itself is not slow: a server alone generated 225 chunks at a rate like a vanilla world.
@@ -37,8 +37,17 @@ after about 29 to 35 seconds. A vanilla world in the same setup sent it within a
   that starts at the floor of the wedge. With it, a server alone generated 225 chunks at an edge in about 9 s instead
   of 14, and the ground arrived after about 15 to 17 seconds (two runs). The terrain, surface and caves of 3380
   overworld chunks match those without the step, block for block.
-- What is left is mostly the amount of work: a view at an edge holds about twice the chunks of a normal one. The runs
-  shared 4 cores with a client that renders in software, so measure on real hardware before more tuning.
+- With `SurfaceCache` and the later changes, the ground arrived after about 7 seconds (one run), in the same setup: a
+  client that renders in software shares 4 cores with the server.
+
+Without a client to share the cores with, a player at an edge of a new Tiny cube waits no longer than one in a new vanilla
+world. The times are from the teleport to the last chunk packet, for a view distance of 10:
+
+| | 5 x 5 chunks, or those within 2 chunks of the player at an edge | The whole view |
+|---|---|---|
+| Cube, five places at an edge | 2.0 to 3.7 s | 9 to 16 s |
+| Cube, the middle of a face | 1.6 s | 14 s |
+| Vanilla, four places | 2.5 to 4.4 s | 16 to 22 s |
 
 To compare terrain between two builds, compare chunks as they are after the carvers: full chunks differ from run to run
 of the same build, because decoration depends on the order of generation.
@@ -73,6 +82,11 @@ Two limits of the 1.21.1 renderer needed a change that upstream does not have:
 `CubeSky`, `CubeClouds`, `PlanetView`, `FaceLightmaps`, `CubeWeather` and `CubeShade` are ports of the upstream classes to
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
 A shader pack does not know it, and a mod with its own terrain renderer needs a patch (Phase 10).
+
+The experimental light pipeline of NeoForge (`experimentalForgeLightPipelineEnabled`) has shades of its own, and the blocks at
+an edge had a dark band with it. `QuadLighterMixin` turns them as `CubeShade` does for the vanilla lighting. The scenes of
+`-Pedges` with the option on look the same as with it off; without the mixin the band is back. Only full blocks and the
+models in those scenes were looked at.
 
 The air shader differs from upstream in where it samples a ray. Upstream spreads 48 steps by the length of the ray. A ray
 past an edge went through thick air between two of them, which showed as bands and hard edges in the sky. A step now covers
@@ -115,8 +129,20 @@ Game tests cover `/fill`, `/clone`, `/fillbiome`, relative positions, the eye of
 loot tables. Not tested: `/spreadplayers`, `/locate` and `/forceload add` with cube coordinates, sleeping, and the extra trades
 and drops in play.
 
-Not ported: the debug tools of upstream (`DebugLight`, `DebugTrace`, `StructureAudit`). Minecarts of the experimental
-physics, the nautilus and its armor trims do not exist in 1.21.1.
+Not ported: minecarts of the experimental physics, the nautilus and its armor trims do not exist in 1.21.1.
+
+### Debug tools
+
+All but `/cubetrace` are only there in a development run. The client ones also come with `debugCommands=true` in
+`config/cubism-client.properties`.
+
+- `/cubetrace <seconds>` writes a timeline to `logs/cubism-load-<time>.log`. It now also has slow frames, the fall of the
+  player near an edge, entities drawn in an odd place (`DebugTrace`), and the chunks that the server loads, makes and saves
+  each second. The lines of upstream about carts, vehicles and attacks over an edge are left out.
+- `/cubelight` prints what the light and the sky at the camera come from (`DebugLight`). 1.21.1 has no environment
+  attributes, so it prints the sky light, the fog and the clouds of the level instead.
+- `/cubeaudit` counts the structures of this session, and the pieces and blocks that the edges cut (`StructureAudit`). It
+  writes the details to `debug/structure-audit.txt`.
 
 ### A server that never stopped
 

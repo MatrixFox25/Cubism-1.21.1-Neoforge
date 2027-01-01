@@ -26,6 +26,7 @@ dev/cubism/worldgen/structure/FeatureTransaction.java
 dev/cubism/mixin/worldgen/AboveBottomAnchorMixin.java
 dev/cubism/mixin/worldgen/BelowTopAnchorMixin.java
 dev/cubism/mixin/worldgen/ChunkGeneratorMixin.java
+dev/cubism/mixin/worldgen/ClimateSamplerAccessor.java
 dev/cubism/mixin/worldgen/ConfiguredFeatureMixin.java
 dev/cubism/mixin/worldgen/HeightRangePlacementMixin.java
 dev/cubism/mixin/worldgen/MinecraftServerMixin.java
@@ -218,12 +219,16 @@ dev/cubism/mixin/structure/SpreadingPlacementAccessor.java
 cubism.client.mixins.json
 # Phase 9: camera, flight and picking
 dev/cubism/debug/LoadTrace.java
+dev/cubism/debug/StructureAudit.java
+dev/cubism/mixin/debug/ChunkStatusTasksMixin.java
 dev/cubism/worldgen/PlanetMap.java
 dev/cubism/client/CubeFlight.java
 dev/cubism/client/CubismClient.java
 dev/cubism/client/SeamClient.java
 dev/cubism/client/TurnableAvatarState.java
 dev/cubism/client/compat/BarrelRoll.java
+dev/cubism/client/debug/DebugLight.java
+dev/cubism/client/debug/DebugTrace.java
 dev/cubism/client/debug/LoadTraceClient.java
 dev/cubism/client/platform/ClientPlatform.java
 dev/cubism/client/render/PlanetView.java
@@ -234,9 +239,11 @@ dev/cubism/client/mixin/player/ElytraAnimationStateMixin.java
 dev/cubism/client/mixin/player/EntityPickMixin.java
 dev/cubism/client/mixin/player/GameRendererPickMixin.java
 dev/cubism/client/mixin/player/LocalPlayerMixin.java
+dev/cubism/client/mixin/player/MinecraftMixin.java
 dev/cubism/client/mixin/player/MultiPlayerGameModeMixin.java
 dev/cubism/client/mixin/player/PlayerFlightMixin.java
 dev/cubism/client/mixin/player/RiddenRotationMixin.java
+dev/cubism/client/mixin/render/CompileTaskMixin.java
 dev/cubism/client/mixin/render/LevelEntitiesMixin.java
 dev/cubism/client/mixin/world/ClientPacketListenerMixin.java
 META-INF/services/dev.cubism.client.platform.ClientPlatform
@@ -307,6 +314,7 @@ dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionDistanceMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
+dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java
 # Phase 10: Sodium

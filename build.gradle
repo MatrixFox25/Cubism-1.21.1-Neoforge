@@ -85,6 +85,12 @@ subprojects {
 		voicechat {
 			transitive = false
 		}
+		fabricapi {
+			transitive = false
+		}
+		barrelroll {
+			transitive = false
+		}
 		lostcities {
 			transitive = false
 		}
@@ -109,6 +115,8 @@ subprojects {
 		xaeroworldmap "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		soundphysics "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
 		voicechat "maven.modrinth:simple-voice-chat:${voicechat_version}"
+		fabricapi "maven.modrinth:forgified-fabric-api:${forgified_fabric_api_version}"
+		barrelroll "maven.modrinth:do-a-barrel-roll:${do_a_barrel_roll_version}"
 		lostcities "maven.modrinth:the-lost-cities:${lostcities_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:iris:${iris_version}"
