@@ -460,6 +460,13 @@ dev/cubism/neoforge/compat/tfmg/mixin/*.java
 dev/cubism/neoforge/test/CraftsAndAdditionsTestCases.java
 dev/cubism/neoforge/test/FactoryTestCases.java
 dev/cubism/neoforge/test/NewAgeTestCases.java
+cubism.compat.electroenergetics.mixins.json
+dev/cubism/neoforge/compat/electroenergetics/mixin/*.java
+dev/cubism/neoforge/compat/electroenergetics/*.java
+cubism.compat.electroenergetics.client.mixins.json
+dev/cubism/neoforge/client/compat/electroenergetics/mixin/*.java
+dev/cubism/neoforge/client/compat/electroenergetics/*.java
+dev/cubism/neoforge/test/ElectroEnergeticsTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 # Phase 10: maps

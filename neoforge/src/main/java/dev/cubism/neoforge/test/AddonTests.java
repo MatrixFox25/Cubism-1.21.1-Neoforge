@@ -36,6 +36,7 @@ public final class AddonTests {
 		with(tests, "createaddition", () -> CraftsAndAdditionsTestCases.all());
 		with(tests, "create_new_age", () -> NewAgeTestCases.all());
 		with(tests, "tfmg", () -> FactoryTestCases.all());
+		with(tests, "electroenergetics", () -> ElectroEnergeticsTestCases.all());
 		return tests;
 	}
 

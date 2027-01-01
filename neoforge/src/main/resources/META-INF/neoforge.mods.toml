@@ -176,6 +176,12 @@ config = "cubism.compat.tfmg.mixins.json"
 config = "cubism.compat.tfmg.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.electroenergetics.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.electroenergetics.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

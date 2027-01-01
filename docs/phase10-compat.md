@@ -592,6 +592,10 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - **Create: The Factory Must Grow 1.2.0**: the same for its cables, with the length of the spool that they take. It replaces a
   method of the pipes of Create that Cubism also changes. The mixin of Cubism (`FluidPropagatorMixin`) is now applied after that,
   as it failed beside it.
+- **Create Electro Energetics 1.1.5**: the wires are a network of the whole level, and not part of the blocks. Each lives in the
+  frame of its first end (`WireFrame`). A copy turned to the other face (`TurnedWires`) lets what stands there touch it, so a bare
+  wire hurts on both faces, and a pantograph finds it. The server also sends the wires that come over an edge to who stands
+  beyond it. Flywheel does not draw these wires on a cube, as each is turned to its face.
 
 ## Maps
 

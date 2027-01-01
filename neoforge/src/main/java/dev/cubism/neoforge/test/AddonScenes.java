@@ -1,5 +1,6 @@
 package dev.cubism.neoforge.test;
 
+import com.george_vi.electroenergetics.CEEItems;
 import com.mrh0.createaddition.index.CAItems;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.SeamTests.Edge;
@@ -61,6 +62,8 @@ public final class AddonScenes {
 		with(scenes, "create_new_age", () -> new Scene("create_new_age", e -> NewAgeTestCases.wire(e, AddonTests.player(e, ItemStack.EMPTY), HEIGHT),
 			e -> NewAgeTestCases.wire(e, AddonTests.player(e, CNAItems.COPPER_WIRE.asStack()), HEIGHT), NewAgeTestCases::ends, () -> CNAItems.COPPER_WIRE.asStack(4)));
 		with(scenes, "tfmg", () -> new Scene("tfmg", e -> FactoryTestCases.cable(e, AddonTests.player(e, FactoryTestCases.spool()), HEIGHT), e -> {}, FactoryTestCases::ends, FactoryTestCases::spool));
+		with(scenes, "electroenergetics", () -> new Scene("electroenergetics", e -> ElectroEnergeticsTestCases.wire(e, AddonTests.player(e, CEEItems.COPPER_WIRE_SPOOL.asStack()), 3, HEIGHT), e -> {},
+			ElectroEnergeticsTestCases::ends, () -> CEEItems.COPPER_WIRE_SPOOL.asStack(4)));
 		return scenes;
 	}
 
