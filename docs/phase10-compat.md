@@ -603,6 +603,8 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - **Create: Vertical Chain Conveyors 1.3.1**: a chain over an edge can also join wheels that stand upright or hang. Two such
   wheels with the same way in storage lie different ways on two faces, so the math of the mod gets both in one frame
   (`EdgeWheels`), and what comes out is turned into the frame of each wheel. Chains between flat wheels worked before.
+- **Create: More Conveyor 1.0.1**: it replaces the check of a chain by its own, for chains of other items. A chain over an edge
+  has the length and the cost that it has on the cube there too. Before, even a chain of Create took no items over an edge.
 
 ### Checked
 
@@ -616,10 +618,12 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   - Drive-By-Wire: a lever lights a lamp on the next face.
   - Vertical Chain Conveyors: a chain between two upright wheels, and between a flat and an upright one, each way. The chain meets
     both rims and moves with them, the far wheel turns, and a package comes to it where the chain ends.
+  - More Conveyor: the tests of the chains of Create, as it changes these.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
-- The first three together, and the other three together with Crafts & Additions and Sable. Vertical Chain Conveyors alone with
-  Create.
+- The first three together, and the other three together with Crafts & Additions and Sable. Vertical Chain Conveyors and
+  More Conveyor each alone with Create. With More Conveyor `everyMixinApplies` fails, as it does without this work, because the
+  mod loads a class of the client on a server.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
 
@@ -627,6 +631,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pelectroenergetics -Poptical -Pdrivebywire -Psable
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pverticalconveyors
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pmoreconveyor
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 

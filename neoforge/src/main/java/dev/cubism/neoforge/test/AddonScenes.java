@@ -74,6 +74,7 @@ public final class AddonScenes {
 			DriveByWireTestCases::ends, () -> DriveByWireTestCases.wire()));
 		with(scenes, "verticalchainconveyors", () -> new Scene("verticalchainconveyors", e -> chain(e, Direction.SOUTH, Items.CHAIN), e -> {}, (e, up, east) -> UprightChainTestCases.wheels(e, up, east, Direction.SOUTH, Direction.SOUTH, 32),
 			() -> new ItemStack(Items.CHAIN, 16)));
+		with(scenes, "createmoreconveyor", () -> new Scene("createmoreconveyor", e -> chain(e, Direction.DOWN, Items.GOLD_NUGGET), e -> {}, AddonScenes::flatWheels, () -> new ItemStack(Items.IRON_NUGGET, 16)));
 		return scenes;
 	}
 

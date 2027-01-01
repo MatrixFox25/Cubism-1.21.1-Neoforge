@@ -477,6 +477,10 @@ dev/cubism/neoforge/test/OpticalTestCases.java
 dev/cubism/neoforge/test/AddonScenes.java
 dev/cubism/neoforge/clienttest/AddonDriver.java
 dev/cubism/neoforge/test/DriveByWireTestCases.java
+cubism.compat.createmoreconveyor.mixins.json
+dev/cubism/neoforge/compat/createmoreconveyor/mixin/*.java
+cubism.compat.createmoreconveyor.client.mixins.json
+dev/cubism/neoforge/client/compat/createmoreconveyor/mixin/*.java
 cubism.compat.verticalchainconveyors.mixins.json
 dev/cubism/neoforge/compat/verticalchainconveyors/mixin/*.java
 dev/cubism/neoforge/compat/verticalchainconveyors/*.java

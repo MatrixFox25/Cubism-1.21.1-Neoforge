@@ -188,6 +188,12 @@ config = "cubism.compat.create_optical.mixins.json"
 config = "cubism.compat.create_optical.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.createmoreconveyor.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.createmoreconveyor.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.verticalchainconveyors.mixins.json"
 
 [[mixins]]
