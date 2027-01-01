@@ -6,6 +6,7 @@ import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeDensityFunctions;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.CubeTerrain;
+import dev.cubism.worldgen.PlanetMap;
 import dev.cubism.worldgen.structure.StrongholdPositions;
 import dev.cubism.worldgen.structure.StructureKinds;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -187,5 +189,22 @@ public final class TerrainTests {
 			level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(),
 			level.getSeed(), chunk, level, biome -> false
 		)).isPresent();
+	}
+
+	/** A server has no texture for the color of grass, and the planet from space had black land. The colors are those of vanilla. */
+	@GameTest(template = "empty")
+	public static void landHasAColorOnAServer(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel().getServer().overworld();
+		PlanetMap.of(level);
+		Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+		Map<ResourceKey<Biome>, Integer> grass = Map.of(Biomes.PLAINS, 0x91BD59, Biomes.FOREST, 0x79C05A, Biomes.TAIGA, 0x86B783, Biomes.JUNGLE, 0x59C93C,
+			Biomes.SAVANNA, 0xBFB755);
+		grass.forEach((biome, color) -> {
+			int is = biomes.getOrThrow(biome).getGrassColor(0.0, 0.0);
+			for (int shift = 0; shift <= 16; shift += 8) {
+				helper.assertTrue(Math.abs((is >> shift & 0xFF) - (color >> shift & 0xFF)) <= 2, biome.location() + " has grass of the color " + Integer.toHexString(is));
+			}
+		});
+		helper.succeed();
 	}
 }

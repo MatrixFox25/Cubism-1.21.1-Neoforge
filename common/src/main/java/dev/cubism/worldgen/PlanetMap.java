@@ -19,6 +19,7 @@ import java.util.concurrent.Executors;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -50,7 +51,7 @@ public final class PlanetMap {
 	/** How far past an edge the map reaches: past the highest ground near an edge, well under the open height. */
 	private static final int REACH = 128;
 	/** Bumped when the bytes of the map change, so that the copy in a world is made again. */
-	private static final int VERSION = 4;
+	private static final int VERSION = 5;
 	private static final int SNOW_ABOVE = 110;
 	/**
 	 * The ground of biomes whose top is not grass. The ground goes by biome and not by height, because terrain mods such as
@@ -169,6 +170,7 @@ public final class PlanetMap {
 
 	private static CompletableFuture<byte[]> build(ServerLevel level, SeamLayout layout) {
 		long start = System.nanoTime();
+		fillGrassColors();
 		double[] bounds = bounds(layout);
 		int cells = bounds.length - 1;
 		byte[] map = new byte[SeamLayout.FACES.length * cells * cells * BYTES_PER_CELL];
@@ -192,6 +194,31 @@ public final class PlanetMap {
 			LOGGER.info("Planet map made in {} ms", (System.nanoTime() - start) / 1_000_000L);
 			return map;
 		}).whenComplete((done, error) -> executor.shutdown());
+	}
+
+	/**
+	 * The color of grass comes from a texture that only a client loads. On a dedicated server the table of vanilla is empty,
+	 * which made all land black. There it gets colors that are at most 2 of 255 off those of the texture.
+	 */
+	private static void fillGrassColors() {
+		if (GrassColor.getDefaultColor() != 0) {
+			return;
+		}
+		int[] colors = new int[256 * 256];
+		for (int k = 0; k < colors.length; k++) {
+			// As GrassColor.get finds its place in the table. The second number is the rainfall times the temperature.
+			double warm = 1.0 - (k & 0xFF) / 255.0;
+			double wet = 1.0 - (k >> 8) / 255.0;
+			int r = channel(128.1 + 62.6 * warm - 22.5 * wet - 97.3 * warm * wet);
+			int g = channel(180.6 + 3.0 * warm + 4.4 * wet + 17.1 * warm * wet);
+			int b = channel(150.5 - 65.8 * warm - 6.4 * wet - 28.0 * warm * wet);
+			colors[k] = 0xFF000000 | r << 16 | g << 8 | b;
+		}
+		GrassColor.init(colors);
+	}
+
+	private static int channel(double value) {
+		return Math.clamp(Math.round(value), 0, 255);
 	}
 
 	private static void row(ServerLevel level, SeamLayout layout, double[] bounds, int face, int i, byte[] map) {
