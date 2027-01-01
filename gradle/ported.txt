@@ -492,8 +492,13 @@ dev/cubism/neoforge/compat/create_hypertube/mixin/*.java
 dev/cubism/neoforge/compat/create_hypertube/*.java
 cubism.compat.create_hypertube.client.mixins.json
 dev/cubism/neoforge/client/compat/create_hypertube/mixin/*.java
-dev/cubism/neoforge/client/compat/create_hypertube/*.java
 dev/cubism/neoforge/test/HypertubeTestCases.java
+cubism.compat.bits_n_bobs.mixins.json
+dev/cubism/neoforge/compat/bits_n_bobs/mixin/*.java
+dev/cubism/neoforge/compat/bits_n_bobs/*.java
+cubism.compat.bits_n_bobs.client.mixins.json
+dev/cubism/neoforge/client/compat/bits_n_bobs/mixin/*.java
+dev/cubism/neoforge/test/CogwheelChainTestCases.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

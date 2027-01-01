@@ -1,4 +1,4 @@
-package dev.cubism.neoforge.client.compat.create_hypertube;
+package dev.cubism.neoforge.client.compat.create;
 
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.compat.create.AcrossEdges;
@@ -9,7 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** The mod eases the look and the camera of a rider by angles of its own. They turn with the player over an edge. */
+/** A mod that eases the look and the camera of a rider has angles of its own. They turn with the player over an edge. */
 public final class RideLook {
 	private int face = -1;
 

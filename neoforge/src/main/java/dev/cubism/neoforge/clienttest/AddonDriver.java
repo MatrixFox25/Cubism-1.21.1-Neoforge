@@ -154,7 +154,23 @@ final class AddonDriver {
 					shot(minecraft, scene, "4_preview");
 				}
 			}
-			case 150 -> {
+			case 141 -> {
+				// Cogwheels are chained in a loop, which ends at the first one.
+				if (scene.loop()) {
+					ClientDriver.command(minecraft, "tp @s 328.0 200.6 " + (z + 1) + " 0 0");
+				}
+			}
+			case 147 -> {
+				if (scene.loop()) {
+					LinkDriver.aim(minecraft, player, new Vec3(326.5, 202.2, z + 2.5));
+				}
+			}
+			case 153 -> {
+				if (scene.loop()) {
+					use(minecraft);
+				}
+			}
+			case 155 -> {
 				// From here the whole link is in view.
 				if (own) {
 					ClientDriver.command(minecraft, "tp @s 331.5 203.5 " + (z - 0.5) + " 0 0");

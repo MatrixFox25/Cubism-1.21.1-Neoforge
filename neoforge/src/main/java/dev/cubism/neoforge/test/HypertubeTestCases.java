@@ -193,7 +193,7 @@ final class HypertubeTestCases {
 			}
 			helper.assertTrue(!TravelManager.hasHyperTubeData(cow), "the cow is still on its way at " + middle);
 			helper.assertTrue(middle.distanceTo(Vec3.atCenterOf(end)) < 2.5, "the cow came out at " + middle + ", not at " + end);
-			helper.assertTrue(e.layout().faceIndexAt(cow.getBlockX()) == e.layout().faceIndexAt(EdgeTubes.owner(e.level(), end).getX()), "the cow is not on the face where it came out");
+			helper.assertTrue(e.layout().faceIndexAt(cow.getBlockX()) == e.layout().faceIndexAt(AcrossEdges.stored(e.level(), end).getX()), "the cow is not on the face where it came out");
 			Vec3 motion = EdgeTubes.turn(e.level(), cow.position(), near, cow.getDeltaMovement());
 			helper.assertTrue(motion.dot(Vec3.atLowerCornerOf(out.getNormal())) > 0.3, "the cow comes out with " + motion);
 			cow.discard();

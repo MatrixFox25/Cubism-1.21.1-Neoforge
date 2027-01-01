@@ -31,24 +31,13 @@ public final class EdgeTubes {
 	/** The far end of a curve, as the face of its own block has it. */
 	public static @Nullable SimpleConnection end(BlockGetter level, BezierConnection curve) {
 		SimpleConnection to = curve.getToPos();
-		BlockPos owner = to == null ? null : owner(level, to.pos());
+		BlockPos owner = to == null ? null : AcrossEdges.stored(level, to.pos());
 		return to == null || owner.equals(to.pos()) ? to : new SimpleConnection(owner, AcrossEdges.turn(level, to.pos(), owner, to.direction()), to.offset());
-	}
-
-	/** Where a block is stored, also while that chunk is not loaded. */
-	public static BlockPos owner(BlockGetter level, BlockPos pos) {
-		SeamLayout layout = AcrossEdges.layout(level);
-		return layout == null || !layout.inRegion(pos.getX(), pos.getZ()) ? pos : SeamInteraction.owner(layout, pos);
-	}
-
-	/** A place on the face that holds the block there. */
-	public static Vec3 owner(BlockGetter level, Vec3 pos) {
-		return AcrossEdges.shown(level, pos, Vec3.atCenterOf(owner(level, BlockPos.containing(pos))));
 	}
 
 	/** Each block where it is stored. Near the corner, two places can be one block. */
 	public static List<BlockPos> owners(BlockGetter level, List<BlockPos> blocks) {
-		return AcrossEdges.layout(level) == null ? blocks : blocks.stream().map(pos -> owner(level, pos)).distinct().toList();
+		return AcrossEdges.layout(level) == null ? blocks : blocks.stream().map(pos -> AcrossEdges.stored(level, pos)).distinct().toList();
 	}
 
 	/** The open sides of the tube at {@code pos}, which can lie over an edge, in the frame of that position. */

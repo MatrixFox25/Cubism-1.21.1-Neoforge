@@ -609,6 +609,10 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   (`EdgeTubes`). Both ends join, the blocks that make it solid stand on both faces, and a straight row of tubes goes on over an
   edge too. The path of a ride has each point on the face that it goes over. The player crosses an edge on its own client by the
   same rule as on foot, and the look and the camera of the mod turn with it.
+- **Create: Bits 'n' Bobs 2.3.5**: a chain between cogwheels has the places and the axes of all its cogwheels in the frame of
+  the first one, and each cogwheel has the way to the first one in its own frame (`EdgeCogs`). The speed changes its sign where
+  an axis points the other way on the next face. When the first cogwheel breaks, the rest of the chain starts at the next one,
+  also when that is on another face. A player who hangs on a chain crosses the edge as on foot.
 
 ### Checked
 
@@ -626,14 +630,18 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   - Hypertubes: a curve, its cost, its solid blocks on both faces, saving and loading of both ends, breaking one end, and a curve
     that is too long. A cow rides through a curve over the edge each way, and through a straight row, stays in the tube and
     flies out the right way.
+  - Bits 'n' Bobs: a chain with its cost and its speed, saving and loading of both ends, breaking either end, a third cogwheel put
+    into a chain on the next face, and a carriage that hangs on the part of a chain that is over the next face.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
 - The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
-  with Sable. Vertical Chain Conveyors and More Conveyor each alone with Create. With More Conveyor `everyMixinApplies` fails, as it does without this work, because the
-  mod loads a class of the client on a server.
+  with Sable. Vertical Chain Conveyors, More Conveyor and Bits 'n' Bobs each alone with Create. With More Conveyor
+  `everyMixinApplies` fails, as it does without this work, because the mod loads a class of the client on a server. With Bits
+  'n' Bobs it fails because of a mixin of Azimuth, for the same reason.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
-- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod.
+- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, and a chain of
+  Bits 'n' Bobs, from the first person and with the camera behind it.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
@@ -641,11 +649,14 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pverticalconveyors
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pmoreconveyor
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Phypertube
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pbitsnbobs -Pazimuth -Pstruts
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
 ### Known limits
 
+- Bits 'n' Bobs: a carriage does not go over an edge, as the mod stops it where a chain goes up or down. The girder struts of the
+  mod do not join over an edge.
 - Hypertubes: the camera behind the rider swings around as the rider comes to the next face.
 - Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
 

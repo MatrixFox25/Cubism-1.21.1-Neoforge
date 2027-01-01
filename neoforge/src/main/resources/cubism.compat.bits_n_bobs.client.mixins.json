@@ -1,0 +1,18 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.bits_n_bobs.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ChainDriveDisplayRendererMixin",
+		"CogwheelChainBehaviourRendererMixin",
+		"CogwheelChainInteractionHandlerMixin",
+		"CogwheelChainPartialEditDisplayHandlerMixin",
+		"CogwheelChainPlacementEffectMixin",
+		"CogwheelChainPlacementInteractionMixin",
+		"CogwheelChainRidingHelperMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -28,6 +28,8 @@ import java.util.function.Supplier;
 public final class AddonScenes {
 	/** Lower wires would hang through the corner of the cube. */
 	private static final int HEIGHT = 5;
+	/** A player hangs under this chain. */
+	private static final int RIDER = 7;
 
 	private AddonScenes() {}
 
@@ -36,6 +38,10 @@ public final class AddonScenes {
 	 * on a post of each face, when there is any.
 	 */
 	public record Scene(String mod, Consumer<Edge> blocks, Consumer<Edge> links, Ends ends, Supplier<ItemStack> item) {
+		public boolean loop() {
+			return this.mod.equals("bits_n_bobs");
+		}
+
 		public void lay(ServerLevel level, int z, boolean linked) {
 			Edge e = edge(level, z);
 			if (linked) {
@@ -80,6 +86,8 @@ public final class AddonScenes {
 			() -> new ItemStack(Items.CHAIN, 16)));
 		with(scenes, "createmoreconveyor", () -> new Scene("createmoreconveyor", e -> chain(e, Direction.DOWN, Items.GOLD_NUGGET), e -> {}, AddonScenes::flatWheels, () -> new ItemStack(Items.IRON_NUGGET, 16)));
 		with(scenes, "create_hypertube", () -> new Scene("create_hypertube", e -> HypertubeTestCases.tunnel(HypertubeTestCases.behind(e), HEIGHT), e -> {}, HypertubeTestCases::ends, () -> ModBlocks.HYPERTUBE.asStack(16)));
+		with(scenes, "bits_n_bobs", () -> new Scene("bits_n_bobs", e -> CogwheelChainTestCases.wheels(e, e.at(-3, RIDER), e.real(e.at(RIDER, -3)), 64), AddonScenes::cogwheels,
+			(e, up, east) -> CogwheelChainTestCases.wheels(e, up, east, 32), () -> new ItemStack(Items.CHAIN, 16)));
 		return scenes;
 	}
 
@@ -93,7 +101,12 @@ public final class AddonScenes {
 	public static List<Ride> rides() {
 		List<Ride> rides = new ArrayList<>();
 		with(rides, "create_hypertube", () -> new Ride("create_hypertube", (e, player) -> HypertubeTestCases.ride(HypertubeTestCases.behind(e), player, HEIGHT)));
+		with(rides, "bits_n_bobs", () -> new Ride("bits_n_bobs", (e, player) -> CogwheelChainTestCases.ride(e, player, e.at(-3, RIDER))));
 		return rides;
+	}
+
+	private static void cogwheels(Edge e) {
+		CogwheelChainTestCases.place(e, CreateTestCases.player(e.level(), GameType.CREATIVE), e.at(-3, RIDER), e.real(e.at(RIDER, -3)));
 	}
 
 	private static void chain(Edge e, Direction facing, Item item) {

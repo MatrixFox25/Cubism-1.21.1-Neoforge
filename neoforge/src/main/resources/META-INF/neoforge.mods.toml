@@ -206,6 +206,12 @@ config = "cubism.compat.create_hypertube.mixins.json"
 config = "cubism.compat.create_hypertube.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.bits_n_bobs.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.bits_n_bobs.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

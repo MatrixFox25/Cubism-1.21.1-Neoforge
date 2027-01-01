@@ -41,6 +41,7 @@ public final class AddonTests {
 		with(tests, "drivebywire", () -> DriveByWireTestCases.all());
 		with(tests, "verticalchainconveyors", () -> UprightChainTestCases.all());
 		with(tests, "create_hypertube", () -> HypertubeTestCases.all());
+		with(tests, "bits_n_bobs", () -> CogwheelChainTestCases.all());
 		return tests;
 	}
 

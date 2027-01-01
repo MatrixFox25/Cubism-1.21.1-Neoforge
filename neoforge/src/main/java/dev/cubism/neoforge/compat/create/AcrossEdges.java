@@ -45,6 +45,17 @@ public final class AcrossEdges {
 		return owner == null ? pos : owner;
 	}
 
+	/** Where a block is stored, also while that chunk is not loaded. */
+	public static BlockPos stored(@Nullable BlockGetter level, BlockPos pos) {
+		SeamLayout layout = layout(level);
+		return layout == null || !layout.inRegion(pos.getX(), pos.getZ()) ? pos : SeamInteraction.owner(layout, pos);
+	}
+
+	/** A place on the face that holds the block there. */
+	public static Vec3 stored(@Nullable BlockGetter level, Vec3 pos) {
+		return shown(level, pos, Vec3.atCenterOf(stored(level, BlockPos.containing(pos))));
+	}
+
 	/** The motion from the face of {@code from} to that of {@code to}, or null on one face. */
 	public static int @Nullable [] motion(@Nullable BlockGetter level, Vec3i from, Vec3i to) {
 		SeamLayout layout = layout(level);

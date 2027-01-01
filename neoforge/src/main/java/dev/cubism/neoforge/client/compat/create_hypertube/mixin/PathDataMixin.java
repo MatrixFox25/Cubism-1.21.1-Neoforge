@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.pedrorok.hypertube.core.travel.client.ClientTravelPathMover;
+import dev.cubism.neoforge.compat.create.AcrossEdges;
 import dev.cubism.neoforge.compat.create_hypertube.EdgeTubes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,6 @@ public abstract class PathDataMixin {
 
 	@WrapOperation(method = "handleActionPoint", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getOnPos()Lnet/minecraft/core/BlockPos;"))
 	private BlockPos cubism$blockOverEdge(LivingEntity entity, Operation<BlockPos> original) {
-		return EdgeTubes.owner(entity.level(), original.call(entity));
+		return AcrossEdges.stored(entity.level(), original.call(entity));
 	}
 }
