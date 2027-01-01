@@ -26,7 +26,7 @@ other loose bodies too. In the client test the gap was up to 6.2 blocks for a sn
 One client joined a dedicated server through a proxy that added 75 ms each way, sprinted over the up to east edge and
 back twice, the second time jumping, and landed on the ground each time. The server log had no "moved wrongly" line.
 
-**Open problem: the ground at an edge arrives late.** After a teleport to the edge, the client had the ground there
+**The ground at an edge arrived late.** After a teleport to the edge, the first builds had the ground there
 after about 29 to 35 seconds. A vanilla world in the same setup sent it within a few seconds.
 
 - Cube generation itself is not slow: a server alone generated 225 chunks at a rate like a vanilla world.
@@ -37,8 +37,17 @@ after about 29 to 35 seconds. A vanilla world in the same setup sent it within a
   that starts at the floor of the wedge. With it, a server alone generated 225 chunks at an edge in about 9 s instead
   of 14, and the ground arrived after about 15 to 17 seconds (two runs). The terrain, surface and caves of 3380
   overworld chunks match those without the step, block for block.
-- What is left is mostly the amount of work: a view at an edge holds about twice the chunks of a normal one. The runs
-  shared 4 cores with a client that renders in software, so measure on real hardware before more tuning.
+- With `SurfaceCache` and the later changes, the ground arrived after about 7 seconds (one run), in the same setup: a
+  client that renders in software shares 4 cores with the server.
+
+Without a client to share the cores with, a player at an edge of a new Tiny cube waits no longer than one in a new vanilla
+world. The times are from the teleport to the last chunk packet, for a view distance of 10:
+
+| | 5 x 5 chunks, or those within 2 chunks of the player at an edge | The whole view |
+|---|---|---|
+| Cube, five places at an edge | 2.0 to 3.7 s | 9 to 16 s |
+| Cube, the middle of a face | 1.6 s | 14 s |
+| Vanilla, four places | 2.5 to 4.4 s | 16 to 22 s |
 
 To compare terrain between two builds, compare chunks as they are after the carvers: full chunks differ from run to run
 of the same build, because decoration depends on the order of generation.
@@ -74,6 +83,11 @@ Two limits of the 1.21.1 renderer needed a change that upstream does not have:
 1.21.1 shaders and buffers. The light of all faces lies in one stacked lightmap, which `shaders/include/light.glsl` reads.
 A shader pack does not know it, and a mod with its own terrain renderer needs a patch (Phase 10).
 
+The experimental light pipeline of NeoForge (`experimentalForgeLightPipelineEnabled`) has shades of its own, and the blocks at
+an edge had a dark band with it. `QuadLighterMixin` turns them as `CubeShade` does for the vanilla lighting. The scenes of
+`-Pedges` with the option on look the same as with it off; without the mixin the band is back. Only full blocks and the
+models in those scenes were looked at.
+
 The air shader differs from upstream in where it samples a ray. Upstream spreads 48 steps by the length of the ray. A ray
 past an edge went through thick air between two of them, which showed as bands and hard edges in the sky. A step now covers
 a fixed small part of the light, up to 112 steps, most of them only for rays through thin air. The shader also follows the
@@ -83,11 +97,6 @@ the steps of upstream were up to 82 off. The cost on a real GPU was not measured
 
 The colors of the day come from a table of 96 entries. An upload in 1.21.1 turns the linear filter of a texture off, and the
 sky then showed each entry as a band. `CubeSky` sets the filter after each upload.
-The experimental light pipeline of NeoForge (`experimentalForgeLightPipelineEnabled`) has shades of its own, and the blocks at
-an edge had a dark band with it. `QuadLighterMixin` turns them as `CubeShade` does for the vanilla lighting. The scenes of
-`-Pedges` with the option on look the same as with it off; without the mixin the band is back. Only full blocks and the
-models in those scenes were looked at.
-
 
 The compile threads build the sections of the other faces, the nearest first. The render thread builds a changed section
 within 32 blocks itself, so that both sides of an edge change at once, and builds the others too, about 2 ms a frame, while
