@@ -92,14 +92,17 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // Cubism, and Iris, Entity Culling, BadOptimizations, the maps of Xaero and Sound Physics are only for the client.
 // Aeronautics needs -Psable and -Pcreatemod too: a configuration of Gradle cannot have the name create.
 // They share a folder, and Gradle ran two at once: one then failed on a jar that the other had just deleted.
-def earlier = [runClientTest: [], runGameTestServer: []]
+def earlier = [runClientTest: [], runGameTestServer: [], runVerifyWorld: []]
 ['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
 	'servercore', 'sable', 'createmod', 'aeronautics', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
-	'voicechat'].each { mod ->
+	'voicechat', 'lostcities'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['iris', 'distanthorizons', 'entityculling', 'badoptimizations', 'xaerominimap', 'xaeroworldmap', 'soundphysics'])) {
 		runs.runGameTestServer = 'run-gametest'
+	}
+	if (mod == 'lostcities') {
+		runs.runVerifyWorld = 'run-verify'
 	}
 	runs.each { run, folder ->
 		def file = "cubism-test-${mod}.jar".toString()

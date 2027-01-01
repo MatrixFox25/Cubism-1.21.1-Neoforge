@@ -1,0 +1,21 @@
+{
+	"required": false,
+	"package": "dev.cubism.compat.lostcities.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"BuildingInfoMixin",
+		"ChunkDriverMixin",
+		"HeightGenOptMixin",
+		"HighwayMixin",
+		"IntercityHighwayPlannerMixin",
+		"LostCityTerrainFeatureMixin",
+		"RailwayMixin",
+		"RailwaysMixin",
+		"ScatteredMixin",
+		"SectionCacheMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
