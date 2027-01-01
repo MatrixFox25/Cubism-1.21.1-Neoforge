@@ -529,6 +529,56 @@ Most of these are known from the code, not from a run.
 - Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
 - Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.
 
+## Create: Power Grid
+
+The wires of Create: Power Grid 0.6.2 go over the edges. The electricity did not mind them: it goes from one end of a wire to the
+other wherever these are. But a wire was too long as soon as its ends were on two faces, and what shows of it is an entity
+with a place. A wire now lives in the frame of one face, with its far end past the wedge of that (`EdgeWires`).
+
+- **Hanging wires** hang from a terminal of one face to one of the next. The length, the cost and the sag are those on the cube.
+- **Wires along blocks** follow the ground around an edge, with more clicks on either face. They can be cut past the edge, and
+  each part is then stored with the face that it starts on.
+- **Cords** go from socket to socket over an edge, and their strands to terminals past it. **String lights** light the blocks
+  of both faces.
+- **Bare wires** shock who touches them on either face.
+- **The player** sees the preview of a wire over the edge, and can point at a wire, cut it and go on with it from both faces.
+- **A click** on a block: Power Grid looks again for what the player looks at, and did nothing when that was another block. On a
+  server that look does not know of the camera that leans near an edge. On a cube it now takes the block that was clicked.
+
+### Checked
+
+- The game tests of `PowerGridTestCases` on a Tiny cube, at the edge from up to east, by clicks of a player without creative
+  mode: wires hang over the edge, a voltage gauge there reads the source, the wires cost what their length costs and come back
+  when an end is broken; wires follow the ground over the edge, are cut there, and lose their start; a cord and its strands;
+  string lights with their light on both faces; a pig that is shocked on the next face. A wire hangs over all edges of the cube,
+  from both sides. With the mixins for Power Grid left out, all eight of these tests fail. The other game tests pass with
+  Power Grid, and without it.
+- The same wire tests with Sable, and with Sable and Aeronautics. In those runs `everyMixinApplies` fails, as it does with Sable
+  and Create but without Power Grid and this change: it loads a class of the client on the server.
+- The way that a wire along blocks takes over the edge is the one it takes over the same ledge on one face. 18 pairs of places
+  were compared. Some of these ways go through the ground, on the ledge as well.
+- A client with software rendering: wires of all kinds from both faces and from the corner; by the keys of the player, a wire is
+  previewed and hung, one is previewed and laid along the ground, and that is cut past the edge. The player points at the
+  hanging wire from both faces. Run with only the mods that Power Grid needs, and with Sodium, Sable and Aeronautics too. The
+  screenshots were looked at by eye.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Parchitectury -Ppowergrid
+./gradlew :neoforge:runClientTest -Pwires -Pcreatemod -Parchitectury -Ppowergrid
+```
+
+### Known limits
+
+- A wire between a ship of Sable and a block of another face is not handled.
+
+### Not checked
+
+- A real GPU, Iris and shader packs with Power Grid, large cubes, and other versions of Power Grid.
+- A dedicated server with a client, and two players.
+- A restart with a wire over an edge: the tests save and load the wires one by one.
+- A wire at a corner of the cube, where three faces meet.
+- The other blocks of Power Grid at an edge, such as its generators and transformers, and its add-ons.
+
 ## Maps
 
 Xaero's Minimap 26.6.0 and Xaero's World Map 1.47.0 work, alone and together. They read the world as it is stored: the six

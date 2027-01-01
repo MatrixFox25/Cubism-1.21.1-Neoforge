@@ -488,7 +488,10 @@ public final class TurnedFaces {
 				continue;
 			}
 			Vec3 moved = SeamInteraction.move(m, entity.getPosition(partial));
-			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0))) {
+			// A wire of Power Grid is longer than that.
+			AABB box = entity.getBoundingBoxForCulling();
+			AABB shown = new AABB(SeamInteraction.move(m, box.getMinPosition()), SeamInteraction.move(m, box.getMaxPosition()));
+			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0).minmax(shown))) {
 				continue;
 			}
 			if (SeamClient.ENTITY_CULLING) {

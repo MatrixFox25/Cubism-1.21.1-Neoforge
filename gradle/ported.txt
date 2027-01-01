@@ -434,6 +434,15 @@ dev/cubism/seam/CrossesItself.java
 dev/cubism/neoforge/test/CreateLinkTestCases.java
 dev/cubism/neoforge/test/CreateTestCases.java
 dev/cubism/neoforge/test/CreateTests.java
+# Phase 10: Create: Power Grid
+cubism.compat.powergrid.client.mixins.json
+cubism.compat.powergrid.mixins.json
+dev/cubism/neoforge/client/compat/powergrid/mixin/*.java
+dev/cubism/neoforge/clienttest/WireDriver.java
+dev/cubism/neoforge/compat/powergrid/*.java
+dev/cubism/neoforge/compat/powergrid/mixin/*.java
+dev/cubism/neoforge/test/PowerGridTestCases.java
+dev/cubism/neoforge/test/PowerGridTests.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

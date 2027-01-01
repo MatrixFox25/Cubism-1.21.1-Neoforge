@@ -49,6 +49,8 @@ neoForge {
 			systemProperty 'cubism.clienttest.machines', providers.gradleProperty('machines').present.toString()
 			// -Plinks shows only the scenes of LinkDriver, with belts and chains. They need -Pcreatemod.
 			systemProperty 'cubism.clienttest.links', providers.gradleProperty('links').present.toString()
+			// -Pwires shows only the scenes of WireDriver, with the wires of Power Grid. They need -Ppowergrid.
+			systemProperty 'cubism.clienttest.wires', providers.gradleProperty('wires').present.toString()
 			// -Ptour=file takes screenshots of the world "tour" at the places in that file, see TourDriver.
 			if (providers.gradleProperty('tour').present) {
 				systemProperty 'cubism.clienttest.tour', providers.gradleProperty('tour').get()
@@ -91,11 +93,11 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
 // Cubism, and Sodium, Iris, Entity Culling, BadOptimizations, the maps of Xaero and Sound Physics are only for the client.
 // Aeronautics needs -Psable and -Pcreatemod too: a configuration of Gradle cannot have the name create. Do a Barrel Roll
-// (-Pbarrelroll) needs -Pfabricapi.
+// (-Pbarrelroll) needs -Pfabricapi, and Power Grid (-Ppowergrid) needs -Pcreatemod and -Parchitectury.
 // They share a folder, and Gradle ran two at once: one then failed on a jar that the other had just deleted.
 def earlier = [runClientTest: [], runGameTestServer: [], runVerifyWorld: []]
 ['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
-	'servercore', 'sable', 'createmod', 'aeronautics', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
+	'servercore', 'sable', 'createmod', 'aeronautics', 'architectury', 'powergrid', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
 	'voicechat', 'fabricapi', 'barrelroll', 'lostcities'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']

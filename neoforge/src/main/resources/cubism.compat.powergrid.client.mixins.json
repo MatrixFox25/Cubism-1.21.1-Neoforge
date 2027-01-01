@@ -1,0 +1,17 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.powergrid.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"BlockWireRendererMixin",
+		"ClientWireInteractionsMixin",
+		"CordRendererMixin",
+		"HangingWireRendererMixin",
+		"MultimeterItemRendererMixin",
+		"WirePreviewMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

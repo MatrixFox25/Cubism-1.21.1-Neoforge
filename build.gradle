@@ -73,6 +73,12 @@ subprojects {
 		aeronautics {
 			transitive = false
 		}
+		architectury {
+			transitive = false
+		}
+		powergrid {
+			transitive = false
+		}
 		xaerominimap {
 			transitive = false
 		}
@@ -111,6 +117,8 @@ subprojects {
 		sable "maven.modrinth:sable:${sable_version}"
 		createmod "maven.modrinth:create:${create_version}"
 		aeronautics "maven.modrinth:create-aeronautics:${aeronautics_version}"
+		architectury "maven.modrinth:architectury-api:${architectury_version}"
+		powergrid "maven.modrinth:power-grid:${powergrid_version}"
 		xaerominimap "maven.modrinth:xaeros-minimap:${xaerominimap_version}"
 		xaeroworldmap "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		soundphysics "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
@@ -132,6 +140,7 @@ subprojects {
 		compileOnly "maven.modrinth:servercore:${servercore_version}"
 		compileOnly "maven.modrinth:sable:${sable_version}"
 		compileOnly "maven.modrinth:create:${create_version}"
+		compileOnly "maven.modrinth:power-grid:${powergrid_version}"
 		compileOnly "maven.modrinth:xaeros-minimap:${xaerominimap_version}"
 		compileOnly "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		compileOnly "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
