@@ -1,5 +1,7 @@
 package dev.cubism;
 
+import com.mojang.brigadier.CommandDispatcher;
+import dev.cubism.debug.StructureAudit;
 import dev.cubism.gravity.GravityLock;
 import dev.cubism.core.CoreBlocks;
 import dev.cubism.core.CoreCavern;
@@ -10,6 +12,8 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -98,6 +102,18 @@ public final class CubismMod {
 			new TabEntry(vanillaTab("combat"), Items.TURTLE_HELMET, GravityLock.HEAVY_BOOTS),
 			new TabEntry(vanillaTab("ingredients"), Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, GravityLock.HEAVY_UPGRADE_TEMPLATE)
 		);
+	}
+
+	public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+		if (StructureAudit.ENABLED) {
+			dispatcher.register(
+				Commands.literal("cubeaudit").requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+					.executes(command -> StructureAudit.print(command.getSource()))
+					.then(Commands.literal("reset").executes(command -> {
+						StructureAudit.reset();
+						return 1;
+					})));
+		}
 	}
 
 	private CubismMod() {}

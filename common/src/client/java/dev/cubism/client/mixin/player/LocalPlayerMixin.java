@@ -57,6 +57,7 @@ public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.S
 	@Inject(method = "aiStep", at = @At("TAIL"))
 	private void cubism$tickFlight(CallbackInfo ci) {
 		CubeFlight.tick((LocalPlayer) (Object) this);
+		dev.cubism.client.debug.DebugTrace.fall((LocalPlayer) (Object) this);
 	}
 
 	@Override

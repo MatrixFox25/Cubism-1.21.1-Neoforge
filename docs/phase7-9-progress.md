@@ -120,8 +120,20 @@ Game tests cover `/fill`, `/clone`, `/fillbiome`, relative positions, the eye of
 loot tables. Not tested: `/spreadplayers`, `/locate` and `/forceload add` with cube coordinates, sleeping, and the extra trades
 and drops in play.
 
-Not ported: the debug tools of upstream (`DebugLight`, `DebugTrace`, `StructureAudit`). Minecarts of the experimental
-physics, the nautilus and its armor trims do not exist in 1.21.1.
+Not ported: minecarts of the experimental physics, the nautilus and its armor trims do not exist in 1.21.1.
+
+### Debug tools
+
+All but `/cubetrace` are only there in a development run. The client ones also come with `debugCommands=true` in
+`config/cubism-client.properties`.
+
+- `/cubetrace <seconds>` writes a timeline to `logs/cubism-load-<time>.log`. It now also has slow frames, the fall of the
+  player near an edge, entities drawn in an odd place (`DebugTrace`), and the chunks that the server loads, makes and saves
+  each second. The lines of upstream about carts, vehicles and attacks over an edge are left out.
+- `/cubelight` prints what the light and the sky at the camera come from (`DebugLight`). 1.21.1 has no environment
+  attributes, so it prints the sky light, the fog and the clouds of the level instead.
+- `/cubeaudit` counts the structures of this session, and the pieces and blocks that the edges cut (`StructureAudit`). It
+  writes the details to `debug/structure-audit.txt`.
 
 ### A server that never stopped
 

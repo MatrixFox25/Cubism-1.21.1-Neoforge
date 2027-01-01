@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cubism.client.CrossingCarts;
 import dev.cubism.client.CubeFlight;
+import dev.cubism.client.debug.LoadTraceClient;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.debug.LoadTrace;
 import dev.cubism.seam.SeamCrossing;
 import dev.cubism.seam.SeamInteraction;
 import net.minecraft.client.Minecraft;
@@ -23,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * An entity that crosses an edge comes as a teleport to another face region. Vanilla eases it there over three ticks,
@@ -32,6 +36,17 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
+	@Inject(method = "handleLogin", at = @At("TAIL"))
+	private void cubism$traceLogin(CallbackInfo ci) {
+		LoadTrace.event("client: login packet handled");
+	}
+
+	/** Vanilla runs the handler again on the main thread. The first run, on the network thread, does not reach the end. */
+	@Inject(method = "handleLevelChunkWithLight", at = @At("TAIL"))
+	private void cubism$countChunk(CallbackInfo ci) {
+		LoadTraceClient.CHUNK_PACKETS.incrementAndGet();
+	}
+
 	/** A seam crossing moves the entity less than this far from where the face motion puts it, in blocks. */
 	@Unique private static final double MAX_CROSSING_JUMP = 8.0;
 	/** The most ticks a crossing cart takes to catch up with the server, so that a slow cart does not trail far behind. */

@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.cubism.CubismMod;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.debug.StructureAudit;
 import dev.cubism.worldgen.VanillaHeights;
 import dev.cubism.worldgen.structure.StructureKinds;
 import dev.cubism.worldgen.structure.StructureMargins;
@@ -186,7 +187,7 @@ public abstract class StructureMixin {
 			if (dx != 0 || dz != 0) {
 				StructureStart shifted = cubism$shiftOntoFace(layout, offset, selected.value(), start, chunkGenerator, heightAccessor, randomState);
 				if (shifted != null) {
-					return shifted;
+					return cubism$audit(selected, shifted);
 				}
 				for (int steps = 1; steps <= StructureMargins.MAX_INWARD; steps++) {
 					ChunkPos moved = new ChunkPos(chunk.x + dx * steps, chunk.z + dz * steps);
@@ -198,10 +199,10 @@ public abstract class StructureMixin {
 					StructureStart retry = original.call(
 						registryAccess, chunkGenerator, biomeSource, randomState, templates, seed, moved, references, heightAccessor, validBiome);
 					if (retry.isValid()) {
-						return new StructureStart(selected.value(), chunk, references, new PiecesContainer(WholeRooms.offEdge(layout, retry).getPieces()));
+						return cubism$audit(selected, new StructureStart(selected.value(), chunk, references, new PiecesContainer(WholeRooms.offEdge(layout, retry).getPieces())));
 					}
 				}
-				return StructureStart.INVALID_START;
+				return cubism$audit(selected, StructureStart.INVALID_START);
 			}
 		}
 		StructureStart settled = StructureMargins.settle(layout, selected, start);
@@ -209,7 +210,7 @@ public abstract class StructureMixin {
 			settled = WholeRooms.offEdge(layout, settled);
 		}
 		if (settled != null) {
-			return settled;
+			return cubism$audit(selected, settled);
 		}
 		if (layout.nether && selected.is(BuiltinStructures.FORTRESS)) {
 			// Vanilla can make a fortress without a blaze spawner room. A finite Nether cannot do without one, so the
@@ -224,12 +225,12 @@ public abstract class StructureMixin {
 				retry.getPieces().forEach(piece -> piece.move(-16 * (other.x - chunk.x), 0, 0));
 				StructureStart moved = new StructureStart(selected.value(), chunk, references, new PiecesContainer(retry.getPieces()));
 				if (StructureMargins.settle(layout, selected, moved) != null) {
-					return moved;
+					return cubism$audit(selected, moved);
 				}
 			}
 		}
 		if (StructureMargins.of(selected) == StructureMargins.NONE) {
-			return StructureStart.INVALID_START;
+			return cubism$audit(selected, StructureStart.INVALID_START);
 		}
 		BoundingBox box = start.getBoundingBox();
 		for (int steps = 1; steps <= StructureMargins.MAX_INWARD; steps++) {
@@ -242,9 +243,17 @@ public abstract class StructureMixin {
 			StructureStart settledRetry = retry.isValid() ? StructureMargins.settle(layout, selected, retry) : null;
 			if (settledRetry != null) {
 				// The start stays in the chunk of its placement, which is where vanilla looks for it.
-				return new StructureStart(selected.value(), chunk, references, new PiecesContainer(settledRetry.getPieces()));
+				return cubism$audit(selected, new StructureStart(selected.value(), chunk, references, new PiecesContainer(settledRetry.getPieces())));
 			}
 		}
-		return StructureStart.INVALID_START;
+		return cubism$audit(selected, StructureStart.INVALID_START);
+	}
+
+	@Unique
+	private static StructureStart cubism$audit(Holder<Structure> structure, StructureStart result) {
+		if (StructureAudit.ENABLED) {
+			StructureAudit.start(structure.unwrapKey().map(key -> key.location().toString()).orElse("?"), !result.isValid());
+		}
+		return result;
 	}
 }

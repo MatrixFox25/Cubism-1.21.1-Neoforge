@@ -218,12 +218,16 @@ dev/cubism/mixin/structure/SpreadingPlacementAccessor.java
 cubism.client.mixins.json
 # Phase 9: camera, flight and picking
 dev/cubism/debug/LoadTrace.java
+dev/cubism/debug/StructureAudit.java
+dev/cubism/mixin/debug/ChunkStatusTasksMixin.java
 dev/cubism/worldgen/PlanetMap.java
 dev/cubism/client/CubeFlight.java
 dev/cubism/client/CubismClient.java
 dev/cubism/client/SeamClient.java
 dev/cubism/client/TurnableAvatarState.java
 dev/cubism/client/compat/BarrelRoll.java
+dev/cubism/client/debug/DebugLight.java
+dev/cubism/client/debug/DebugTrace.java
 dev/cubism/client/debug/LoadTraceClient.java
 dev/cubism/client/platform/ClientPlatform.java
 dev/cubism/client/render/PlanetView.java
@@ -307,11 +311,11 @@ dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionDistanceMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
+dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java
 # Phase 10: Sodium
 dev/cubism/compat/CompatMixinPlugin.java
-dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 cubism.compat.sodium.mixins.json
 pack.mcmeta
 dev/cubism/client/compat/sodium/*.java

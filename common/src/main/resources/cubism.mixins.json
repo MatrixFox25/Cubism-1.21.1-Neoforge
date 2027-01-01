@@ -18,6 +18,7 @@
 		"worldgen.ConfiguredFeatureMixin",
 		"worldgen.HeightRangePlacementMixin",
 		"worldgen.MinecraftServerMixin",
+		"debug.ChunkStatusTasksMixin",
 		"worldgen.NoiseBasedChunkGeneratorMixin",
 		"worldgen.NoiseChunkMixin",
 		"worldgen.NoiseGeneratorSettingsMixin",

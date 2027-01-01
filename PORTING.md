@@ -150,7 +150,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/compat/BarrelRoll.java` | compat | ported |  |
-| `common/src/client/java/dev/cubism/client/compat/XaeroSpace.java` | compat | todo |  |
+| `common/src/client/java/dev/cubism/client/compat/XaeroSpace.java` | compat | ported |  |
 
 ### client: compat/distanthorizons
 
@@ -326,8 +326,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/debug/DebugLight.java` | B | todo | (7 compile errors) |
-| `common/src/client/java/dev/cubism/client/debug/DebugTrace.java` | B | todo | (2 compile errors) |
+| `common/src/client/java/dev/cubism/client/debug/DebugLight.java` | B | ported | 1.21.1 has no environment attributes. It prints the sky light, the fog and the clouds of the level. |
+| `common/src/client/java/dev/cubism/client/debug/DebugTrace.java` | B | ported |  |
 | `common/src/client/java/dev/cubism/client/debug/LoadTraceClient.java` | B | ported |  |
 
 ### client: gui
@@ -357,7 +357,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/mixin/debug/LevelLoadTrackerMixin.java` | C | todo | Debug timing only; drop, or hook LevelLoadingScreen. (target gone: LevelLoadTracker; 5 compile errors; missing: start, finish, startClientLoad, loadingPacketsReceived …) |
+| `common/src/client/java/dev/cubism/client/mixin/debug/LevelLoadTrackerMixin.java` | C | dropped | Debug timing only, and 1.21.1 has no `LevelLoadTracker`. |
 
 ### client: mixin/gui
 
@@ -405,7 +405,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | The light pipeline of NeoForge has `clientmixin/QuadLighterMixin`. |
 | `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
-| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. The trace of `DebugTrace` is left out. |
+| `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRendererMixin.java` | C | ported | Move state extraction logic into the render call. |
 | `common/src/client/java/dev/cubism/client/mixin/render/FeatureRenderDispatcherMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/GlCommandEncoderMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
@@ -594,7 +594,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | File | Tag | Status | Note |
 |---|---|---|---|
 | `common/src/main/java/dev/cubism/debug/LoadTrace.java` | B | ported |  |
-| `common/src/main/java/dev/cubism/debug/StructureAudit.java` | B | todo | Debug tool. |
+| `common/src/main/java/dev/cubism/debug/StructureAudit.java` | B | ported |  |
 
 ### main: gravity
 
@@ -646,7 +646,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/main/java/dev/cubism/mixin/debug/ChunkStatusTasksMixin.java` | B | todo | (missing: buildTerrain) |
+| `common/src/main/java/dev/cubism/mixin/debug/ChunkStatusTasksMixin.java` | B | ported | The terrain of 1.21.1 starts in `generateNoise`. |
 
 ### main: mixin/entity
 

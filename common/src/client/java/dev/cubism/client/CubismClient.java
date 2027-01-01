@@ -1,5 +1,6 @@
 package dev.cubism.client;
 
+import dev.cubism.client.debug.DebugLight;
 import dev.cubism.client.debug.LoadTraceClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.debug.LoadTrace;
@@ -39,6 +40,9 @@ public final class CubismClient {
 			feedback.accept(context.getSource(), Component.literal("Tracing to logs/cubism-load-*.log"));
 			return 1;
 		})));
+		if (ClientConfig.debugCommands) {
+			dispatcher.register(LiteralArgumentBuilder.<S>literal("cubelight").executes(context -> DebugLight.print()));
+		}
 	}
 
 	/** The reason to leave a server whose payloads have another format, or null when they match. */
