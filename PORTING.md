@@ -402,7 +402,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 |---|---|---|---|
 | `common/src/client/java/dev/cubism/client/mixin/render/AbstractMinecartRendererMixin.java` | C | ported | Hook MinecartRenderer.render. |
 | `common/src/client/java/dev/cubism/client/mixin/render/BlockEntityRenderDispatcherMixin.java` | C | ported | Hook BlockEntityRenderDispatcher.render. |
-| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | Hook ModelBlockRenderer AO and flat paths; check NeoForge light pipeline. |
+| `common/src/client/java/dev/cubism/client/mixin/render/BlockModelLighterMixin.java` | C | ported | The light pipeline of NeoForge has `clientmixin/QuadLighterMixin`. |
 | `common/src/client/java/dev/cubism/client/mixin/render/CompileTaskMixin.java` | C | partial | Replaced by new code: `TurnedFaces` and `ClientChunkCacheMixin` in `neoforge`. Not everything of upstream has a counterpart, see docs/phase7-9-progress.md. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityHitboxDebugRendererMixin.java` | C | ported | Not needed: `EntityRenderDispatcher` draws the hitbox with the turned entity. |
 | `common/src/client/java/dev/cubism/client/mixin/render/EntityRenderDispatcherMixin.java` | C | ported | Shadows take the same distance as name tags. The trace of `DebugTrace` is left out. |
@@ -900,8 +900,8 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/MinecraftMixin.java` | C | ported | `SeamClientEvents` uses the login and clone events. |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/EntityMixin.java` | B | dropped | 1.21.1 has no `restituteMovementAfterCollisions`; `EntityContactMixin` covers the bounce on landing. |
 | `neoforge/src/main/java/dev/cubism/neoforge/mixin/ClientPacketListenerMixin.java` | A | todo |  |
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EnhancedBlockModelLighterMixin.java` | compat | todo | (5 compile errors) |
-| `neoforge/src/main/java/dev/cubism/neoforge/mixin/FullFaceCalculatorMixin.java` | compat | todo | (3 compile errors) |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/EnhancedBlockModelLighterMixin.java` | compat | replaced | See `clientmixin/QuadLighterMixin`. |
+| `neoforge/src/main/java/dev/cubism/neoforge/mixin/FullFaceCalculatorMixin.java` | compat | replaced | See `clientmixin/QuadLighterMixin`. |
 
 ### resources
 

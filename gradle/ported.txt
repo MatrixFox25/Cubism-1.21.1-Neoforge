@@ -311,6 +311,7 @@ dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java
 # Phase 10: Sodium
 dev/cubism/compat/CompatMixinPlugin.java
+dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 cubism.compat.sodium.mixins.json
 pack.mcmeta
 dev/cubism/client/compat/sodium/*.java

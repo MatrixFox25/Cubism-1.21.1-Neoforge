@@ -83,6 +83,11 @@ the steps of upstream were up to 82 off. The cost on a real GPU was not measured
 
 The colors of the day come from a table of 96 entries. An upload in 1.21.1 turns the linear filter of a texture off, and the
 sky then showed each entry as a band. `CubeSky` sets the filter after each upload.
+The experimental light pipeline of NeoForge (`experimentalForgeLightPipelineEnabled`) has shades of its own, and the blocks at
+an edge had a dark band with it. `QuadLighterMixin` turns them as `CubeShade` does for the vanilla lighting. The scenes of
+`-Pedges` with the option on look the same as with it off; without the mixin the band is back. Only full blocks and the
+models in those scenes were looked at.
+
 
 The compile threads build the sections of the other faces, the nearest first. The render thread builds a changed section
 within 32 blocks itself, so that both sides of an edge change at once, and builds the others too, about 2 ms a frame, while

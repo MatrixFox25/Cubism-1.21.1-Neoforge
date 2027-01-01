@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Shades block faces near an edge by their direction to a rounded surface over the edge, not to the face. Vanilla shades
@@ -19,7 +20,7 @@ import org.joml.Vector3f;
  * shade is the one of vanilla.
  *
  * <p>Vanilla 1.21.1 asks the level for the shade of one direction, so the table of a block is made for its position and
- * read once. The experimental light pipeline of NeoForge, off by default, asks by a normal and keeps the vanilla shades.
+ * read once. The experimental light pipeline of NeoForge, off by default, asks by the normal of each vertex instead.
  */
 public final class CubeShade {
 	private CubeShade() {}
@@ -29,16 +30,43 @@ public final class CubeShade {
 
 	/** The shade of one direction for the block at a position, where vanilla gives {@code shade}. */
 	public static float at(BlockAndTintGetter level, BlockPos pos, Direction direction, float shade) {
-		SeamLayout layout = SeamClient.layout;
-		if (layout == null) {
+		return at(SeamClient.layout, level, pos, direction, shade);
+	}
+
+	static float at(@Nullable SeamLayout layout, BlockAndTintGetter level, BlockPos pos, Direction direction, float shade) {
+		Surface surface = surface(layout, level, pos);
+		return surface == null ? shade : surface.shade(direction.getStepX(), direction.getStepY(), direction.getStepZ());
+	}
+
+	/**
+	 * The shade of a normal for the block at a position, where the light pipeline of NeoForge gives {@code shade}. Its
+	 * shades between the six directions are not those of the table here, so the turn only scales them.
+	 */
+	public static float at(BlockAndTintGetter level, BlockPos pos, float x, float y, float z, float shade) {
+		return at(SeamClient.layout, level, pos, x, y, z, shade);
+	}
+
+	static float at(@Nullable SeamLayout layout, BlockAndTintGetter level, BlockPos pos, float x, float y, float z, float shade) {
+		Surface surface = surface(layout, level, pos);
+		if (surface == null) {
 			return shade;
+		}
+		float flat = surface.flat(x, y, z);
+		// A face that leans with the surface would get more than the shade of up, and more than 1 spoils the vertex color.
+		return flat <= 0.0F ? shade : Math.min(shade * surface.shade(x, y, z) / flat, Math.max(shade, surface.lighting.up()));
+	}
+
+	/** The turn of the shade at a block, or null where the shade is the one of vanilla. */
+	private static @Nullable Surface surface(@Nullable SeamLayout layout, BlockAndTintGetter level, BlockPos pos) {
+		if (layout == null) {
+			return null;
 		}
 		// The shades of the top and the side of a block swap over the diagonal. Over the rounding of the terrain, as small
 		// as 2 blocks, the swap was a line along the edge, so it spreads over the width where the light of the faces blends.
 		double radius = Math.max(layout.edgeRounding(), CubeTime.EDGE_BLEND);
 		Vec3 gravity = layout.gravity.airGravity(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, radius);
 		if (gravity == null) {
-			return shade;
+			return null;
 		}
 		CardinalLighting lighting = new CardinalLighting(
 			level.getShade(Direction.DOWN, true), level.getShade(Direction.UP, true), level.getShade(Direction.NORTH, true),
@@ -51,29 +79,35 @@ public final class CubeShade {
 		float side = (lighting.east() + lighting.north()) / 2.0F;
 		float sideX = Mth.lerp(tilt, lighting.east(), side);
 		float sideZ = Mth.lerp(tilt, lighting.north(), side);
-		float down = shade(lighting, toSurface, Direction.DOWN, sideX, sideZ);
-		float upShade = shade(lighting, toSurface, Direction.UP, sideX, sideZ);
-		float north = shade(lighting, toSurface, Direction.NORTH, sideX, sideZ);
-		float south = shade(lighting, toSurface, Direction.SOUTH, sideX, sideZ);
-		float west = shade(lighting, toSurface, Direction.WEST, sideX, sideZ);
-		float east = shade(lighting, toSurface, Direction.EAST, sideX, sideZ);
 		// Over the diagonal the ground is a staircase whose faces all lean 45 degrees from the surface, which made it
 		// darker than flat ground (0.85 for 1.0). The face that leans least takes the shade of up, as flat ground does.
-		float scale = lighting.up() / Math.max(Math.max(Math.max(down, upShade), Math.max(north, south)), Math.max(west, east));
-		return scale * switch (direction) {
-			case DOWN -> down;
-			case UP -> upShade;
-			case NORTH -> north;
-			case SOUTH -> south;
-			case WEST -> west;
-			case EAST -> east;
-		};
+		float brightest = 0.0F;
+		for (Direction direction : Direction.values()) {
+			brightest = Math.max(brightest, turned(lighting, toSurface, direction.getStepX(), direction.getStepY(), direction.getStepZ(), sideX, sideZ));
+		}
+		return new Surface(lighting, toSurface, sideX, sideZ, lighting.up() / brightest);
 	}
 
-	private static float shade(CardinalLighting lighting, Quaternionf toSurface, Direction direction, float sideX, float sideZ) {
-		Vector3f normal = toSurface.transform(new Vector3f(direction.getStepX(), direction.getStepY(), direction.getStepZ()));
-		float above = Math.max(normal.y, 0.0F);
-		float below = Math.max(-normal.y, 0.0F);
-		return above * above * lighting.up() + below * below * lighting.down() + normal.x * normal.x * sideX + normal.z * normal.z * sideZ;
+	/** The shades over the surface at one block. */
+	private record Surface(CardinalLighting lighting, Quaternionf toSurface, float sideX, float sideZ, float scale) {
+		float shade(float x, float y, float z) {
+			return this.scale * turned(this.lighting, this.toSurface, x, y, z, this.sideX, this.sideZ);
+		}
+
+		/** The shade of the same normal on the flat part of a face. */
+		float flat(float x, float y, float z) {
+			return blend(this.lighting, x, y, z, this.lighting.east(), this.lighting.north());
+		}
+	}
+
+	private static float turned(CardinalLighting lighting, Quaternionf toSurface, float x, float y, float z, float sideX, float sideZ) {
+		Vector3f normal = toSurface.transform(new Vector3f(x, y, z));
+		return blend(lighting, normal.x, normal.y, normal.z, sideX, sideZ);
+	}
+
+	private static float blend(CardinalLighting lighting, float x, float y, float z, float sideX, float sideZ) {
+		float above = Math.max(y, 0.0F);
+		float below = Math.max(-y, 0.0F);
+		return above * above * lighting.up() + below * below * lighting.down() + x * x * sideX + z * z * sideZ;
 	}
 }
