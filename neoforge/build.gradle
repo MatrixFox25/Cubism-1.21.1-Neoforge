@@ -93,14 +93,17 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // Aeronautics needs -Psable and -Pcreatemod too: a configuration of Gradle cannot have the name create. Do a Barrel Roll
 // (-Pbarrelroll) needs -Pfabricapi.
 // They share a folder, and Gradle ran two at once: one then failed on a jar that the other had just deleted.
-def earlier = [runClientTest: [], runGameTestServer: []]
+def earlier = [runClientTest: [], runGameTestServer: [], runVerifyWorld: []]
 ['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
 	'servercore', 'sable', 'createmod', 'aeronautics', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
-	'voicechat', 'fabricapi', 'barrelroll'].each { mod ->
+	'voicechat', 'fabricapi', 'barrelroll', 'lostcities'].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['sodium', 'iris', 'distanthorizons', 'entityculling', 'badoptimizations', 'xaerominimap', 'xaeroworldmap', 'soundphysics'])) {
 		runs.runGameTestServer = 'run-gametest'
+	}
+	if (mod == 'lostcities') {
+		runs.runVerifyWorld = 'run-verify'
 	}
 	runs.each { run, folder ->
 		def file = "cubism-test-${mod}.jar".toString()

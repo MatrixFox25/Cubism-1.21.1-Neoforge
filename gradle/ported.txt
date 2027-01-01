@@ -450,3 +450,9 @@ dev/cubism/neoforge/test/CompatTests.java
 dev/cubism/client/compat/voicechat/mixin/AudioChannelMixin.java
 dev/cubism/client/compat/sound_physics_remastered/*.java
 dev/cubism/client/compat/sound_physics_remastered/mixin/*.java
+# Phase 10: The Lost Cities
+cubism.compat.lostcities.mixins.json
+dev/cubism/compat/lostcities/*.java
+dev/cubism/compat/lostcities/mixin/*.java
+cubism.compat.lostcities.neoforge.mixins.json
+dev/cubism/neoforge/compat/lostcities/mixin/*.java

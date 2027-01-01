@@ -91,6 +91,9 @@ subprojects {
 		barrelroll {
 			transitive = false
 		}
+		lostcities {
+			transitive = false
+		}
 	}
 
 	dependencies {
@@ -114,6 +117,7 @@ subprojects {
 		voicechat "maven.modrinth:simple-voice-chat:${voicechat_version}"
 		fabricapi "maven.modrinth:forgified-fabric-api:${forgified_fabric_api_version}"
 		barrelroll "maven.modrinth:do-a-barrel-roll:${do_a_barrel_roll_version}"
+		lostcities "maven.modrinth:the-lost-cities:${lostcities_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:iris:${iris_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
@@ -132,6 +136,7 @@ subprojects {
 		compileOnly "maven.modrinth:xaeros-world-map:${xaeroworldmap_version}"
 		compileOnly "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
 		compileOnly "maven.modrinth:simple-voice-chat:${voicechat_version}"
+		compileOnly "maven.modrinth:the-lost-cities:${lostcities_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

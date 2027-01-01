@@ -610,3 +610,59 @@ ALSOFT_DRIVERS=null ./gradlew :neoforge:runClientTest -Pedges -Psoundphysics -Pv
 - Two real players who talk. The client check hands a packet to the part that plays it, and it was a packet with a place, not
   one of a player.
 - Groups, whispering, add-ons of Simple Voice Chat, and options of both mods other than the defaults and those above.
+
+## The Lost Cities
+
+The Lost Cities 8.4.12 works, on a server too. Upstream has no support for it. Without the change it builds on the flat storage of
+the cube: cities ran past the edges, and hundreds of thousands of blocks lay outside the faces.
+
+- **Cities** end one chunk before an edge, as they end at the sea. So do railways, which then end in the ground, and single
+  buildings outside the cities. The ground at the edge stays natural and meets that of the next face.
+- **Highways** join only cities of one face. The mod builds none shorter than 64 chunks, so small cubes have none.
+- **Ground**: the mod pulls the ground around a city to the height of the city. That now fades out toward an edge.
+- **Blocks**: the mod writes its blocks past the rule that keeps a face inside its wedge. Now it leaves out those outside. It also
+  adds no layer of bedrock, as the core has its own.
+- **Spawn**: a profile that chooses the spawn, such as one that starts in a building, searches the spawn face first and then
+  the other faces. If there is no such place, the spawn is the normal one. Before, the search left the face.
+
+### Checked
+
+All on cubes with 14 chunks for each face, if not said otherwise.
+
+- All chunks of a cube with the profile `default`: no block outside the wedges. Without the change there were 363,225 on the up
+  face, 651,791 on the east face, 1,193,007 on the down face and 258,120 on the west face, and then the watchdog stopped
+  the server. The steps of the ground at the 12 edges are about those of the same cube without the mod.
+- The same with the profiles `onlycities` and `biosphere`.
+- Spawn on the west face with `onlycities`, with a profile that starts in a building, and with one that has no city and so no place.
+- Highways of a cube with 512 chunks: 61, each on one face, with the road in the two chunks that were loaded.
+- Game tests: a city stands in the chunk before the last one, not at the edge, and has no block outside the wedge. No highway
+  joins two faces. Both fail without the change. The other game tests pass with the mod.
+- Client: cities from above, beside an edge, and from over an edge, by eye. A new world with a profile that was set as the
+  screen of the mod sets it.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Plostcities
+./gradlew :neoforge:runVerifyWorld -Plostcities
+```
+
+The second needs a profile in `neoforge/run-verify/defaultconfigs/lostcities-server.toml`, and `max-tick-time=-1` in the
+`server.properties` there:
+
+```toml
+[profiles]
+	selectedProfile = "default"
+```
+
+### Known limits
+
+- No city, street, railway or highway goes over an edge.
+- From its code, the mod places its glass spheres without a look at the edges, so an edge can cut one.
+- The preview in the screen of the mod shows a flat world.
+- The mod logs `Invalid block entity minecraft:mob_spawner` for some spawners. It does so in a world without a cube too.
+
+### Not checked
+
+- The profiles `floating`, `space`, `cavern` and `biosphere_caves`, which are for other kinds of worlds, and cities in the Nether.
+- The older kinds of streets and highways, the option `optimizedHeightmap`, and cities at fixed places from a data pack.
+- The dimension of the mod that players reach by sleeping. It is no cube, so Cubism should leave it alone.
+- The screen of the mod with the mouse, other mods that add to the cities, and worlds from before this change.
