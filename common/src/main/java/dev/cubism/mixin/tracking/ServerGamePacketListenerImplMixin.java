@@ -1,5 +1,6 @@
 package dev.cubism.mixin.tracking;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -21,6 +22,7 @@ import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -138,5 +140,19 @@ public abstract class ServerGamePacketListenerImplMixin {
 			AABB box = entity.getBoundingBox().inflate(0.0625).expandTowards(0.0, -0.55, 0.0);
 			cir.setReturnValue(entity.level().noBlockCollision(entity, box));
 		}
+	}
+
+	/**
+	 * A player floats in space, or falls toward a side of the planet, which is not down in storage. Without allow-flight
+	 * the server kicked that player after 80 ticks. The flag counts as off there, not the limit as higher: that also ends
+	 * the count, which otherwise went on in space and kicked the player in the first tick back over a face.
+	 */
+	@ModifyExpressionValue(method = "tick", at = {
+		@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clientIsFloating:Z", opcode = Opcodes.GETFIELD),
+		@At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;clientVehicleIsFloating:Z", opcode = Opcodes.GETFIELD)
+	})
+	private boolean cubism$floatsInSpace(boolean floating) {
+		SeamLayout layout = floating ? SeamLayout.of(this.player.level()) : null;
+		return floating && (layout == null || SeamInteraction.regionFace(layout, this.player.getX(), this.player.getZ()) != SeamLayout.SPACE);
 	}
 }

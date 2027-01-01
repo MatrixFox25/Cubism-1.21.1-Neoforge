@@ -15,12 +15,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComparatorBlock;
@@ -43,6 +47,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -623,5 +628,43 @@ public final class SeamTests {
 				helper.succeed();
 			});
 		});
+	}
+
+	/** A survival player floats in space for 20 seconds and comes back, on a server without allow-flight. Over a face that is a kick. */
+	// The mock player, see chunksAcrossTheEdge.
+	@SuppressWarnings("removal")
+	@GameTest(template = "empty", timeoutTicks = 100000)
+	public static void noKickInSpace(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel().getServer().overworld();
+		SeamLayout layout = SeamLayout.of(level);
+		helper.assertFalse(level.getServer().isFlightAllowed(), "the server allows flight, so the test shows nothing");
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		double out = layout.gravity.exosphereRadius() + 200.0;
+		boolean space = floats(player, new Vec3(SeamLayout.SPACE_X + out, layout.centerY, 0.5), 400);
+		boolean back = floats(player, new Vec3(0.5, 300.0, 0.5), 40);
+		boolean face = floats(player, new Vec3(0.5, 300.0, 0.5), 100);
+		level.getServer().getPlayerList().remove(player);
+		helper.assertTrue(space, "kicked in space");
+		helper.assertTrue(back, "kicked after the way back");
+		helper.assertFalse(face, "not kicked over a face, so the test shows nothing");
+		helper.succeed();
+	}
+
+	/** Teleports a player and holds it there as its client would, and returns whether it is still on the server. */
+	private static boolean floats(ServerPlayer player, Vec3 at, int ticks) {
+		var sent = ((EmbeddedChannel) player.connection.getConnection().channel()).outboundMessages();
+		sent.clear();
+		player.teleportTo(player.serverLevel(), at.x, at.y, at.z, 0.0F, 0.0F);
+		for (Object message : List.copyOf(sent)) {
+			if (message instanceof ClientboundPlayerPositionPacket position) {
+				player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(position.getId()));
+			}
+		}
+		for (int i = 0; i < ticks && !player.hasDisconnected(); i++) {
+			player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(at.x, at.y, at.z, false));
+			player.connection.tick();
+		}
+		return !player.hasDisconnected();
 	}
 }
