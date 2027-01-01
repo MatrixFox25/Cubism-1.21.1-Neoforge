@@ -6,7 +6,6 @@ import dev.cubism.cube.SeamLayout;
 import dev.cubism.worldgen.CubeDensityFunctions;
 import dev.cubism.worldgen.CubeSettings;
 import dev.cubism.worldgen.CubeTerrain;
-import dev.cubism.worldgen.PlanetMap;
 import dev.cubism.worldgen.structure.StrongholdPositions;
 import dev.cubism.worldgen.structure.StructureKinds;
 import net.minecraft.core.Direction;
@@ -195,7 +194,6 @@ public final class TerrainTests {
 	@GameTest(template = "empty")
 	public static void landHasAColorOnAServer(GameTestHelper helper) {
 		ServerLevel level = helper.getLevel().getServer().overworld();
-		PlanetMap.of(level);
 		Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
 		Map<ResourceKey<Biome>, Integer> grass = Map.of(Biomes.PLAINS, 0x91BD59, Biomes.FOREST, 0x79C05A, Biomes.TAIGA, 0x86B783, Biomes.JUNGLE, 0x59C93C,
 			Biomes.SAVANNA, 0xBFB755);

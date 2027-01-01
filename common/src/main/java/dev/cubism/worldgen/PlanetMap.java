@@ -170,7 +170,6 @@ public final class PlanetMap {
 
 	private static CompletableFuture<byte[]> build(ServerLevel level, SeamLayout layout) {
 		long start = System.nanoTime();
-		fillGrassColors();
 		double[] bounds = bounds(layout);
 		int cells = bounds.length - 1;
 		byte[] map = new byte[SeamLayout.FACES.length * cells * cells * BYTES_PER_CELL];
@@ -198,9 +197,10 @@ public final class PlanetMap {
 
 	/**
 	 * The color of grass comes from a texture that only a client loads. On a dedicated server the table of vanilla is empty,
-	 * which made all land black. There it gets colors that are at most 2 of 255 off those of the texture.
+	 * which made all land black. There it gets colors that are at most 2 of 255 off those of the texture. At each start
+	 * of a server, as an add-on can ask for the color too when the map is long made.
 	 */
-	private static void fillGrassColors() {
+	public static void fillGrassColors() {
 		if (GrassColor.getDefaultColor() != 0) {
 			return;
 		}
