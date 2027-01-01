@@ -78,16 +78,16 @@ known. Some searches took up to 40 s.
 
 ### Speed
 
-About 164 s to generate the Tiny cube on 4 cores; vanilla took about 150 s for the same chunk positions. Before
-`SurfaceCache` it took 390 to 410 s.
+125 s to generate the Tiny cube on 4 cores; vanilla took 131 s for the same seed and chunk positions, one run of each.
+Before `SurfaceCache` it took 390 to 410 s.
 
 The cache does not change the terrain. Two cubes, 7 chunks wide and 24 chunks wide with other climate, land and rounding
 settings, were compared with the build before it: all 15 router functions at 36000 points, the ground of 1000 columns and
 the blocks of 35 chunks before their features, in the overworld and the Nether. All were equal.
 
 As upstream, a new world of up to 32 chunks generates whole before the first player joins. On a Tiny cube the whole cube,
-20184 chunk columns, took 596 s on a server with 4 cores, and the spawn face alone, 8236 columns, took 310 s.
-Both were measured before `SurfaceCache`.
+20184 chunk columns, takes 327 s on a server with 4 cores. Before `SurfaceCache` it took 596 s, and the spawn face alone,
+8236 columns, 310 s.
 
 The pre-generation now also does the last step of a chunk, the updates of its fluids and plants, and waits until all
 chunks are saved, as upstream. Before, that step ran when a player first came near. On a cube of 16 chunks with the spawn
