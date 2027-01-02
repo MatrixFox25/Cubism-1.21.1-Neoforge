@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.FaceLightmaps;
+import dev.cubism.client.render.MeshRegion;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.client.renderer.chunk.RenderChunkRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
@@ -29,8 +29,8 @@ public abstract class SectionCompilerMixin {
 		method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;",
 		at = @At("RETURN")
 	)
-	private SectionCompiler.Results cubism$tagLight(SectionCompiler.Results results, @Local(argsOnly = true) SectionPos section) {
-		results.renderedLayers.values().forEach(mesh -> FaceLightmaps.tagTerrain(mesh, section.origin()));
+	private SectionCompiler.Results cubism$tagLight(SectionCompiler.Results results, @Local(argsOnly = true) SectionPos section, @Local(argsOnly = true) RenderChunkRegion region) {
+		results.renderedLayers.values().forEach(mesh -> FaceLightmaps.tagTerrain(MeshRegion.layout(region), mesh, section.origin()));
 		return results;
 	}
 
@@ -39,7 +39,7 @@ public abstract class SectionCompilerMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;")
 	)
 	private BlockState cubism$skipOutsideWedge(RenderChunkRegion region, BlockPos pos, Operation<BlockState> original) {
-		SeamLayout layout = SeamClient.layout;
+		SeamLayout layout = MeshRegion.layout(region);
 		return layout != null && !layout.drawsBlock(pos.getX(), pos.getY(), pos.getZ()) ? Blocks.AIR.defaultBlockState() : original.call(region, pos);
 	}
 }

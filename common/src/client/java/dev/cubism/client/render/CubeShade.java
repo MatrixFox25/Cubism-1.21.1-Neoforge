@@ -1,6 +1,5 @@
 package dev.cubism.client.render;
 
-import dev.cubism.client.SeamClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
 import net.minecraft.core.BlockPos;
@@ -30,7 +29,7 @@ public final class CubeShade {
 
 	/** The shade of one direction for the block at a position, where vanilla gives {@code shade}. */
 	public static float at(BlockAndTintGetter level, BlockPos pos, Direction direction, float shade) {
-		return at(SeamClient.layout, level, pos, direction, shade);
+		return at(MeshRegion.layout(level), level, pos, direction, shade);
 	}
 
 	static float at(@Nullable SeamLayout layout, BlockAndTintGetter level, BlockPos pos, Direction direction, float shade) {
@@ -43,7 +42,7 @@ public final class CubeShade {
 	 * shades between the six directions are not those of the table here, so the turn only scales them.
 	 */
 	public static float at(BlockAndTintGetter level, BlockPos pos, float x, float y, float z, float shade) {
-		return at(SeamClient.layout, level, pos, x, y, z, shade);
+		return at(MeshRegion.layout(level), level, pos, x, y, z, shade);
 	}
 
 	static float at(@Nullable SeamLayout layout, BlockAndTintGetter level, BlockPos pos, float x, float y, float z, float shade) {

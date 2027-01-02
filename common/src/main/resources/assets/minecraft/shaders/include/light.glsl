@@ -11,7 +11,7 @@ vec4 minecraft_mix_light(vec3 lightDir0, vec3 lightDir1, vec3 normal, vec4 color
 }
 
 // Cubism: the lightmap can be the one of the camera over, for each face of the cube, its own and the ones across its +X,
-// -X, +Z and -Z edges, 16 rows each. The bits that the light leaves free then say the face of a vertex of the terrain,
+// -X, +Z and -Z edges, and then the steps to full sunlight, 16 rows each. The bits that the light leaves free then say the face of a vertex of the terrain,
 // its nearer edges in x and in z and their weights (see FaceLightmaps#tagTerrain), so it blends toward the diagonals.
 vec4 cubism_row(sampler2D lightMap, vec2 coord, int slot, int maps) {
     return texture(lightMap, vec2(coord.x, (coord.y + float(min(slot, maps - 1))) / float(maps)));
@@ -25,7 +25,7 @@ vec4 minecraft_sample_lightmap(sampler2D lightMap, ivec2 uv) {
     }
     // Without the mark of the terrain, the slot of an entity or a block entity is what is over the sky light.
     if ((uv.y & 0x8000) == 0) {
-        return cubism_row(lightMap, coord, (uv.y >> 8) & 31, maps);
+        return cubism_row(lightMap, coord, (uv.y >> 8) & 127, maps);
     }
     int base = 1 + (((uv.y >> 8) & 7) - 1) * 5;
     float wx = float((uv.x >> 8) & 31) / 62.0;

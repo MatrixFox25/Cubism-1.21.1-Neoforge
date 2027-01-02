@@ -57,3 +57,30 @@ To do: run `./gradlew :neoforge:runSpike` on a computer with a GPU and record th
 it can then draw the planet and its air in place of Cubism, so that both sides of the way out look the same. It says for each
 frame how much of its view shows, by the height of the camera. At 0 nothing changes, and there is no view without such a mod.
 The stars and the sun stay those of Cubism. With a shader pack the view is not used.
+
+## Sunlight over the air
+
+Up to the top of the stratosphere the light goes by the local time below, so a tower and a player on it look alike. From there
+it goes to full sunlight over 256 blocks: no night and no weather. Without that, a player high over the night side was dark with
+nothing between them and the sun. `CubeTime.sunlight` gives the share. The stacked lightmap has 17 more maps for it, as each
+entity, block entity and particle has its own height. The shadow of the planet is left out. A ship of Sable takes the light of
+the camera, as before. With a shader pack only the one lightmap is used, and it goes by the height of the camera.
+
+## Open space of another mod
+
+`OpenSpace.setLevels` takes a rule of an add-on that says which levels are open space. There is no cube in them, but a player
+floats in them as in the space region past the exosphere:
+
+- The view keeps the free frame of `CubeFlight`. Nothing turns it but the mouse. A player who changes between the space region
+  and open space keeps the frame and the screen up, so the view does not roll on the way. Someone who comes there in another way,
+  as by a command, starts with the view that the screen last had.
+- Flight, and the swim of a player who does not fly, go by that frame. So does the swim past the exosphere of a cube now. It went
+  away from the center of the cube before, which was not up on the screen after a way around the planet.
+- The body of the player turns with the view, about its middle.
+
+The level itself has to be without gravity. Cubism changes only the local player there, nothing for other entities and nothing
+on the server. Without such a mod nothing changes but the swim past the exosphere.
+
+Checked with an add-on and Immersive Portals Revamped 2.10.8: ten crossings in flight over the up, east and down faces and over an
+edge. The camera turned by less than 0.1 degrees and jumped by less than 0.0001 blocks. Not checked: how the body of another
+player looks there. Its client sends no frame of the view.

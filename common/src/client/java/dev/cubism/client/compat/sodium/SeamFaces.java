@@ -17,6 +17,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.SortBe
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.trigger.CameraMovement;
 import net.caffeinemc.mods.sodium.client.render.viewport.Viewport;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
@@ -57,9 +58,37 @@ public final class SeamFaces {
 		return primary >= 0;
 	}
 
-	/** True when the managers do not fit the level any more: it became a cube, stopped being one, or is another cube. */
-	public static boolean outdated() {
-		return layout != SeamClient.layout;
+	/**
+	 * True for the level whose faces are here. With Immersive Portals there is a renderer of Sodium for each level that
+	 * shows, and the faces belong to one of them.
+	 */
+	public static boolean activeFor(@Nullable ClientLevel of) {
+		return active() && level == of;
+	}
+
+	/**
+	 * True when the managers do not fit a level any more: it became a cube, stopped being one, or is another cube. Two
+	 * cubes in one view do not take the faces from each other: the one that the player is in has them.
+	 */
+	public static boolean outdated(ClientLevel of) {
+		SeamLayout wanted = SeamLayout.of(of);
+		if (activeFor(of) || wanted == null) {
+			return activeFor(of) && layout != wanted;
+		}
+		return !active() || !heldByPlayer();
+	}
+
+	/** True when the level that the player is in has the faces. */
+	public static boolean heldByPlayer() {
+		var player = Minecraft.getInstance().player;
+		return active() && player != null && player.level() == level;
+	}
+
+	/** Gives up the faces of another level. Its renderer keeps the manager of the camera face and draws on with that one. */
+	public static void leaveOthers(@Nullable ClientLevel of) {
+		if (active() && level != of) {
+			destroyAllBut(managers[primary]);
+		}
 	}
 
 	public static int primary() {
@@ -159,7 +188,7 @@ public final class SeamFaces {
 	 * below the camera than the view distance. The fog of the cube clears with the height, and from there the ground was gone.
 	 */
 	public static float searchDistance(float distance) {
-		if (!active()) {
+		if (!active() || SeamClient.layout != layout) {
 			return distance;
 		}
 		float fog = RenderSystem.getShaderFogEnd() + 0.5F;

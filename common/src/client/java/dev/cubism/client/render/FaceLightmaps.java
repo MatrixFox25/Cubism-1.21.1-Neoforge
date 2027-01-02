@@ -7,6 +7,7 @@ import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
 import dev.cubism.time.CubeTimeLevel;
+import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -15,6 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,6 +37,8 @@ public final class FaceLightmaps {
 	private static final int WEIGHT_STEPS = 31;
 	/** Near an edge an entity this close to the camera takes the light of the camera, which is blended as the terrain is. */
 	private static final double CAMERA_REACH = 48.0;
+	/** The steps from the light of the camera's local time to full sunlight, for what is over the air. They lie after the faces. */
+	private static final int SUN_STEPS = 16;
 	private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("cubism", "face_light_map");
 	/**
 	 * Reads the stacked lightmap in a terrain shader whose vertices have no free bits for the weights that light.glsl reads.
@@ -68,9 +72,18 @@ public final class FaceLightmaps {
 		"    return light / (own + weight.x + weight.y);",
 		"}");
 	private static @Nullable DynamicTexture stacked;
-	private static boolean ready;
+	/**
+	 * The level that the lightmaps belong to. With Immersive Portals more than one level is drawn in a frame, each with its
+	 * own lightmap. Those of the faces lit the blocks of a level without a cube after a view of the cube through a portal.
+	 */
+	private static WeakReference<ClientLevel> owner = new WeakReference<>(null);
 
 	private FaceLightmaps() {}
+
+	private static boolean ready() {
+		ClientLevel level = Minecraft.getInstance().level;
+		return level != null && owner.refersTo(level);
+	}
 
 	/**
 	 * Draws the lightmaps of all faces and then the one of the camera. {@code draw} fills {@code pixels} at the time of
@@ -79,14 +92,17 @@ public final class FaceLightmaps {
 	public static boolean update(@Nullable ClientLevel level, NativeImage pixels, Runnable draw) {
 		SeamLayout layout = level == null ? null : SeamLayout.of(level);
 		CubeTime.State time = level == null ? null : ((CubeTimeLevel) level).cubism$cubeTime();
-		ready = false;
+		if (layout == null) {
+			return false;
+		}
+		owner.clear();
 		// The programs of a shader pack read a lightmap with one row.
-		if (layout == null || time == null || SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+		if (time == null || SeamClient.IRIS && CubeShaderPatch.packInUse()) {
 			return false;
 		}
 		DynamicTexture texture = stacked;
 		if (texture == null) {
-			texture = new DynamicTexture(SIZE, SIZE * slot(FACES, 0), false);
+			texture = new DynamicTexture(SIZE, SIZE * sunSlot(SUN_STEPS + 1), false);
 			stacked = texture;
 			Minecraft.getInstance().getTextureManager().register(LOCATION, texture);
 		}
@@ -96,7 +112,7 @@ public final class FaceLightmaps {
 			// The middle of the top of the face: the surface there has the local time of the face.
 			int offset = CubeTime.offsetTicks(layout, clock, layout.offsetX(face) + 0.5, layout.centerY + layout.radius, 0.5);
 			time.sampleAt(clock + offset, () -> {
-				draw.run();
+				time.withSunlight(0.0F, draw);
 				return null;
 			});
 			copy(pixels, rows, slot(face, 0));
@@ -108,10 +124,17 @@ public final class FaceLightmaps {
 				}
 			}
 		}
+		time.withSunlight(0.0F, draw);
+		copy(pixels, rows, sunSlot(0));
+		time.withSunlight(1.0F, draw);
+		copy(pixels, rows, sunSlot(SUN_STEPS));
+		for (int step = 1; step < SUN_STEPS; step++) {
+			mix(rows, sunSlot(0), sunSlot(SUN_STEPS), (float) step / SUN_STEPS, sunSlot(step));
+		}
 		draw.run();
 		copy(pixels, rows, 0);
 		texture.upload();
-		ready = true;
+		owner = new WeakReference<>(level);
 		return true;
 	}
 
@@ -123,9 +146,18 @@ public final class FaceLightmaps {
 		}
 	}
 
+	private static void mix(NativeImage rows, int from, int to, float share, int slot) {
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				rows.setPixelRGBA(x, slot * SIZE + y,
+					FastColor.ARGB32.lerp(share, rows.getPixelRGBA(x, from * SIZE + y), rows.getPixelRGBA(x, to * SIZE + y)));
+			}
+		}
+	}
+
 	/** Binds the lightmaps of the faces in place of the one of vanilla. */
 	public static void bind() {
-		if (!ready) {
+		if (!ready()) {
 			return;
 		}
 		RenderSystem.setShaderTexture(2, LOCATION);
@@ -134,7 +166,7 @@ public final class FaceLightmaps {
 
 	/** Binds the lightmaps of the faces to the active texture unit, or nothing off the cube. */
 	public static void bindTexture() {
-		if (!ready) {
+		if (!ready()) {
 			return;
 		}
 		Minecraft.getInstance().getTextureManager().bindForSetup(LOCATION);
@@ -150,7 +182,17 @@ public final class FaceLightmaps {
 		SeamLayout layout = SeamClient.layout;
 		int bx = Mth.floor(x), bz = Mth.floor(z);
 		// A light that is tagged already keeps its row.
-		if (!ready || layout == null || (light & 0xFF00FF00) != 0 || !layout.inRegion(bx, bz)) {
+		if (layout == null || (light & 0xFF00FF00) != 0 || !ready()) {
+			return light;
+		}
+		// A ship of Sable is stored far from the cube, so only what is in one of its regions has a height over it.
+		if (layout.regionAt(bx, bz) != -1) {
+			int step = Math.round(CubeTime.sunlight(layout, x, y, z) * SUN_STEPS);
+			if (step > 0) {
+				return light | sunSlot(step) << 24;
+			}
+		}
+		if (!layout.inRegion(bx, bz)) {
 			return light;
 		}
 		int face = layout.faceIndexAt(bx);
@@ -171,8 +213,7 @@ public final class FaceLightmaps {
 	 * one at -x or -z, and the weights of the faces across those two edges. The mesh keeps it from frame to frame, and a
 	 * lightmap with one row reads only the light bits.
 	 */
-	public static void tagTerrain(MeshData mesh, BlockPos origin) {
-		SeamLayout layout = SeamClient.layout;
+	public static void tagTerrain(@Nullable SeamLayout layout, MeshData mesh, BlockPos origin) {
 		if (layout == null || !layout.inRegion(origin.getX(), origin.getZ())) {
 			return;
 		}
@@ -205,6 +246,10 @@ public final class FaceLightmaps {
 	/** Slot 0 is the lightmap of the camera; then for each face its own and the ones across +X, -X, +Z and -Z. */
 	private static int slot(int face, int part) {
 		return 1 + face * 5 + part;
+	}
+
+	private static int sunSlot(int step) {
+		return slot(FACES, 0) + step;
 	}
 
 	/** The face across the +X, -X, +Z or -Z edge of a face in its storage frame, or -1. */

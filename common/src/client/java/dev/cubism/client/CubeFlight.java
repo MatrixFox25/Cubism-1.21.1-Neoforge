@@ -13,10 +13,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -102,10 +104,10 @@ public final class CubeFlight {
 
 	private static void tickViewY(LocalPlayer player, boolean flies) {
 		SeamLayout layout = SeamLayout.of(player.level());
-		int face = layout == null ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
+		int face = region(layout, player);
 		double y = player.getY();
 		viewOffsetO = viewOffset;
-		if (face != viewFace && face >= 0 && viewFace >= 0) {
+		if (layout != null && face != viewFace && face >= 0 && viewFace >= 0) {
 			// The up of the old face is sideways in the new one. Kept as a height in the new face, a lag of half a block
 			// moved the view 4 to 7 degrees at the crossing.
 			int[] m = layout.motion(viewFace, face);
@@ -142,13 +144,19 @@ public final class CubeFlight {
 		viewFace = face;
 	}
 
+	/** The region of the cube that the player is in, and the space region in open space. Else -1. */
+	private static int region(@Nullable SeamLayout layout, LocalPlayer player) {
+		return layout != null ? SeamInteraction.regionFace(layout, player.getX(), player.getZ()) : OpenSpace.in(player.level()) ? SeamLayout.SPACE : -1;
+	}
+
 	/** Eases the frame in or out, then makes a crossing of a diagonal when the player flew past it. */
 	public static void tick(LocalPlayer player) {
 		weightO = weight;
 		wideWeightO = wideWeight;
 		lockWeightO = lockWeight;
 		SeamLayout tickLayout = SeamLayout.of(player.level());
-		boolean wide = tickLayout != null && player.getAbilities().flying && !player.isFallFlying() && !player.isPassenger();
+		boolean framed = tickLayout != null || OpenSpace.in(player.level());
+		boolean wide = framed && player.getAbilities().flying && !player.isFallFlying() && !player.isPassenger();
 		// The free frame hides the flight radius, so behind it the weight goes to its target at once. Eased after the
 		// free frame ended, it tilted the view for some ticks, and the look turned with that tilt.
 		wideWeight = free ? (wide ? 1.0F : 0.0F) : Mth.clamp(wideWeight + (wide ? 1.0F : -1.0F) / EASE_TICKS, 0.0F, 1.0F);
@@ -158,7 +166,7 @@ public final class CubeFlight {
 			lastLocked.set(lockedFrame(tickLayout, player));
 			hasLastLocked = true;
 		}
-		boolean flies = SeamLayout.of(player.level()) != null && SeamCrossing.flies(player);
+		boolean flies = framed && SeamCrossing.flies(player);
 		weight = Mth.clamp(weight + (flies ? 1.0F : -1.0F) / EASE_TICKS, 0.0F, 1.0F);
 		float startYRot = player.getYRot();
 		float startXRot = player.getXRot();
@@ -189,12 +197,15 @@ public final class CubeFlight {
 	private static final float GLIDE_ROLL_KEEP = 0.9F;
 
 	private static Vec3 lastPosition = Vec3.ZERO;
+	private static @Nullable ResourceKey<Level> lastLevel;
+	/** Whether {@link #freeFrame} already held in the tick before. */
+	private static boolean wasFree;
 	private static final double TELEPORT_DISTANCE = 8.0;
 
 	/** Whether the player is farther from where the last tick put it, carried over a face change, than a step can reach. */
-	private static boolean teleported(SeamLayout layout, int lastFace, int face, Vec3 position) {
+	private static boolean teleported(@Nullable SeamLayout layout, int lastFace, int face, Vec3 position) {
 		Vec3 last = lastPosition;
-		if (face != lastFace) {
+		if (layout != null && face != lastFace) {
 			int[] m = layout.motion(lastFace, face);
 			if (m[4] == -1 && lastFace != SeamLayout.SPACE && face != SeamLayout.SPACE) {
 				return true;
@@ -217,7 +228,7 @@ public final class CubeFlight {
 		glideRollO = glideRoll;
 		glideRoll *= GLIDE_ROLL_KEEP;
 		SeamLayout layout = SeamLayout.of(player.level());
-		int face = layout == null ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
+		int face = region(layout, player);
 		Quaternionf view = viewFrame(player, 1.0F);
 		Vector3f up = view.transform(new Vector3f(0.0F, 1.0F, 0.0F));
 		Vector3f last = new Vector3f(lastUp);
@@ -238,8 +249,12 @@ public final class CubeFlight {
 		// A world that was just joined or a teleport keeps no screen up from before: it would stay in the frame of the old
 		// place, tilted wrong, until the look changed.
 		Vec3 position = player.position();
-		boolean placed = lastFace < 0 || teleported(layout, lastFace, face, position);
+		boolean moved = lastLevel != player.level().dimension();
+		// The free frame has no place. Kept from another level, such as on the way from the space region to open space, it
+		// keeps the screen up too. Started again, a look close to its up would roll there.
+		boolean placed = lastFace < 0 || !(moved && free && wasFree) && (moved || teleported(layout, lastFace, face, position));
 		lastPosition = position;
+		lastLevel = player.level().dimension();
 		if (placed) {
 			screenUpState = ScreenUp.NONE;
 		}
@@ -502,7 +517,7 @@ public final class CubeFlight {
 		SeamLayout layout = SeamLayout.of(entity.level());
 		float t = Mth.lerp(partialTicks, weightO, weight);
 		if (layout == null || !(entity instanceof LocalPlayer) || t <= 0.0F) {
-			return new Quaternionf();
+			return layout == null && t > 0.0F ? new Quaternionf().slerp(openFrame(entity), t * t * (3.0F - 2.0F * t)) : new Quaternionf();
 		}
 		Vec3 center = entity.getPosition(partialTicks).add(0.0, entity.getBbHeight() / 2.0, 0.0);
 		return withLock(layout, entity, partialTicks, () -> frameAt(layout, center, t, radiusAt(layout, center, layout.gravity.turnRadius(), partialTicks), true, free));
@@ -584,16 +599,34 @@ public final class CubeFlight {
 		spaceFrame.premul(new Quaternionf().rotationTo(spaceFrame.transform(new Vector3f(0.0F, 1.0F, 0.0F)), up)).normalize();
 	}
 
+	/** The view frame of the local player in a level without a cube: the free frame in open space, else the frame of the level. */
+	private static Quaternionf openFrame(Entity entity) {
+		if (!(entity instanceof LocalPlayer) || !OpenSpace.in(entity.level())) {
+			return new Quaternionf();
+		}
+		// A player who came from a place with a pull gets the free frame in its next tick, and it starts from the last view.
+		return new Quaternionf(free ? freeFrame : lastView);
+	}
+
+	/** See {@link dev.cubism.gravity.Swimmer}. */
+	public static @Nullable Vec3 swimUp(LocalPlayer player) {
+		if (!free && !OpenSpace.in(player.level())) {
+			return null;
+		}
+		return turn(free ? freeFrame : lastView, new Vec3(0.0, 1.0, 0.0));
+	}
+
 	/**
-	 * Starts, keeps or ends {@link #freeFrame}. It holds in creative or spectator flight in the space region, and for
-	 * every player past the exosphere, where the pull fades out. It starts from the view frame of the last tick,
+	 * Starts, keeps or ends {@link #freeFrame}. It holds in creative or spectator flight in the space region, for every
+	 * player past the exosphere, where the pull fades out, and for every player in {@link OpenSpace}. It starts from the view frame of the last tick,
 	 * which leaves the screen as it was: past the pull, the view frame of this tick is the storage frame. When it ends,
 	 * the view frame of the pull holds at once and the camera eases to it, as at a crossing (see {@link #freeEnded}).
 	 */
 	private static void tickFreeFrame(LocalPlayer player, boolean flying, boolean held) {
 		SeamLayout layout = SeamLayout.of(player.level());
-		int region = layout == null || !layout.hasSpace() ? -1 : SeamInteraction.regionFace(layout, player.getX(), player.getZ());
-		if (freeRegion >= 0 && region >= 0 && region != freeRegion) {
+		int region = layout != null && !layout.hasSpace() ? -1 : region(layout, player);
+		wasFree = free;
+		if (layout != null && freeRegion >= 0 && region >= 0 && region != freeRegion) {
 			Quaternionf motion = SeamClient.motionRotation(layout.motion(freeRegion, region));
 			freeFrame.premul(motion);
 			lastView.premul(motion);
@@ -601,11 +634,11 @@ public final class CubeFlight {
 		freeRegion = region;
 		boolean holds = false;
 		if (region >= 0 && !held && !player.isFallFlying() && !player.isPassenger() && !BarrelRoll.rolling(player)) {
-			Vec3 p = layout.cubeOffset(region, player.getX(), player.getY(), player.getZ());
 			// A gap on the way back keeps the frame from starting and ending each tick at the exosphere. The space
 			// region has its own gap between the limits to leave and to come back.
 			double gap = free ? FREE_RETURN_GAP : 0.0;
-			holds = region == SeamLayout.SPACE && (flying || p.length() > layout.gravity.exosphereRadius() - gap);
+			holds = region == SeamLayout.SPACE && (flying || layout == null
+				|| layout.cubeOffset(region, player.getX(), player.getY(), player.getZ()).length() > layout.gravity.exosphereRadius() - gap);
 		}
 		if (!holds) {
 			if (free) {
@@ -692,8 +725,11 @@ public final class CubeFlight {
 	public static Quaternionf viewFrame(Entity entity, float partialTicks) {
 		SeamLayout layout = SeamLayout.of(entity.level());
 		// Under Steadfast the pull stays straight down in the face frame, so the view does too.
-		if (layout == null || entity instanceof LocalPlayer && BarrelRoll.rolling(entity)) {
+		if (entity instanceof LocalPlayer && BarrelRoll.rolling(entity)) {
 			return new Quaternionf();
+		}
+		if (layout == null) {
+			return openFrame(entity);
 		}
 		return withLock(layout, entity, partialTicks, () -> freeViewFrame(layout, entity, partialTicks));
 	}
@@ -809,8 +845,7 @@ public final class CubeFlight {
 	 * or upside down on the other sides of the cube. Flight already moves in the air frame.
 	 */
 	public static @Nullable Quaternionf spaceMoveFrame(LocalPlayer player) {
-		SeamLayout layout = SeamLayout.of(player.level());
-		if (inFrame || layout == null || SeamInteraction.regionFace(layout, player.getX(), player.getZ()) != SeamLayout.SPACE) {
+		if (inFrame || region(SeamLayout.of(player.level()), player) != SeamLayout.SPACE) {
 			return null;
 		}
 		Quaternionf frame = viewFrame(player, 1.0F);

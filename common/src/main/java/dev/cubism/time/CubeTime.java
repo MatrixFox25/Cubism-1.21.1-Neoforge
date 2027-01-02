@@ -34,6 +34,8 @@ public final class CubeTime {
 	 * twilight all day. Same in the air.fsh shader, CubeShaderPatch and CubeSky.
 	 */
 	private static final double CORNER_REACH = 0.5;
+	/** Over this many blocks above the top of the stratosphere, the light goes from that of the local time to full sunlight. */
+	private static final double SUNLIGHT_SPAN = 256.0;
 	/** Local times closer than this share one sky darkening value per tick. */
 	private static final int DARKEN_STEP = 20;
 
@@ -95,6 +97,17 @@ public final class CubeTime {
 			ey = 1.0;
 		}
 		return new double[] {ex, ey, ez};
+	}
+
+	/**
+	 * How far a position is out in the sunlight, which has no night and no weather: 0 up to the top of the stratosphere, so
+	 * everything that can be built has the light of the local time, and 1 well above it.
+	 */
+	public static float sunlight(SeamLayout layout, double x, double y, double z) {
+		double[] e = surfaceNormal(layout, x, y, z);
+		double height = Math.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]) - Math.min(EDGE_BLEND, layout.radius);
+		double above = height - (layout.stratosphereTop() - layout.radius);
+		return (float) Mth.smoothstep(Mth.clamp(above / SUNLIGHT_SPAN, 0.0, 1.0));
 	}
 
 	private static double beyond(double value, double limit) {
@@ -174,6 +187,7 @@ public final class CubeTime {
 		SeamLayout layout = state == null ? null : SeamLayout.of(level);
 		if (layout != null) {
 			state.offset = offsetTicks(layout, clockTicks(level), pos.x, pos.y, pos.z);
+			state.sunlight = sunlight(layout, pos.x, pos.y, pos.z);
 		}
 	}
 
@@ -226,6 +240,8 @@ public final class CubeTime {
 		private final Level level;
 		/** Added to the clock where vanilla asks for the time of day. On the server it is zero outside {@link #at}, on the client it is the one of the view. */
 		private int offset;
+		/** How far the view of the client is out in the sunlight. */
+		private float sunlight;
 		private final Int2IntOpenHashMap darkenByOffset = new Int2IntOpenHashMap();
 		private long darkenTick = Long.MIN_VALUE;
 		/** When set, the time of day is this local time. Set only inside {@link #sampleAt}. */
@@ -238,6 +254,21 @@ public final class CubeTime {
 
 		public int offset() {
 			return this.offset;
+		}
+
+		public float sunlight() {
+			return this.sunlight;
+		}
+
+		/** Runs an action as if the view were this far out in the sunlight. */
+		public void withSunlight(float share, Runnable action) {
+			float previous = this.sunlight;
+			this.sunlight = share;
+			try {
+				action.run();
+			} finally {
+				this.sunlight = previous;
+			}
 		}
 
 		/** Reads colors and light as they are at one local time of day. */

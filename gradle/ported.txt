@@ -233,6 +233,8 @@ dev/cubism/client/debug/LoadTraceClient.java
 dev/cubism/client/platform/ClientPlatform.java
 dev/cubism/client/render/PlanetView.java
 dev/cubism/client/render/SpaceView.java
+dev/cubism/client/OpenSpace.java
+dev/cubism/gravity/Swimmer.java
 dev/cubism/client/mixin/player/AvatarRendererMixin.java
 dev/cubism/client/mixin/player/CameraMixin.java
 dev/cubism/client/mixin/player/ClientAvatarStateMixin.java
@@ -315,6 +317,8 @@ dev/cubism/client/mixin/render/LivingEntityRendererMixin.java
 dev/cubism/client/mixin/render/RenderSectionRegionMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionDistanceMixin.java
 dev/cubism/neoforge/clientmixin/RenderSectionMixin.java
+dev/cubism/neoforge/clientmixin/SectionRenderDispatcherAccessor.java
+dev/cubism/client/render/MeshRegion.java
 dev/cubism/neoforge/clientmixin/QuadLighterMixin.java
 dev/cubism/neoforge/clienttest/EdgeDriver.java
 dev/cubism/neoforge/clienttest/CompatDriver.java

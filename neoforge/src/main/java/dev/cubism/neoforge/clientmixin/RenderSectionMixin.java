@@ -2,12 +2,12 @@ package dev.cubism.neoforge.clientmixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import dev.cubism.client.SeamClient;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SeamInteraction;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,12 +24,11 @@ public abstract class RenderSectionMixin {
 
 	@WrapOperation(method = "createVertexSorting", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;getCameraPosition()Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 cubism$sortInFace(SectionRenderDispatcher dispatcher, Operation<Vec3> original) {
-		return this.cubism$inFace(original.call(dispatcher));
+		return this.cubism$inFace(SeamLayout.of(((SectionRenderDispatcherAccessor) dispatcher).cubism$level()), original.call(dispatcher));
 	}
 
 	@Unique
-	private Vec3 cubism$inFace(Vec3 camera) {
-		SeamLayout layout = SeamClient.layout;
+	private Vec3 cubism$inFace(@Nullable SeamLayout layout, Vec3 camera) {
 		return layout == null ? camera : SeamInteraction.intoRegionOf(layout, camera, this.origin.getX() + 8, this.origin.getZ() + 8);
 	}
 }

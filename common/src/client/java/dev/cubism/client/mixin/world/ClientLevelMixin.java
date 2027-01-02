@@ -5,10 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.cubism.client.CrossingCarts;
-import dev.cubism.client.SeamClient;
 import dev.cubism.client.render.CubeSky;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.time.CubeTime;
+import dev.cubism.time.CubeTimeLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,9 +37,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientLevelMixin {
 	@Unique private final int[] cubism$owner = new int[3];
 
+	/** With Immersive Portals the client ticks more levels than the one it plays in. */
+	@Unique
+	private @Nullable SeamLayout cubism$layout() {
+		return SeamLayout.of((ClientLevel) (Object) this);
+	}
+
+	/** The local player, if it is in this level. */
+	@Unique
+	private @Nullable Entity cubism$player() {
+		Entity player = Minecraft.getInstance().player;
+		return player != null && player.level() == (Object) this ? player : null;
+	}
+
+	/** Out of the air it is always day: the lightmap has the brightness of noon there, without the weather of the ground. */
+	@ModifyReturnValue(method = "getSkyDarken", at = @At("RETURN"))
+	private float cubism$sunlight(float brightness) {
+		CubeTime.State time = ((CubeTimeLevel) this).cubism$cubeTime();
+		return time == null ? brightness : Mth.lerp(time.sunlight(), brightness, 1.0F);
+	}
+
 	@WrapOperation(method = "doAnimateTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos$MutableBlockPos;set(III)Lnet/minecraft/core/BlockPos$MutableBlockPos;"))
 	private BlockPos.MutableBlockPos cubism$animateAcrossSeam(BlockPos.MutableBlockPos pos, int x, int y, int z, Operation<BlockPos.MutableBlockPos> original) {
-		SeamLayout layout = SeamClient.layout;
+		SeamLayout layout = this.cubism$layout();
 		int[] owner = this.cubism$owner;
 		if (layout != null && layout.inRegion(x, z) && !layout.insideWedge(x, y, z) && layout.ownerStorage(x, y, z, owner)) {
 			return original.call(pos, owner[0], owner[1], owner[2]);
@@ -59,8 +81,8 @@ public abstract class ClientLevelMixin {
 	 */
 	@Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
 	private void cubism$holdUnsimulatedProjectile(Entity entity, CallbackInfo ci) {
-		SeamLayout layout = SeamClient.layout;
-		Entity player = Minecraft.getInstance().player;
+		SeamLayout layout = this.cubism$layout();
+		Entity player = this.cubism$player();
 		if (layout == null || player == null || !(entity instanceof Projectile)) {
 			return;
 		}
@@ -86,8 +108,8 @@ public abstract class ClientLevelMixin {
 	/** An entity that dies on another face is in range where it shows, not where it is stored, so it falls over and turns red. */
 	@ModifyReturnValue(method = "shouldTickDeath", at = @At("RETURN"))
 	private boolean cubism$deathAcrossSeam(boolean inRange, @Local(argsOnly = true) Entity entity) {
-		SeamLayout layout = SeamClient.layout;
-		Entity player = Minecraft.getInstance().player;
+		SeamLayout layout = this.cubism$layout();
+		Entity player = this.cubism$player();
 		if (inRange || layout == null || player == null) {
 			return inRange;
 		}

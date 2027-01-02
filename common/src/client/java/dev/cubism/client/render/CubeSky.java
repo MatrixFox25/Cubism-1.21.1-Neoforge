@@ -100,6 +100,7 @@ public final class CubeSky {
 	private static final Vector3f LAST_CUBE_CAMERA = new Vector3f();
 	private static final Vector2f PLANE_SCROLL = new Vector2f();
 	private static final Vector3f VIEW_UP = new Vector3f(0.0F, 1.0F, 0.0F);
+	private static boolean innerView;
 	private static boolean cubeLevel;
 	private static float core;
 	/** The sky color of the full day at the camera, the brightest of the day. */
@@ -248,6 +249,9 @@ public final class CubeSky {
 		CUBE_FROM_FEET.set(FRAME);
 		// The step of the camera, in the frame turned so that the up of the view is y. That frame turns smoothly over an
 		// edge, while the frame of the camera face turns at once at a crossing. A jump of a teleport does not count.
+		if (innerView) {
+			return;
+		}
 		Vector3f step = cube.sub(LAST_CUBE_CAMERA, new Vector3f());
 		if (step.lengthSquared() < 16.0F * 16.0F) {
 			FRAME.get3x3(new Matrix3f()).transpose().transform(step);
@@ -283,9 +287,17 @@ public final class CubeSky {
 	public static void setFlatScroll(Vec3 camera) {
 		cubeLevel = false;
 		VIEW_UP.set(0.0F, 1.0F, 0.0F);
+		if (innerView) {
+			return;
+		}
 		PLANE_SCROLL.set((float) camera.x, (float) camera.z);
 		// The next cube level starts from a jump, which does not count.
 		LAST_CUBE_CAMERA.set(Float.MAX_VALUE);
+	}
+
+	/** While a view inside of another one is drawn, such as through a portal, the plane does not scroll. */
+	public static void setInnerView(boolean inner) {
+		innerView = inner;
 	}
 
 	/** Takes a position relative to the camera in the face frame of the camera to cube coordinates about the center. */
@@ -494,8 +506,7 @@ public final class CubeSky {
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableCull();
 		RenderSystem.disableBlend();
-		RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-		RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+		drawBlack(turn, projection);
 		RenderSystem.enableBlend();
 
 		Matrix4f celestialTurn = new Matrix4f(turn).mul(new Matrix4f(sky));
@@ -663,7 +674,38 @@ public final class CubeSky {
 		RenderSystem.colorMask(true, true, true, true);
 		drawPlanet(mesh, turn, projection);
 		VertexBuffer.unbind();
-		RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+		emptyDepth(turn, projection);
+	}
+
+	/** Black over the whole view. A clear does not keep to the opening of a portal, and blacked out the world around it. */
+	private static void drawBlack(Matrix4f turn, Matrix4f projection) {
+		if (box == null) {
+			box = buildBox();
+		}
+		float fogStart = RenderSystem.getShaderFogStart();
+		FogRenderer.setupNoFog();
+		RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
+		box.bind();
+		box.drawWithShader(turn, projection, GameRenderer.getPositionShader());
+		VertexBuffer.unbind();
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.setShaderFogStart(fogStart);
+	}
+
+	/** Puts the depth of the whole view back to the farthest, drawn for the same reason as {@link #drawBlack}. */
+	private static void emptyDepth(Matrix4f turn, Matrix4f projection) {
+		if (SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+			RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+			return;
+		}
+		RenderSystem.disableCull();
+		RenderSystem.colorMask(false, false, false, false);
+		RenderSystem.depthFunc(GL11.GL_ALWAYS);
+		GL11.glDepthRange(1.0, 1.0);
+		drawBlack(turn, projection);
+		GL11.glDepthRange(0.0, 1.0);
+		RenderSystem.depthFunc(GL11.GL_LEQUAL);
+		RenderSystem.colorMask(true, true, true, true);
 	}
 
 	private static void drawPlanet(VertexBuffer mesh, Matrix4f turn, Matrix4f projection) {

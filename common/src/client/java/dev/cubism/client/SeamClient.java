@@ -19,7 +19,10 @@ public final class SeamClient {
 	public static final boolean VOXY = dev.cubism.platform.Platform.INSTANCE.isModLoaded("voxy");
 	public static final boolean ENTITY_CULLING = dev.cubism.platform.Platform.INSTANCE.isModLoaded("entityculling");
 	public static final boolean MORE_CULLING = dev.cubism.platform.Platform.INSTANCE.isModLoaded("moreculling");
-	/** The seam layout of the level the client plays in, or null when the level has no seams. */
+	/**
+	 * The seam layout of the level the client plays in, or null when the level has no seams. While a view of another level
+	 * is drawn, such as through a portal of Immersive Portals, it is the one of that level (see {@code SkyRendererMixin}).
+	 */
 	public static volatile @Nullable SeamLayout layout;
 	/** The shape of the cube that the server last sent, or null for no cube. A Flashback snapshot writes it again. */
 	public static volatile dev.cubism.network.CubeNetworking.@Nullable SeamPayload seam;

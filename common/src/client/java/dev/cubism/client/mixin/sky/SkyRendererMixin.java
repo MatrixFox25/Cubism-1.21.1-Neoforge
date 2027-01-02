@@ -66,13 +66,39 @@ public abstract class SkyRendererMixin {
 	@Unique
 	private @Nullable Matrix4f cubism$packView;
 
-	/** Before the fog, which takes its color from the time of the camera. */
-	@Inject(method = "renderLevel", at = @At("HEAD"))
-	private void cubism$extractSky(
-		DeltaTracker tracker, boolean outline, Camera camera, GameRenderer renderer, LightTexture lightTexture, Matrix4f view, Matrix4f projection, CallbackInfo ci
+	/** Sets the state of the view that is drawn right now, or null between frames. */
+	@Unique
+	private static @Nullable Runnable cubism$drawnView;
+
+	/**
+	 * The layout and the state of the sky are those of one view. Immersive Portals draws the view through a portal inside of
+	 * the frame, and that one can show another level, so the view around it gets its state back after that. This goes before
+	 * the fog, which takes its color from the time of the camera.
+	 */
+	@WrapMethod(method = "renderLevel")
+	private void cubism$ownState(
+		DeltaTracker tracker, boolean outline, Camera camera, GameRenderer renderer, LightTexture lightTexture, Matrix4f view, Matrix4f projection, Operation<Void> original
 	) {
+		Runnable outer = cubism$drawnView;
+		cubism$drawnView = () -> this.cubism$extractSky(tracker, camera);
+		CubeSky.setInnerView(outer != null);
+		cubism$drawnView.run();
+		try {
+			original.call(tracker, outline, camera, renderer, lightTexture, view, projection);
+		} finally {
+			cubism$drawnView = outer;
+			if (outer != null) {
+				outer.run();
+			}
+			CubeSky.setInnerView(false);
+		}
+	}
+
+	@Unique
+	private void cubism$extractSky(DeltaTracker tracker, Camera camera) {
 		ClientLevel level = this.level;
 		SeamLayout layout = level == null ? null : SeamLayout.of(level);
+		SeamClient.layout = layout;
 		CubeSky.setCelestial(null);
 		Entity body = camera.getEntity();
 		Vec3 position = camera.getPosition();
@@ -83,7 +109,8 @@ public abstract class SkyRendererMixin {
 			return;
 		}
 		float partialTicks = tracker.getGameTimeDeltaPartialTick(true);
-		Vec3 focus = body == null ? position : CubeFlight.timeFocus(body, partialTicks);
+		// In a view of another level the player is not near the camera.
+		Vec3 focus = body == null || body.level() != level ? position : CubeFlight.timeFocus(body, partialTicks);
 		CubeSky.setSurfaceUp(layout, focus);
 		CubeSky.setCubeFrame(layout, position, new Vector3f(0.0F, 1.0F, 0.0F).rotate(CubeFlight.viewFrame(body, partialTicks)));
 		CubeTime.setView(level, focus);
