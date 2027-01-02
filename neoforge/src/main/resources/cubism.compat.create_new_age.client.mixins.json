@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.create_new_age.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ElectricalConnectorRendererMixin",
+		"WireMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

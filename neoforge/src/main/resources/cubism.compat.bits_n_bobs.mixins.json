@@ -1,0 +1,22 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.bits_n_bobs.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ChainCoordinateSpaceMixin",
+		"ChainDriveShapeHelperMixin",
+		"ChainPacketMixin",
+		"CogwheelChainAttachmentHelperMixin",
+		"CogwheelChainAttachmentMixin",
+		"CogwheelChainBehaviourMixin",
+		"CogwheelChainMixin",
+		"CogwheelChainWorldMixin",
+		"PartialEditCogwheelChainPacketMixin",
+		"PlacingCogwheelChainMixin",
+		"RotationPropagatorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

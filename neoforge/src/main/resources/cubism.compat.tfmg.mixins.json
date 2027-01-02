@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.tfmg.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"SpoolItemMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -11,8 +11,11 @@ import dev.cubism.neoforge.compat.create.EdgeChain;
 import dev.cubism.seam.SeamInteraction;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,10 +38,17 @@ public abstract class ChainConveyorBlockEntityMixin {
 		return (BlockEntity) (Object) this;
 	}
 
+	/** Vertical Chain Conveyors gives these blocks a facing. A wheel that does not lie flat is for the mixins of that mod. */
+	@Unique
+	private static boolean cubism$flat(BlockState state) {
+		return state.getOptionalValue(BlockStateProperties.FACING).orElse(Direction.DOWN) == Direction.DOWN;
+	}
+
 	@WrapMethod(method = "calculateConnectionStats")
 	private void cubism$statsOverEdge(BlockPos connection, Operation<Void> original) {
 		BlockEntity self = this.cubism$self();
-		if (EdgeChain.over(self.getLevel(), self.getBlockPos(), connection)) {
+		if (EdgeChain.over(self.getLevel(), self.getBlockPos(), connection) && cubism$flat(self.getBlockState())
+			&& cubism$flat(self.getLevel().getBlockState(self.getBlockPos().offset(connection)))) {
 			boolean back = ((ChainConveyorBlockEntity) self).getSpeed() < 0.0F;
 			this.connectionStats.put(connection, EdgeChain.stats(self.getLevel(), self.getBlockPos(), connection, back));
 		} else {

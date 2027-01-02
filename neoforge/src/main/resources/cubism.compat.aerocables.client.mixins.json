@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.aerocables.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CableRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

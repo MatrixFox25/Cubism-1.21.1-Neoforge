@@ -1,0 +1,23 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.create_hypertube.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"HypertubeBlockMixin",
+		"IConnectionMixin",
+		"ITubeConnectionEntityMixin",
+		"ITubeConnectionMixin",
+		"RayCastUtilsMixin",
+		"TravelManagerMixin",
+		"TravelPathDataMixin",
+		"TravelPathMoverMixin",
+		"TubeBlockMixin",
+		"TubeFillerMixin",
+		"TubePlacementMixin",
+		"TubeUtilsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

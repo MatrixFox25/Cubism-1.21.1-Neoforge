@@ -45,6 +45,10 @@ public final class ClientDriver {
 	private static final boolean MACHINES = Boolean.getBoolean("cubism.clienttest.machines");
 	/** With {@code -Dcubism.clienttest.links=true}: only the scenes of {@link LinkDriver}, which need Create. */
 	private static final boolean LINKS = Boolean.getBoolean("cubism.clienttest.links");
+	/** With {@code -Dcubism.clienttest.wires=true}: only the scenes of {@link WireDriver}, which need Create: Power Grid. */
+	private static final boolean WIRES = Boolean.getBoolean("cubism.clienttest.wires");
+	/** With {@code -Dcubism.clienttest.addons=true}: only the scenes of {@link AddonDriver}, for each loaded add-on of Create. */
+	private static final boolean ADDONS = Boolean.getBoolean("cubism.clienttest.addons");
 
 	/** With {@code -Dcubism.clienttest.crossing=true}: only {@link CrossDriver}, which measures what a crossing costs. */
 	private static final boolean CROSSING = Boolean.getBoolean("cubism.clienttest.crossing");
@@ -157,6 +161,14 @@ public final class ClientDriver {
 		}
 		if (LINKS) {
 			LinkDriver.tick(minecraft);
+			return;
+		}
+		if (WIRES) {
+			WireDriver.tick(minecraft);
+			return;
+		}
+		if (ADDONS) {
+			AddonDriver.tick(minecraft);
 			return;
 		}
 		SeamLayout layout = SeamLayout.of(minecraft.level);

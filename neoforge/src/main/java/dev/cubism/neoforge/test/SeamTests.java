@@ -92,6 +92,11 @@ public final class SeamTests {
 
 	/** Loads the chunks on both sides of the edge, clears the space, and then runs the test. */
 	static void onEdge(GameTestHelper helper, int z, java.util.function.Consumer<Edge> test) {
+		onEdge(helper, Y, z, test);
+	}
+
+	/** At another height the edge is elsewhere, so the tests of more mods have room there. */
+	static void onEdge(GameTestHelper helper, int y, int z, java.util.function.Consumer<Edge> test) {
 		ServerLevel level = helper.getLevel();
 		SeamLayout layout = SeamLayout.of(level);
 		helper.assertTrue(layout != null, "the test world is not a cube");
@@ -99,16 +104,16 @@ public final class SeamTests {
 		while (SeamLayout.FACES[up] != Direction.UP) {
 			up++;
 		}
-		int last = layout.offsetX(up) + (Y - layout.centerY);
-		Edge edge = new Edge(level, layout, last, Y, z);
+		int last = layout.offsetX(up) + (y - layout.centerY);
+		Edge edge = new Edge(level, layout, last, y, z);
 		helper.assertTrue(!edge.real(edge.at(0, 0)).equals(edge.at(1, 0)) && edge.real(edge.at(0, 0)).equals(edge.at(0, 0))
 			&& !edge.real(edge.at(1, -1)).equals(edge.at(1, -1)), "the edge is not where the test expects it");
 		List<BlockPos> used = new ArrayList<>();
 		for (int i = -8; i <= 8; i++) {
 			for (int k = -2; k <= 2; k++) {
-				used.add(new BlockPos(last + i, Y, z + k));
-				used.add(edge.real(new BlockPos(last + i, Y - 3, z + k)));
-				used.add(edge.real(new BlockPos(last + i, Y + 3, z + k)));
+				used.add(new BlockPos(last + i, y, z + k));
+				used.add(edge.real(new BlockPos(last + i, y - 3, z + k)));
+				used.add(edge.real(new BlockPos(last + i, y + 3, z + k)));
 			}
 		}
 		whenTicking(helper, used, () -> test.accept(edge));
@@ -118,7 +123,7 @@ public final class SeamTests {
 	 * Forces the chunks of the positions and runs the task once they all tick. The test server does not wait between
 	 * ticks, so a fixed number of ticks says nothing about how far the generation of the cube got.
 	 */
-	private static void whenTicking(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
+	static void whenTicking(GameTestHelper helper, List<BlockPos> positions, Runnable task) {
 		ServerLevel level = helper.getLevel();
 		for (BlockPos pos : positions) {
 			level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);

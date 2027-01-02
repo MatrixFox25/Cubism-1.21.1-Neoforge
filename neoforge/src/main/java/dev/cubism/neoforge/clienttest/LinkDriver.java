@@ -55,7 +55,7 @@ final class LinkDriver {
 	}
 
 	/** Near the edge the camera stands along the leaning up of the view, which moves it off the eye of vanilla. */
-	private static void aim(Minecraft minecraft, LocalPlayer player, Vec3 target) {
+	static void aim(Minecraft minecraft, LocalPlayer player, Vec3 target) {
 		Vec3 way = SeamInteraction.intoRegionOf(SeamLayout.of(minecraft.level), target, player.getX(), player.getZ())
 			.subtract(CubeFlight.eyePosition(player, 1.0F, player.getEyePosition()));
 		player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));

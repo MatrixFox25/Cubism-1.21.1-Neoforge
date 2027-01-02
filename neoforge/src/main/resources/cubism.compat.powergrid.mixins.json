@@ -1,0 +1,26 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.powergrid.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"BaseWireEntityMixin",
+		"BlockTraceMixin",
+		"BlockTraceStateMixin",
+		"BlockWireEntityMixin",
+		"CommonHooksMixin",
+		"CordItemMixin",
+		"CordLengthMixin",
+		"HangingWireEntityMixin",
+		"SableUtilsMixin",
+		"SplitCordEndpointMixin",
+		"StringLightCordEntityMixin",
+		"WireEndsMixin",
+		"WireEntityMixin",
+		"WireItemMixin",
+		"WirePickMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.electroenergetics.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ChunkCuboidEntryMixin",
+		"CollectorMixin",
+		"InfrastructureSavedDataMixin",
+		"MovingCollectorMixin",
+		"MovingPantographMixin",
+		"PantographBlockEntityMixin",
+		"RequestVoltageDataPacketMixin",
+		"WireAttachmentRoomMixin",
+		"WireElectrocutionModuleMixin",
+		"WireEndsMixin",
+		"WireInteractionBehaviourMixin",
+		"WireSimulationStateMixin",
+		"WireSpoolItemMixin",
+		"WireSyncMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

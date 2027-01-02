@@ -42,7 +42,17 @@ import org.joml.Vector3dc;
  * through the void between the regions.
  */
 public final class ShipCrossing {
+	/** The guides that other mods hold ships with. */
+	public static final List<Guide> GUIDES = new ArrayList<>();
+
 	private ShipCrossing() {}
+
+	/** A tie to the world that its mod makes again in the new region, such as that of a cart to its track. */
+	public interface Guide {
+		boolean holds(ServerSubLevel ship);
+
+		void release(ServerSubLevel ship);
+	}
 
 	public static void tick(ServerSubLevelContainer container, SubLevelPhysicsSystem physics) {
 		ServerLevel level = container.getLevel();
@@ -103,7 +113,7 @@ public final class ShipCrossing {
 					continue;
 				}
 				PhysicsPipelineBody other = link.a() == next ? link.b() : link.a();
-				if (other == null) {
+				if (other == null && GUIDES.stream().noneMatch(guide -> guide.holds(next))) {
 					return null;
 				}
 				if (other instanceof ServerSubLevel tied) {
@@ -150,6 +160,7 @@ public final class ShipCrossing {
 		}
 		PhysicsPipeline pipeline = physics.getPipeline();
 		for (ServerSubLevel ship : group) {
+			GUIDES.forEach(guide -> guide.release(ship));
 			moveShip(pipeline, m, ship);
 		}
 		moveRopes(physics, m, group);

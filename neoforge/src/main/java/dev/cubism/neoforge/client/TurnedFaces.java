@@ -26,6 +26,7 @@ import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.client.compat.moreculling.MoreCullingLink;
 import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
+import dev.cubism.neoforge.client.compat.pantographsandwires.WireSections;
 import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
 import dev.cubism.neoforge.clientmixin.ViewAreaInvoker;
 import dev.cubism.cube.SeamLayout;
@@ -91,6 +92,9 @@ public final class TurnedFaces {
 
 	/** Translucent sections that may sort again in one frame, as in vanilla. */
 	private static final int SORTS = 15;
+
+	/** The wires of this mod are a part of the sections, also of those without blocks. */
+	private static final boolean WIRES = Platform.INSTANCE.isModLoaded("pantographsandwires");
 
 	private static final Long2ObjectMap<SectionRenderDispatcher.RenderSection> SECTIONS = new Long2ObjectOpenHashMap<>();
 	private static final LongSet DIRTY = new LongOpenHashSet();
@@ -192,8 +196,8 @@ public final class TurnedFaces {
 					continue;
 				}
 				for (int i = 0; i < chunk.getSections().length; i++) {
-					if (!chunk.getSections()[i].hasOnlyAir()) {
-						int y = level.getSectionYFromSectionIndex(i);
+					int y = level.getSectionYFromSectionIndex(i);
+					if (!chunk.getSections()[i].hasOnlyAir() || WIRES && WireSections.has(level, pos.x, y, pos.z)) {
 						if (other == home && !crossing && !pastVanilla(camera, y << 4)) {
 							continue;
 						}
@@ -488,7 +492,7 @@ public final class TurnedFaces {
 				continue;
 			}
 			Vec3 moved = SeamInteraction.move(m, entity.getPosition(partial));
-			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0))) {
+			if (!event.getFrustum().isVisible(new AABB(moved, moved).inflate(4.0).minmax(shownBox(entity.getBoundingBoxForCulling(), m)))) {
 				continue;
 			}
 			if (SeamClient.ENTITY_CULLING) {
@@ -534,13 +538,18 @@ public final class TurnedFaces {
 		pose.last().normal().rotate(rotation.conjugate(new Quaternionf())).rotateLocal(SeamClient.lightFrame);
 	}
 
+	/** The wires of a block entity reach far from it, and a wire that is an entity is long. */
+	private static AABB shownBox(AABB box, int[] m) {
+		return box.isInfinite() ? box : new AABB(SeamInteraction.move(m, box.getMinPosition()), SeamInteraction.move(m, box.getMaxPosition()));
+	}
+
 	private static <T extends BlockEntity> void drawBlockEntity(RenderLevelStageEvent event, int[] m, T blockEntity, float partial,
 			PoseStack pose, MultiBufferSource buffers) {
 		var renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(blockEntity);
 		BlockPos pos = blockEntity.getBlockPos();
 		Vec3 corner = SeamInteraction.move(m, Vec3.atLowerCornerOf(pos));
 		if (renderer == null || !blockEntity.getType().isValid(blockEntity.getBlockState())
-			|| !event.getFrustum().isVisible(new AABB(corner, corner).inflate(2.0))) {
+			|| !event.getFrustum().isVisible(shownBox(renderer.getRenderBoundingBox(blockEntity), m).minmax(new AABB(corner, corner).inflate(2.0)))) {
 			return;
 		}
 		Vec3 camera = event.getCamera().getPosition();
