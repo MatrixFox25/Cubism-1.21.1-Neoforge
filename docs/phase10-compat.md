@@ -686,6 +686,8 @@ position into another region, dropped every chunk, sent the chunks of the next f
   support for Sodium, go by the level of each section.
 - The sky was put on black with a clear, which does not keep to the opening of a portal and blacked out the world around it. It
   draws the black now.
+- The mod draws the body of the player through a portal, but not when the camera is in it, and it went by the eye of vanilla for
+  that. On the side of a cube the screen showed the inside of the own head for a frame at a crossing.
 - While a world was joined, the mod logged thousands of lines "Null RenderChunk", as Cubism asked its view area for sections
   before the first frame.
 - The mod replaces the methods that send sounds and entities to the players in range, and Cubism failed to start a world on

@@ -7,7 +7,8 @@
 		"ImmPtlChunkTrackingMixin"
 	],
 	"client": [
-		"ImmPtlClientChunkMapMixin"
+		"ImmPtlClientChunkMapMixin",
+		"OwnBodyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
