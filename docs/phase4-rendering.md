@@ -58,6 +58,14 @@ it can then draw the planet and its air in place of Cubism, so that both sides o
 frame how much of its view shows, by the height of the camera. At 0 nothing changes, and there is no view without such a mod.
 The stars and the sun stay those of Cubism. With a shader pack the view is not used.
 
+## Sunlight over the air
+
+Up to the top of the stratosphere the light goes by the local time below, so a tower and a player on it look alike. From there
+it goes to full sunlight over 256 blocks: no night and no weather. Without that, a player high over the night side was dark with
+nothing between them and the sun. `CubeTime.sunlight` gives the share. The stacked lightmap has 17 more maps for it, as each
+entity, block entity and particle has its own height. The shadow of the planet is left out. A ship of Sable takes the light of
+the camera, as before. With a shader pack only the one lightmap is used, and it goes by the height of the camera.
+
 ## Open space of another mod
 
 `OpenSpace.setLevels` takes a rule of an add-on that says which levels are open space. There is no cube in them, but a player

@@ -207,6 +207,31 @@ public final class CommandTests {
 		helper.succeed();
 	}
 
+	/** Whatever can be built on a face has the light of its local time, and far over it the sun always shines. */
+	@GameTest(template = "empty")
+	public static void sunlightOverTheAir(GameTestHelper helper) {
+		SeamLayout layout = SeamLayout.of(helper.getLevel());
+		double top = layout.centerY + layout.stratosphereTop();
+		for (Direction direction : Direction.values()) {
+			int face = face(direction);
+			double x = layout.offsetX(face) + 0.5;
+			for (double y = layout.centerY + layout.radius; y < top; y += 16.0) {
+				float share = CubeTime.sunlight(layout, x, y, 0.5);
+				helper.assertTrue(share == 0.0F, "on " + direction + " at " + y + " the light is " + share + " sunlight");
+			}
+			float last = 0.0F;
+			for (double out = layout.stratosphereTop(); out < layout.stratosphereTop() + 400.0; out += 4.0) {
+				Vec3 at = new Vec3(SeamLayout.SPACE_X + 0.5, layout.centerY, 0.5)
+					.add(new Vec3(direction.getStepX(), direction.getStepY(), direction.getStepZ()).scale(out));
+				float share = CubeTime.sunlight(layout, at.x, at.y, at.z);
+				helper.assertTrue(share >= last && share - last < 0.03F, "over " + direction + " at " + out + " the sunlight goes from " + last + " to " + share);
+				last = share;
+			}
+			helper.assertTrue(last == 1.0F, "over " + direction + " there is only " + last + " sunlight far out");
+		}
+		helper.succeed();
+	}
+
 	/** The setting is off in the test world, so a merchant adds only the heavy upgrade, and the loot tables read. */
 	@GameTest(template = "empty")
 	public static void tradesAndLoot(GameTestHelper helper) {
