@@ -218,6 +218,12 @@ config = "cubism.compat.ropeways.mixins.json"
 config = "cubism.compat.ropeways.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.simulatedcoasters.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.simulatedcoasters.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

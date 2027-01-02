@@ -618,6 +618,10 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   are on (`CubeRope`). A cabin hangs toward the face that its rope goes over, so it swings about its grip by a quarter turn when
   it comes over an edge, and who sits in it turns with it. Two bullwheels that lie flat on two faces can share a rope, with a
   sheave at the edge. Printers and observers find a rope on either face.
+- **Coasters Simulated 0.1.6 with Sable**: each anchor keeps its tracks in the frame of its own face, with the other
+  anchor where it shows past the edge (`EdgeCoasters`, `ShownAnchor`). The carts find their way in a network of all tracks, and
+  this has the tracks near an edge in the frames of both faces. A cart is a ship, tied to the place of the track where it is.
+  At the edge this tie is let go for the step in which the cart, or all of a train, moves to the next region (`ShipCrossing`).
 
 ### Checked
 
@@ -640,16 +644,20 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   - Ropeways: a loop around a flat bullwheel on each face, its cost, its length, the speed of the other wheel, saving and loading,
     and breaking a sheave. A cabin with a pig goes over the edge, around the other wheel and back, without a jump and with its
     front ahead. A cable observer on the next face sees a cabin.
+  - Coasters Simulated: three tracks, of which one goes over the edge. Both of its ends have the same curve, which stays outside
+    of the cube. It is still there after saving and loading, and breaking an anchor takes it away. A cart, and a train of three,
+    roll over the edge to the last anchor, stay on the track and keep their top up.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
 - The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
-  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs and Ropeways each alone with Create. With More Conveyor
-  `everyMixinApplies` fails, as it does without this work, because the mod loads a class of the client on a server. With Bits
-  'n' Bobs it fails because of a mixin of Azimuth, for the same reason.
+  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs and Ropeways each alone with Create. Coasters Simulated
+  with Sable, and with Aeronautics too. `everyMixinApplies` fails with Sable, as it does without this work. It does so with
+  More Conveyor too, because that mod loads a class of the client on a server. With Bits 'n' Bobs it fails because of a mixin
+  of Azimuth, for the same reason.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
-- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits
-  'n' Bobs, and a cabin of Ropeways, from the first person and with the camera behind it.
+- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits 'n'
+  Bobs, a cabin of Ropeways and a cart of Coasters Simulated, from the first person and with the camera behind it.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
@@ -659,6 +667,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Phypertube
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pbitsnbobs -Pazimuth -Pstruts
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Propeways
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Pcoasters
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
@@ -668,6 +677,8 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   mod do not join over an edge.
 - Hypertubes: the camera behind the rider swings around as the rider comes to the next face.
 - Ropeways: a curve of sheaves lies flat, so it cannot go over an edge, and a girder cannot hold a sheave from the next face.
+- Coasters Simulated: a track over an edge cuts the corner. Its anchors must stand about five blocks high there, or the carts hit
+  the ground.
 - Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
 
 ### Not checked
@@ -677,6 +688,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
 - The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.
 - Cabins of Ropeways that are ships of Sable, its printer at an edge, and a cabin on two ropes there.
+- The chain lifts of Coasters Simulated, its handles for the curves and its tracks on ships, all at an edge.
 - The other machines of these mods at an edge.
 - A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
 - A wire or a beam at a corner of the cube, where three faces meet.

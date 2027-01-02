@@ -505,6 +505,12 @@ dev/cubism/neoforge/compat/ropeways/*.java
 cubism.compat.ropeways.client.mixins.json
 dev/cubism/neoforge/client/compat/ropeways/mixin/*.java
 dev/cubism/neoforge/test/RopewayTestCases.java
+cubism.compat.simulatedcoasters.mixins.json
+dev/cubism/neoforge/compat/simulatedcoasters/mixin/*.java
+dev/cubism/neoforge/compat/simulatedcoasters/*.java
+cubism.compat.simulatedcoasters.client.mixins.json
+dev/cubism/neoforge/client/compat/simulatedcoasters/mixin/*.java
+dev/cubism/neoforge/test/CoasterTestCases.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

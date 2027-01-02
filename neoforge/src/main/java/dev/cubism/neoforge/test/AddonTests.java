@@ -43,6 +43,7 @@ public final class AddonTests {
 		with(tests, "create_hypertube", () -> HypertubeTestCases.all());
 		with(tests, "bits_n_bobs", () -> CogwheelChainTestCases.all());
 		with(tests, "ropeways", () -> RopewayTestCases.all());
+		with(tests, "simulatedcoasters", () -> CoasterTestCases.all());
 		return tests;
 	}
 

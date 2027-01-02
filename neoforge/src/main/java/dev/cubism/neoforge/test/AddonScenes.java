@@ -89,6 +89,7 @@ public final class AddonScenes {
 		with(scenes, "bits_n_bobs", () -> new Scene("bits_n_bobs", e -> CogwheelChainTestCases.wheels(e, e.at(-3, RIDER), e.real(e.at(RIDER, -3)), 64), AddonScenes::cogwheels,
 			(e, up, east) -> CogwheelChainTestCases.wheels(e, up, east, 32), () -> new ItemStack(Items.CHAIN, 16)));
 		with(scenes, "ropeways", () -> new Scene("ropeways", RopewayTestCases::blocks, RopewayTestCases::links, RopewayTestCases::ends, RopewayTestCases::cable));
+		with(scenes, "simulatedcoasters", () -> new Scene("simulatedcoasters", CoasterTestCases::blocks, CoasterTestCases::links, CoasterTestCases::ends, CoasterTestCases::trackItem));
 		return scenes;
 	}
 
@@ -104,6 +105,7 @@ public final class AddonScenes {
 		with(rides, "create_hypertube", () -> new Ride("create_hypertube", (e, player) -> HypertubeTestCases.ride(HypertubeTestCases.behind(e), player, HEIGHT)));
 		with(rides, "bits_n_bobs", () -> new Ride("bits_n_bobs", (e, player) -> CogwheelChainTestCases.ride(e, player, e.at(-3, RIDER))));
 		with(rides, "ropeways", () -> new Ride("ropeways", RopewayTestCases::ride));
+		with(rides, "simulatedcoasters", () -> new Ride("simulatedcoasters", CoasterTestCases::ride));
 		return rides;
 	}
 
