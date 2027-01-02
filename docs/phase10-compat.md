@@ -613,6 +613,11 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   the first one, and each cogwheel has the way to the first one in its own frame (`EdgeCogs`). The speed changes its sign where
   an axis points the other way on the next face. When the first cogwheel breaks, the rest of the chain starts at the next one,
   also when that is on another face. A player who hangs on a chain crosses the edge as on foot.
+- **Create: Ropeways 1.1.0**: the way of a rope is worked out from all its wheels at once, so a circuit has them in the frame of
+  the first one (`EdgeRopes`). On which side of a sheave the rope lies, and the front of a cabin, are told on the face that they
+  are on (`CubeRope`). A cabin hangs toward the face that its rope goes over, so it swings about its grip by a quarter turn when
+  it comes over an edge, and who sits in it turns with it. Two bullwheels that lie flat on two faces can share a rope, with a
+  sheave at the edge. Printers and observers find a rope on either face.
 
 ### Checked
 
@@ -632,16 +637,19 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
     flies out the right way.
   - Bits 'n' Bobs: a chain with its cost and its speed, saving and loading of both ends, breaking either end, a third cogwheel put
     into a chain on the next face, and a carriage that hangs on the part of a chain that is over the next face.
+  - Ropeways: a loop around a flat bullwheel on each face, its cost, its length, the speed of the other wheel, saving and loading,
+    and breaking a sheave. A cabin with a pig goes over the edge, around the other wheel and back, without a jump and with its
+    front ahead. A cable observer on the next face sees a cabin.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
 - The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
-  with Sable. Vertical Chain Conveyors, More Conveyor and Bits 'n' Bobs each alone with Create. With More Conveyor
+  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs and Ropeways each alone with Create. With More Conveyor
   `everyMixinApplies` fails, as it does without this work, because the mod loads a class of the client on a server. With Bits
   'n' Bobs it fails because of a mixin of Azimuth, for the same reason.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
-- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, and a chain of
-  Bits 'n' Bobs, from the first person and with the camera behind it.
+- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits
+  'n' Bobs, and a cabin of Ropeways, from the first person and with the camera behind it.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
@@ -650,6 +658,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pmoreconveyor
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Phypertube
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pbitsnbobs -Pazimuth -Pstruts
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Propeways
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
@@ -658,6 +667,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - Bits 'n' Bobs: a carriage does not go over an edge, as the mod stops it where a chain goes up or down. The girder struts of the
   mod do not join over an edge.
 - Hypertubes: the camera behind the rider swings around as the rider comes to the next face.
+- Ropeways: a curve of sheaves lies flat, so it cannot go over an edge, and a girder cannot hold a sheave from the next face.
 - Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
 
 ### Not checked
@@ -666,6 +676,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - The splitters, mirrors and condensers of Optical past an edge.
 - Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
 - The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.
+- Cabins of Ropeways that are ships of Sable, its printer at an edge, and a cabin on two ropes there.
 - The other machines of these mods at an edge.
 - A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
 - A wire or a beam at a corner of the cube, where three faces meet.

@@ -212,6 +212,12 @@ config = "cubism.compat.bits_n_bobs.mixins.json"
 config = "cubism.compat.bits_n_bobs.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.ropeways.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.ropeways.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

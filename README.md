@@ -17,8 +17,9 @@ ModernFix, ServerCore, Alternate Current and C2ME. Of the shader packs, only Com
 shape of the cube. The ships of Sable, and with them Create Aeronautics, fly over the edges. The shafts, pipes, belts,
 tracks and trains of Create go over them too, and so do the wires of Create: Power Grid, Crafts & Additions, New Age,
 The Factory Must Grow and Electro Energetics, the beams of Create Optical, the chains of Vertical Chain Conveyors and
-More Conveyor and Bits 'n' Bobs, and the tubes of Hypertubes. Xaero's Minimap and World Map, Sound Physics Remastered
-and Simple Voice Chat work across the edges. The Lost Cities builds its cities on every face.
+More Conveyor and Bits 'n' Bobs, the tubes of Hypertubes and the cable cars of Ropeways. Xaero's Minimap and World
+Map, Sound Physics Remastered and Simple Voice Chat work across the edges. The Lost Cities builds its cities on every
+face.
 ScalableLux and Moonrise do not work, and the game refuses to start with them. See [docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried.
 Support for other mods, such as Voxy, is missing, and much is untested. See [docs/phase7-9-progress.md](docs/phase7-9-progress.md),
 [PORTING-PLAN.md](PORTING-PLAN.md) for the phases and [PORTING.md](PORTING.md) for the state of each file.
