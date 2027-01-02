@@ -89,6 +89,10 @@ public final class CubeSky {
 	private static float starMax;
 	private static float moonBrightness;
 
+	/** The view of the planet by another mod, see {@link SpaceView}, and how much of it shows in this frame. */
+	private static @Nullable SpaceView spaceView;
+	private static float spaceShare;
+
 	private static @Nullable Matrix3f celestial;
 	private static final Matrix3f TILT = new Matrix3f();
 	private static final Vector3f SURFACE_UP = new Vector3f(0.0F, 1.0F, 0.0F);
@@ -304,9 +308,15 @@ public final class CubeSky {
 		planetShader = planet;
 	}
 
+	/** Null takes the view away again. There is one at most. */
+	public static void setSpaceView(@Nullable SpaceView view) {
+		spaceView = view;
+	}
+
 	/** Off the cube there is no sky of the cube and no orbit. */
 	public static void extractNone() {
 		active = false;
+		spaceShare = 0.0F;
 		orbit = 0.0F;
 		fogClear = 0.0F;
 	}
@@ -448,6 +458,7 @@ public final class CubeSky {
 		double over = Math.sqrt(sq(cubeX - Math.clamp(cubeX, -core, core)) + sq(cubeY - Math.clamp(cubeY, -core, core))
 			+ sq(cubeZ - Math.clamp(cubeZ, -core, core))) - CubeTime.EDGE_BLEND - ORBIT_START;
 		orbit = (float) Mth.smoothstep(Mth.clamp((float) (over / ORBIT_SPAN), 0.0F, 1.0F));
+		spaceShare = spaceView == null ? 0.0F : Mth.clamp(spaceView.share(level, over + ORBIT_START), 0.0F, 1.0F);
 		double aboveAir = over + ORBIT_START - (layout.stratosphereTop() - layout.radius);
 		// Near an edge an entity moves to space by its side distance, before it is over the stratosphere.
 		double ax = Math.abs(cubeX);
@@ -462,7 +473,7 @@ public final class CubeSky {
 		Vec3 cameraSky = level.getSkyColor(sample, 1.0F);
 		float daylight = (float) Math.max(cameraSky.x, Math.max(cameraSky.y, cameraSky.z)) / daySkyMax;
 		// From orbit the moon is lit by the sun whatever the local time under the camera is.
-		moonBrightness = Mth.lerp(orbit, 1.0F - 0.85F * Mth.clamp(daylight, 0.0F, 1.0F), 1.0F);
+		moonBrightness = Mth.lerp(orbit, 1.0F - 0.85F * Mth.clamp(daylight, 0.0F, 1.0F), 1.0F) * (1.0F - spaceShare);
 	}
 
 	/**
@@ -478,7 +489,7 @@ public final class CubeSky {
 		}
 		// Read before the first draw: the fog of the sky pass, which the stars turn off.
 		float skyEnd = Math.min(RenderSystem.getShaderFogEnd(), PLANET_SKY_END);
-		boolean lowres = renderAirOffscreen(turn, projection, skyEnd);
+		boolean lowres = spaceShare < 1.0F && renderAirOffscreen(turn, projection, skyEnd);
 		RenderSystem.depthMask(false);
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableCull();
@@ -502,13 +513,18 @@ public final class CubeSky {
 		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 		if (lowres) {
 			blitAir();
-		} else {
+		} else if (spaceShare < 1.0F) {
 			drawAir(turn, projection, skyEnd);
 		}
 
 		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		drawSunAndMoon(level, celestialTurn, 1.0F - level.getRainLevel(partialTicks), sun, moon);
-		drawPlanet(turn, projection);
+		if (spaceShare < 1.0F) {
+			drawPlanet(turn, projection);
+		}
+		if (spaceShare > 0.0F) {
+			drawSpaceView(level, turn, projection);
+		}
 
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderSystem.defaultBlendFunc();
@@ -576,8 +592,16 @@ public final class CubeSky {
 		}
 	}
 
+	/** The view of another mod, in the axes of the cube. */
+	private static void drawSpaceView(ClientLevel level, Matrix4f turn, Matrix4f projection) {
+		Matrix4f view = new Matrix4f(turn).mul(new Matrix4f(FRAME.get3x3(new Matrix3f()).transpose()));
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		spaceView.draw(level, view, projection, new Vec3(FRAME.m30(), FRAME.m31(), FRAME.m32()), SUN, spaceShare);
+	}
+
 	private static void blitAir() {
 		blitShader.setSampler("InSampler", airTarget.getColorTextureId());
+		blitShader.safeGetUniform("Share").set(1.0F - spaceShare);
 		RenderSystem.setShader(() -> blitShader);
 		BufferBuilder quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 		quad.addVertex(-1.0F, -1.0F, 0.0F);

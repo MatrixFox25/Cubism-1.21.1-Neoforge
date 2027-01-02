@@ -50,3 +50,10 @@ To do: run `./gradlew :neoforge:runSpike` on a computer with a GPU and record th
 - **Seam blocks.** Blocks at the diagonal do not read across it (`RenderSectionRegion` work).
 - **Not tried:** entities, block entities, particles, shader packs, animated textures under Sodium, a large cube, more
   than one neighbor face, a viewer on another face.
+
+## A planet drawn by another mod
+
+`CubeSky.setSpaceView` takes a `SpaceView` of an add-on that lets players leave to a dimension of its own. High over the cube,
+it can then draw the planet and its air in place of Cubism, so that both sides of the way out look the same. It says for each
+frame how much of its view shows, by the height of the camera. At 0 nothing changes, and there is no view without such a mod.
+The stars and the sun stay those of Cubism. With a shader pack the view is not used.

@@ -232,6 +232,7 @@ dev/cubism/client/debug/DebugTrace.java
 dev/cubism/client/debug/LoadTraceClient.java
 dev/cubism/client/platform/ClientPlatform.java
 dev/cubism/client/render/PlanetView.java
+dev/cubism/client/render/SpaceView.java
 dev/cubism/client/mixin/player/AvatarRendererMixin.java
 dev/cubism/client/mixin/player/CameraMixin.java
 dev/cubism/client/mixin/player/ClientAvatarStateMixin.java
