@@ -468,7 +468,7 @@ Status is `todo`, `partial`, `ported` or `dropped`. Tags record the state before
 
 | File | Tag | Status | Note |
 |---|---|---|---|
-| `common/src/client/java/dev/cubism/client/render/CubeClouds.java` | C | ported | Rewrite draw with BufferBuilder. |
+| `common/src/client/java/dev/cubism/client/render/CubeClouds.java` | C | ported | Rewrite draw with BufferBuilder. The color pass has a small depth offset, because drivers can round its depth in another way than that of the depth pass. |
 | `common/src/client/java/dev/cubism/client/render/CubeShade.java` | C | ported | Recompute face shading against 1.21.1 shade values. |
 | `common/src/client/java/dev/cubism/client/render/CubeSky.java` | C | ported | Rewrite on BufferBuilder and VertexBuffer. |
 | `common/src/client/java/dev/cubism/client/render/CubeWeather.java` | C | ported | Rewrite inside renderSnowAndRain. |

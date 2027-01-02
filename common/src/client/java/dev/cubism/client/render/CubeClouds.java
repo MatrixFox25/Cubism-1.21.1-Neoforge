@@ -138,6 +138,12 @@ public final class CubeClouds {
 		for (int pass = status == CloudStatus.FANCY ? 0 : 1; pass < 2; pass++) {
 			RenderType type = pass == 0 ? RenderType.cloudsDepthOnly() : RenderType.clouds();
 			type.setupRenderState();
+			if (pass == 1 && status == CloudStatus.FANCY) {
+				// Some graphics drivers round the depth of the two passes differently, and the sky showed through in dots
+				// where the color came out behind its own depth. Less than the thickness of a cloud, so no far side shows.
+				RenderSystem.polygonOffset(0.0F, -3.0F);
+				RenderSystem.enablePolygonOffset();
+			}
 			if (pack) {
 				// The program of the pack takes the color from here, and the texture tells it where a cloud is.
 				RenderSystem.setShaderColor((float) color.x, (float) color.y, (float) color.z, 1.0F);
@@ -155,6 +161,8 @@ public final class CubeClouds {
 				IrisFaceUniforms.endFaces();
 			}
 			VertexBuffer.unbind();
+			RenderSystem.polygonOffset(0.0F, 0.0F);
+			RenderSystem.disablePolygonOffset();
 			type.clearRenderState();
 		}
 		return true;
