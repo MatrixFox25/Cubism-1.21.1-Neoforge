@@ -11,6 +11,7 @@
 		"QuadLighterMixin",
 		"RenderSectionDistanceMixin",
 		"RenderSectionMixin",
+		"SectionRenderDispatcherAccessor",
 		"WorldBorderLevelRendererMixin"
 	],
 	"injectors": {

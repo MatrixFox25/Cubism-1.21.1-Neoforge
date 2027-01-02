@@ -6,6 +6,7 @@ import dev.cubism.neoforge.client.TurnedFaces;
 import dev.cubism.seam.SectionsAcross;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ViewArea;
@@ -32,6 +33,9 @@ public abstract class LevelRendererMixin {
 	@Shadow private @Nullable ViewArea viewArea;
 	@Shadow @Final private ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections;
 	@Shadow private double prevCamRotX;
+	@Shadow private int lastCameraSectionX;
+	/** Each level that shows has a renderer, with a mod for portals. */
+	@Shadow private @Nullable ClientLevel level;
 
 	@Unique private final Quaternionf cubism$culledFor = new Quaternionf();
 
@@ -53,7 +57,7 @@ public abstract class LevelRendererMixin {
 			return;
 		}
 		TurnedFaces.setDirty(x, y, z);
-		SeamLayout layout = SeamClient.layout;
+		SeamLayout layout = this.level == null ? null : SeamLayout.of(this.level);
 		if (layout == null) {
 			return;
 		}
@@ -65,6 +69,10 @@ public abstract class LevelRendererMixin {
 			} finally {
 				this.cubism$markingAcross = false;
 			}
+		}
+		// Before the first frame the view area of Immersive Portals is empty, and it logs an error for each question.
+		if (this.lastCameraSectionX == Integer.MIN_VALUE) {
+			return;
 		}
 		// The view area takes any position modulo its size, so each change on another face built a section of this one again.
 		var section = this.viewArea == null ? null : ((ViewAreaInvoker) this.viewArea).cubism$sectionAt(SectionPos.of(x, y, z).origin());

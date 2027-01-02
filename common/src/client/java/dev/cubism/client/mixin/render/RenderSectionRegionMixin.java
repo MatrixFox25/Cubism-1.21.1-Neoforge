@@ -1,6 +1,6 @@
 package dev.cubism.client.mixin.render;
 
-import dev.cubism.client.SeamClient;
+import dev.cubism.client.render.MeshRegion;
 import dev.cubism.seam.SeamStates;
 import dev.cubism.cube.SeamLayout;
 import net.minecraft.client.renderer.chunk.RenderChunkRegion;
@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -26,8 +27,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * of this face by {@link SeamStates}.
  */
 @Mixin(RenderChunkRegion.class)
-public abstract class RenderSectionRegionMixin implements BlockAndTintGetter {
+public abstract class RenderSectionRegionMixin implements BlockAndTintGetter, MeshRegion {
 	@Shadow @Final protected Level level;
+
+	@Unique private @Nullable SeamLayout cubism$layout;
+
+	/** Kept, as a disconnect clears the layouts while the workers still build sections. */
+	@Inject(method = "<init>(Lnet/minecraft/world/level/Level;II[Lnet/minecraft/client/renderer/chunk/RenderChunk;Lit/unimi/dsi/fastutil/longs/Long2ObjectFunction;)V", at = @At("RETURN"))
+	private void cubism$findLayout(CallbackInfo ci) {
+		this.cubism$layout = SeamLayout.of(this.level);
+	}
+
+	@Override
+	public @Nullable SeamLayout cubism$layout() {
+		return this.cubism$layout;
+	}
 
 	@Inject(method = "getBlockState", at = @At("HEAD"), cancellable = true)
 	private void cubism$readBlockAcrossSeam(BlockPos pos, CallbackInfoReturnable<BlockState> cir) {
@@ -48,21 +62,20 @@ public abstract class RenderSectionRegionMixin implements BlockAndTintGetter {
 	/** The block across the seam, or null when the position is inside its wedge or in no region. */
 	@Unique
 	private @Nullable BlockState cubism$across(BlockPos pos) {
-		// Read once: a disconnect clears the layout while the workers still build sections.
-		SeamLayout layout = SeamClient.layout;
+		SeamLayout layout = this.cubism$layout;
 		BlockPos owner = cubism$ownerPos(layout, pos);
 		return owner == null ? null : SeamStates.meshStateAcross(layout, this.level, owner, pos.getX(), pos.getY(), pos.getZ());
 	}
 
 	@Override
 	public int getBrightness(LightLayer layer, BlockPos pos) {
-		BlockPos owner = cubism$ownerPos(SeamClient.layout, pos);
+		BlockPos owner = cubism$ownerPos(this.cubism$layout, pos);
 		return this.getLightEngine().getLayerListener(layer).getLightValue(owner != null ? owner : pos);
 	}
 
 	@Override
 	public int getRawBrightness(BlockPos pos, int darkening) {
-		BlockPos owner = cubism$ownerPos(SeamClient.layout, pos);
+		BlockPos owner = cubism$ownerPos(this.cubism$layout, pos);
 		return this.getLightEngine().getRawBrightness(owner != null ? owner : pos, darkening);
 	}
 

@@ -1,7 +1,7 @@
 package dev.cubism.client.compat.sodium.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import dev.cubism.client.SeamClient;
+import dev.cubism.client.compat.sodium.LevelTracker;
 import dev.cubism.client.compat.sodium.SeamFaces;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.seam.SectionsAcross;
@@ -51,13 +51,22 @@ public abstract class SodiumWorldRendererMixin {
 
 	@Shadow public abstract void reload();
 
+	/** With Immersive Portals there are renderers of other levels too, and those draw as Sodium does without Cubism. */
+	@Unique
+	private boolean cubism$hasFaces() {
+		return SeamFaces.activeFor(this.level);
+	}
+
 	@Inject(method = "initRenderer", at = @At("HEAD"), cancellable = true)
 	private void cubism$initFaces(CommandList commands, CallbackInfo ci) {
-		SeamFaces.destroyAllBut(this.renderSectionManager);
-		SeamLayout layout = SeamClient.layout;
-		if (layout == null) {
+		if (SeamFaces.activeFor(this.level)) {
+			SeamFaces.destroyAllBut(this.renderSectionManager);
+		}
+		SeamLayout layout = this.level == null ? null : SeamLayout.of(this.level);
+		if (layout == null || SeamFaces.heldByPlayer()) {
 			return;
 		}
+		SeamFaces.leaveOthers(this.level);
 		if (this.renderSectionManager != null) {
 			this.renderSectionManager.destroy();
 		}
@@ -71,14 +80,22 @@ public abstract class SodiumWorldRendererMixin {
 		ci.cancel();
 	}
 
+	/** Before the first chunk of the level comes. */
+	@Inject(method = "loadLevel", at = @At("HEAD"))
+	private void cubism$tellTracker(ClientLevel level, CallbackInfo ci) {
+		((LevelTracker) ChunkTrackerHolder.get(level)).cubism$setLevel(level);
+	}
+
 	@Inject(method = "unloadLevel", at = @At("HEAD"))
 	private void cubism$deleteFaces(CallbackInfo ci) {
-		SeamFaces.destroyAllBut(this.renderSectionManager);
+		if (this.cubism$hasFaces()) {
+			SeamFaces.destroyAllBut(this.renderSectionManager);
+		}
 	}
 
 	@Inject(method = "processChunkEvents", at = @At("HEAD"), cancellable = true)
 	private void cubism$routeChunkEvents(CallbackInfo ci) {
-		if (!SeamFaces.active()) {
+		if (!this.cubism$hasFaces()) {
 			return;
 		}
 		SeamFaces.forEachManager(RenderSectionManager::beforeSectionUpdates);
@@ -96,13 +113,13 @@ public abstract class SodiumWorldRendererMixin {
 	@Inject(method = "setupTerrain", at = @At("HEAD"))
 	private void cubism$swapPrimary(Camera camera, Viewport viewport, boolean spectator, boolean immediately, CallbackInfo ci) {
 		// The layout of the cube comes after the level, and goes with it.
-		if (SeamFaces.outdated()) {
+		if (SeamFaces.outdated(this.level)) {
 			this.reload();
 		}
-		if (!SeamFaces.active()) {
+		if (!this.cubism$hasFaces()) {
 			return;
 		}
-		int face = SeamFaces.faceOfCamera(SeamClient.layout, camera);
+		int face = SeamFaces.faceOfCamera(SeamLayout.of(this.level), camera);
 		if (face != SeamFaces.primary()) {
 			this.lastCameraPos = SeamFaces.setPrimary(face, this.lastCameraPos);
 			this.renderSectionManager = SeamFaces.manager(face);
@@ -122,7 +139,7 @@ public abstract class SodiumWorldRendererMixin {
 
 	@Inject(method = "setupTerrain", at = @At("TAIL"))
 	private void cubism$driveFaces(Camera camera, Viewport viewport, boolean spectator, boolean immediately, CallbackInfo ci) {
-		if (SeamFaces.active()) {
+		if (this.cubism$hasFaces()) {
 			SeamFaces.drive(camera, viewport, spectator, immediately, this.cubism$turned, immediately ? this.renderDistance : 1);
 		}
 	}
@@ -130,27 +147,29 @@ public abstract class SodiumWorldRendererMixin {
 	/** The other faces draw their water before the camera face, which is nearest, so that its water does not hide theirs. */
 	@Inject(method = "drawChunkLayer", at = @At("HEAD"))
 	private void cubism$drawFacesWater(RenderType layer, ChunkRenderMatrices matrices, double x, double y, double z, CallbackInfo ci) {
-		if (SeamFaces.active() && layer == RenderType.translucent()) {
+		if (this.cubism$hasFaces() && layer == RenderType.translucent()) {
 			SeamFaces.draw(layer, matrices);
 		}
 	}
 
 	@Inject(method = "drawChunkLayer", at = @At("TAIL"))
 	private void cubism$drawFaces(RenderType layer, ChunkRenderMatrices matrices, double x, double y, double z, CallbackInfo ci) {
-		if (SeamFaces.active() && layer == RenderType.solid()) {
+		if (this.cubism$hasFaces() && layer == RenderType.solid()) {
 			SeamFaces.draw(layer, matrices);
 		}
 	}
 
 	@Inject(method = "scheduleTerrainUpdate", at = @At("TAIL"))
 	private void cubism$dirtyFaces(CallbackInfo ci) {
-		SeamFaces.forEachManager(RenderSectionManager::markGraphDirty);
+		if (this.cubism$hasFaces()) {
+			SeamFaces.forEachManager(RenderSectionManager::markGraphDirty);
+		}
 	}
 
 	/** The sections across the seam mesh against the blocks and the light of this one, so they are built again with it. */
 	@Inject(method = "scheduleRebuildForChunk", at = @At("HEAD"), cancellable = true)
 	private void cubism$routeRebuild(int x, int y, int z, boolean important, CallbackInfo ci) {
-		if (!SeamFaces.active()) {
+		if (!this.cubism$hasFaces()) {
 			return;
 		}
 		RenderSectionManager manager = SeamFaces.existing(SeamFaces.faceOfChunk(x));
@@ -158,7 +177,7 @@ public abstract class SodiumWorldRendererMixin {
 			manager.scheduleRebuild(x, y, z, important);
 		}
 		// The layout goes before the managers when the player leaves the cube, and the next frame builds everything again.
-		SeamLayout layout = SeamClient.layout;
+		SeamLayout layout = SeamLayout.of(this.level);
 		// The guard stops the marks from bouncing back across the seam.
 		if (layout != null && !this.cubism$markingAcross) {
 			this.cubism$markingAcross = true;
@@ -173,7 +192,7 @@ public abstract class SodiumWorldRendererMixin {
 
 	@Inject(method = "isSectionReady", at = @At("HEAD"), cancellable = true)
 	private void cubism$routeReady(int x, int y, int z, CallbackInfoReturnable<Boolean> cir) {
-		if (SeamFaces.active()) {
+		if (this.cubism$hasFaces()) {
 			RenderSectionManager manager = SeamFaces.existing(SeamFaces.faceOfChunk(x));
 			cir.setReturnValue(manager != null && manager.isSectionBuilt(x, y, z));
 		}

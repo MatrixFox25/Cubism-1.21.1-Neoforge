@@ -7,6 +7,7 @@ import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.time.CubeTime;
 import dev.cubism.time.CubeTimeLevel;
+import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -68,9 +69,18 @@ public final class FaceLightmaps {
 		"    return light / (own + weight.x + weight.y);",
 		"}");
 	private static @Nullable DynamicTexture stacked;
-	private static boolean ready;
+	/**
+	 * The level that the lightmaps belong to. With Immersive Portals more than one level is drawn in a frame, each with its
+	 * own lightmap. Those of the faces lit the blocks of a level without a cube after a view of the cube through a portal.
+	 */
+	private static WeakReference<ClientLevel> owner = new WeakReference<>(null);
 
 	private FaceLightmaps() {}
+
+	private static boolean ready() {
+		ClientLevel level = Minecraft.getInstance().level;
+		return level != null && owner.refersTo(level);
+	}
 
 	/**
 	 * Draws the lightmaps of all faces and then the one of the camera. {@code draw} fills {@code pixels} at the time of
@@ -79,9 +89,12 @@ public final class FaceLightmaps {
 	public static boolean update(@Nullable ClientLevel level, NativeImage pixels, Runnable draw) {
 		SeamLayout layout = level == null ? null : SeamLayout.of(level);
 		CubeTime.State time = level == null ? null : ((CubeTimeLevel) level).cubism$cubeTime();
-		ready = false;
+		if (layout == null) {
+			return false;
+		}
+		owner.clear();
 		// The programs of a shader pack read a lightmap with one row.
-		if (layout == null || time == null || SeamClient.IRIS && CubeShaderPatch.packInUse()) {
+		if (time == null || SeamClient.IRIS && CubeShaderPatch.packInUse()) {
 			return false;
 		}
 		DynamicTexture texture = stacked;
@@ -111,7 +124,7 @@ public final class FaceLightmaps {
 		draw.run();
 		copy(pixels, rows, 0);
 		texture.upload();
-		ready = true;
+		owner = new WeakReference<>(level);
 		return true;
 	}
 
@@ -125,7 +138,7 @@ public final class FaceLightmaps {
 
 	/** Binds the lightmaps of the faces in place of the one of vanilla. */
 	public static void bind() {
-		if (!ready) {
+		if (!ready()) {
 			return;
 		}
 		RenderSystem.setShaderTexture(2, LOCATION);
@@ -134,7 +147,7 @@ public final class FaceLightmaps {
 
 	/** Binds the lightmaps of the faces to the active texture unit, or nothing off the cube. */
 	public static void bindTexture() {
-		if (!ready) {
+		if (!ready()) {
 			return;
 		}
 		Minecraft.getInstance().getTextureManager().bindForSetup(LOCATION);
@@ -150,7 +163,7 @@ public final class FaceLightmaps {
 		SeamLayout layout = SeamClient.layout;
 		int bx = Mth.floor(x), bz = Mth.floor(z);
 		// A light that is tagged already keeps its row.
-		if (!ready || layout == null || (light & 0xFF00FF00) != 0 || !layout.inRegion(bx, bz)) {
+		if (layout == null || (light & 0xFF00FF00) != 0 || !ready() || !layout.inRegion(bx, bz)) {
 			return light;
 		}
 		int face = layout.faceIndexAt(bx);
@@ -171,8 +184,7 @@ public final class FaceLightmaps {
 	 * one at -x or -z, and the weights of the faces across those two edges. The mesh keeps it from frame to frame, and a
 	 * lightmap with one row reads only the light bits.
 	 */
-	public static void tagTerrain(MeshData mesh, BlockPos origin) {
-		SeamLayout layout = SeamClient.layout;
+	public static void tagTerrain(@Nullable SeamLayout layout, MeshData mesh, BlockPos origin) {
 		if (layout == null || !layout.inRegion(origin.getX(), origin.getZ())) {
 			return;
 		}
