@@ -26,6 +26,7 @@ import dev.cubism.client.compat.iris.CubeShaderPatch;
 import dev.cubism.client.compat.moreculling.MoreCullingLink;
 import dev.cubism.client.compat.sodium.SodiumLink;
 import dev.cubism.client.render.FaceLightmaps;
+import dev.cubism.neoforge.client.compat.pantographsandwires.WireSections;
 import dev.cubism.neoforge.clientmixin.LevelRendererAccessor;
 import dev.cubism.neoforge.clientmixin.ViewAreaInvoker;
 import dev.cubism.cube.SeamLayout;
@@ -91,6 +92,9 @@ public final class TurnedFaces {
 
 	/** Translucent sections that may sort again in one frame, as in vanilla. */
 	private static final int SORTS = 15;
+
+	/** The wires of this mod are a part of the sections, also of those without blocks. */
+	private static final boolean WIRES = Platform.INSTANCE.isModLoaded("pantographsandwires");
 
 	private static final Long2ObjectMap<SectionRenderDispatcher.RenderSection> SECTIONS = new Long2ObjectOpenHashMap<>();
 	private static final LongSet DIRTY = new LongOpenHashSet();
@@ -192,8 +196,8 @@ public final class TurnedFaces {
 					continue;
 				}
 				for (int i = 0; i < chunk.getSections().length; i++) {
-					if (!chunk.getSections()[i].hasOnlyAir()) {
-						int y = level.getSectionYFromSectionIndex(i);
+					int y = level.getSectionYFromSectionIndex(i);
+					if (!chunk.getSections()[i].hasOnlyAir() || WIRES && WireSections.has(level, pos.x, y, pos.z)) {
 						if (other == home && !crossing && !pastVanilla(camera, y << 4)) {
 							continue;
 						}

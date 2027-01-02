@@ -46,6 +46,7 @@ public final class AddonTests {
 		with(tests, "simulatedcoasters", () -> CoasterTestCases.all());
 		with(tests, "simulated", () -> RopeTestCases.all());
 		with(tests, "aerocables", () -> AeroCableTestCases.all());
+		with(tests, "pantographsandwires", () -> PantographTestCases.all());
 		return tests;
 	}
 

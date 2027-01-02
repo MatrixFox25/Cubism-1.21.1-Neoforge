@@ -233,6 +233,12 @@ config = "cubism.compat.simulated.client.mixins.json"
 config = "cubism.compat.aerocables.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.pantographsandwires.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.pantographsandwires.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

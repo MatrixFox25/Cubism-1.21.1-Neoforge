@@ -632,6 +632,11 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   At the edge this tie is let go for the step in which the cart, or all of a train, moves to the next region (`ShipCrossing`).
 - **Create: Aero Cables 0.4.0**: a cable lies on a rope of Aeronautics, so it goes where that goes. The connectors hold positions
   and work without a change. The cable is drawn to where the other connector shows.
+- **Create: Pantographs & Wires 0.2.3**: a wire hangs in the frame of its first end, with the other end where it shows there
+  (`EdgeWires`). The blocks that it goes through are kept where they are stored, so who is on either face gets the wire, a
+  block that is put into it breaks it, and a pantograph finds it from both faces. The mod draws the wires as a part of the
+  terrain, so each part is in a section of the face that it is over (`WireSections`), also where that has no block. The
+  crosshair finds the wires and the cantilevers of the next face.
 
 ### Checked
 
@@ -659,17 +664,23 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
     roll over the edge to the last anchor, stay on the track and keep their top up.
   - Aero Cables: a cable for energy on a rope, saving and loading of both connectors, the energy at the far end, and the cable
     that goes with its rope.
+  - Pantographs & Wires: a wire for power and a catenary, their cost and the sag, saving and loading, a block put into the wire
+    on the next face, breaking one end, and a wire that is too long. An insulator is hung on the part over the next face, and
+    the shears cut the wire there. A wire is also started at a cantilever of the next face, by its arm.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
 - The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
-  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs and Ropeways each alone with Create. Coasters Simulated
-  with Sable, and with Aeronautics too. Aero Cables with both. `everyMixinApplies` fails with Sable, as it does without this
-  work. It does so with More Conveyor too, because that mod loads a class of the client on a server. With Bits 'n' Bobs it
-  fails because of a mixin of Azimuth, for the same reason.
+  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs, Ropeways and Pantographs & Wires each alone with Create.
+  Coasters Simulated with Sable, and with Aeronautics too. Aero Cables with both. `everyMixinApplies` fails with Sable, as it
+  does without this work. It does so with More Conveyor too, because that mod loads a class of the client on a server. With
+  Bits 'n' Bobs it fails because of a mixin of Azimuth, for the same reason.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
 - In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits 'n'
   Bobs, a cabin of Ropeways and a cart of Coasters Simulated, from the first person and with the camera behind it.
+
+- Pantographs & Wires in the client too: with Sodium, the shears on a wire of the next face, and where a pantograph finds the
+  wires along the way over the edge, from either face.
 
 ```bash
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
@@ -681,6 +692,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Propeways
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Pcoasters
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Paeronautics -Paerocables
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Ppantographs -Pdragonlib -Pgeckolib
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
@@ -692,11 +704,15 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - Ropeways: a curve of sheaves lies flat, so it cannot go over an edge, and a girder cannot hold a sheave from the next face.
 - Coasters Simulated: a track over an edge cuts the corner. Its anchors must stand about five blocks high there, or the carts hit
   the ground.
+- Pantographs & Wires: a wire over an edge cuts the corner too, so its ends must stand high or close to the edge. The wires of
+  a headspan take their heights from the face of its first mast, so a headspan does not fit over an edge. The crosshair finds a
+  turned mast only in its own block, and the text over the hotbar gives the place of the first end as it is stored.
 - Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
 
 ### Not checked
 
 - The pantographs and the catenary of Electro Energetics at an edge, and trains that take current from them.
+- A train with a pantograph of Pantographs & Wires on its way over an edge, and the support wires and headspans of that mod.
 - The splitters, mirrors and condensers of Optical past an edge.
 - Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
 - The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.

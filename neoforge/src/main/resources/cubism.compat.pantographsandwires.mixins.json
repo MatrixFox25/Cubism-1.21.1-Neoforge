@@ -1,0 +1,19 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.compat.pantographsandwires.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"CatenaryWireTypeMixin",
+		"IPawWireItemBaseMixin",
+		"IWireItemBaseMixin",
+		"NewWireCollisionMixin",
+		"RaycastUtilsMixin",
+		"WireEdgeMixin",
+		"WireGraphMixin",
+		"WireNodeInvoker"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

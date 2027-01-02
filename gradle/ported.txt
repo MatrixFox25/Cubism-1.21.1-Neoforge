@@ -519,6 +519,13 @@ dev/cubism/neoforge/test/RopeTestCases.java
 cubism.compat.aerocables.client.mixins.json
 dev/cubism/neoforge/client/compat/aerocables/mixin/*.java
 dev/cubism/neoforge/test/AeroCableTestCases.java
+cubism.compat.pantographsandwires.mixins.json
+dev/cubism/neoforge/compat/pantographsandwires/mixin/*.java
+dev/cubism/neoforge/compat/pantographsandwires/*.java
+cubism.compat.pantographsandwires.client.mixins.json
+dev/cubism/neoforge/client/compat/pantographsandwires/mixin/*.java
+dev/cubism/neoforge/client/compat/pantographsandwires/*.java
+dev/cubism/neoforge/test/PantographTestCases.java
 # Phase 10: maps
 cubism.compat.xaerominimap.mixins.json
 cubism.compat.xaeroworldmap.mixins.json

@@ -93,6 +93,7 @@ public final class AddonScenes {
 		with(scenes, "simulatedcoasters", () -> new Scene("simulatedcoasters", CoasterTestCases::blocks, CoasterTestCases::links, CoasterTestCases::ends, CoasterTestCases::trackItem));
 		with(scenes, "simulated", () -> new Scene("simulated", RopeTestCases::ropes, e -> {}, RopeTestCases::ends, () -> SimItems.ROPE_COUPLING.asStack(4)));
 		with(scenes, "aerocables", () -> new Scene("aerocables", AeroCableTestCases::cables, e -> {}, null, () -> ItemStack.EMPTY));
+		with(scenes, "pantographsandwires", () -> new Scene("pantographsandwires", PantographTestCases::wires, e -> {}, PantographTestCases::insulators, PantographTestCases::powerWire));
 		return scenes;
 	}
 
