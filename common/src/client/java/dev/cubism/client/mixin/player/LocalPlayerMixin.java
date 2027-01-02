@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cubism.client.CubeFlight;
+import dev.cubism.gravity.Swimmer;
 import dev.cubism.seam.ItemAim;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.cube.SeamLayout;
@@ -27,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.function.Predicate;
 
 @Mixin(LocalPlayer.class)
-public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.Source {
+public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.Source, Swimmer {
 	protected LocalPlayerMixin(EntityType<? extends LivingEntity> type, Level level) {
 		super(type, level);
 	}
@@ -35,6 +36,11 @@ public abstract class LocalPlayerMixin extends LivingEntity implements ItemAim.S
 	@Override
 	public Vec3 cubism$itemEye() {
 		return CubeFlight.eyePosition(this, 1.0F, this.getEyePosition());
+	}
+
+	@Override
+	public @Nullable Vec3 cubism$swimUp() {
+		return CubeFlight.swimUp((LocalPlayer) (Object) this);
 	}
 
 	/** Inside the air frame of {@link CubeFlight}, the move of vanilla still collides in the face frame. */

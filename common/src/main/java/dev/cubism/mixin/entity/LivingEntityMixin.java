@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cubism.gravity.GravityLock;
+import dev.cubism.gravity.Swimmer;
 import dev.cubism.seam.SeamContact;
 import dev.cubism.seam.SeamCrossing;
 import dev.cubism.seam.SeamInteraction;
@@ -80,6 +81,14 @@ public abstract class LivingEntityMixin extends Entity {
 		return layout == null ? source : SeamInteraction.intoRegionOf(layout, source, this.getX(), this.getZ());
 	}
 
+	/** Jump and sneak of a player that floats, up and down along a unit vector. */
+	@Unique
+	private void cubism$swim(Vec3 up, double authority) {
+		if ((Object) this instanceof Player swimmer && !swimmer.getAbilities().flying && this.jumping != swimmer.isShiftKeyDown()) {
+			this.setDeltaMovement(this.getDeltaMovement().add(up.scale(authority * (this.jumping ? SPACE_SWIM_RISE : -SPACE_SWIM_RISE))));
+		}
+	}
+
 	/**
 	 * Vanilla pulls straight down in the frame of the face. Over an edge the pull turns to {@code CubeGravity.airGravity},
 	 * applied with the same drag as the vanilla pull. Only with no ground close along the pull: the rounded edge is a
@@ -94,7 +103,13 @@ public abstract class LivingEntityMixin extends Entity {
 		}
 		this.cubism$inAir = false;
 		SeamLayout layout = SeamLayout.of(this.level());
+		// Where the view of the player shows up. Away from the center of the cube is not always up on the screen: past the
+		// exosphere the view does not turn with the way around the planet.
+		Vec3 swimUp = (Object) this instanceof Swimmer swimmer ? swimmer.cubism$swimUp() : null;
 		if (layout == null) {
+			if (swimUp != null) {
+				this.cubism$swim(swimUp, 1.0);
+			}
 			return;
 		}
 		// In space the frame of the region is the cube frame, and the vanilla pull goes to the bottom of the UP face.
@@ -109,12 +124,9 @@ public abstract class LivingEntityMixin extends Entity {
 			// where the view shows up: away from the cube center, as the camera frame of the planet.
 			// The push grows as the pull fades, so there is no switch between falling and swimming.
 			double authority = 1.0 - Math.min(1.0, space.length());
-			if (authority > 0.02 && (Object) this instanceof Player swimmer && !swimmer.getAbilities().flying && this.jumping != swimmer.isShiftKeyDown()) {
+			if (authority > 0.02) {
 				Vec3 center = this.getBoundingBox().getCenter();
-				Vec3 up = layout.cubeOffset(SeamLayout.SPACE, center.x, center.y, center.z);
-				if (up.lengthSqr() > 1.0E-6) {
-					this.setDeltaMovement(this.getDeltaMovement().add(up.normalize().scale(authority * (this.jumping ? SPACE_SWIM_RISE : -SPACE_SWIM_RISE))));
-				}
+				this.cubism$swim(swimUp != null ? swimUp : layout.cubeOffset(SeamLayout.SPACE, center.x, center.y, center.z).normalize(), authority);
 			}
 			return;
 		}
