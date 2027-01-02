@@ -679,6 +679,17 @@ position into another region, dropped every chunk, sent the chunks of the next f
 - Light changes at an edge go to every player who has the chunk, as without the mod. They went only to players with the chunk at
   the rim of their view, and the ground at an edge could stay dark.
 - Cubism reads the chunks of the client from the store of the mod. Without that it drew no other face without Sodium.
+- A view through a portal can show another level, and the mod draws it inside of the frame of the level around it. Cubism kept
+  the layout, the sky and the light of the faces once for the whole client, so a cube behind a portal changed how the level
+  before it was drawn, and the other way round: blocks in a level without a cube changed between bright and dark. Now these go by
+  the level that is drawn, and the view around a portal gets its own state back after it. The threads that build sections, and the
+  support for Sodium, go by the level of each section.
+- The sky was put on black with a clear, which does not keep to the opening of a portal and blacked out the world around it. It
+  draws the black now.
+- The mod draws the body of the player through a portal, but not when the camera is in it, and it went by the eye of vanilla for
+  that. On the side of a cube the screen showed the inside of the own head for a frame at a crossing.
+- While a world was joined, the mod logged thousands of lines "Null RenderChunk", as Cubism asked its view area for sections
+  before the first frame.
 - The mod replaces the methods that send sounds and entities to the players in range, and Cubism failed to start a world on
   that: with 6.0.7 always, with Revamped when Sable was not there. Those changes of Cubism are now left out if the mod is there.
 
@@ -704,10 +715,13 @@ fails. Revamped is only on CurseForge, so Gradle has no name for it. Its jar goe
 ### Known limits
 
 - From its code, the mod loads a plain square around the other end of a portal. Near an edge, the next face is empty there.
+- Through a portal a cube shows only the face that the portal leads to, and the space region. The faces across the edges are drawn
+  only for the level that the player is in. With Sodium, the same holds for the turned sections of a second cube.
 
 ### Not checked
 
-- Portals: none was made in a cube, neither on a face nor over an edge.
+- Portals on the faces of a cube, and over an edge. Portals in the space region, to a level without a cube and back, work with
+  an add-on and Revamped 2.10.8: nothing flickers, and the sky and the light stay those of each side.
 - The length of the stutter. Software rendering here takes longer for a frame than the work of a crossing, and the longest
   frames were the same with and without the change. The count of the chunks shows the cause.
 - A dedicated server with a client, and other versions of the mods.
