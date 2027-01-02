@@ -224,6 +224,15 @@ config = "cubism.compat.simulatedcoasters.mixins.json"
 config = "cubism.compat.simulatedcoasters.client.mixins.json"
 
 [[mixins]]
+config = "cubism.compat.simulated.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.simulated.client.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.aerocables.client.mixins.json"
+
+[[mixins]]
 config = "cubism.compat.voicechat.mixins.json"
 
 [[mixins]]

@@ -207,6 +207,16 @@ subprojects {
 		into layout.buildDirectory.dir('create')
 	}
 
+	// And for Create Simulated, the part of Aeronautics that has the ropes.
+	def unpackAeronautics = tasks.register('unpackAeronautics', Sync) {
+		from(zipTree(configurations.aeronautics.elements.map { it.first() })) {
+			include 'META-INF/jarjar/*simulated*.jar'
+			eachFile { path = name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('aeronautics')
+	}
+
 	dependencies {
 		compileOnly fileTree(layout.buildDirectory.dir('sodium')) {
 			include '*.jar'
@@ -219,6 +229,10 @@ subprojects {
 		compileOnly fileTree(layout.buildDirectory.dir('create')) {
 			include '*.jar'
 			builtBy unpackCreate
+		}
+		compileOnly fileTree(layout.buildDirectory.dir('aeronautics')) {
+			include '*.jar'
+			builtBy unpackAeronautics
 		}
 	}
 

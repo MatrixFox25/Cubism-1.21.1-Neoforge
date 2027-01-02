@@ -358,7 +358,7 @@ also with Terralith and after a restart. `/locate` found YUNG's fortress in the 
 ## Sable and Create Aeronautics
 
 Sable 2.0.7 works, with Create 6.0.10 and Create Aeronautics 1.3.3. Sable moves the ships of Aeronautics, and all
-of the support is for Sable: Aeronautics asks it for the pull and the air at a place, and needs no mixin of its own.
+of the support is for Sable: Aeronautics asks it for the pull and the air at a place. Only its ropes have mixins.
 
 Before this, the game crashed at the start. Sable replaces some methods that Cubism changes too. `CoreMixinPlugin` leaves
 out two mixins of Cubism when Sable is there, and the integration does their work in the code of Sable.
@@ -371,6 +371,8 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
 - The physics engine gets the blocks of the next face past an edge, so a ship lands on them (`ShipTerrain`).
 - The client holds every ship in the region of the local player (`ShipView`), as the renderer and the collision of Sable
   know one frame only. A ship of another face can be seen and clicked.
+- A rope of Aeronautics between two blocks goes over an edge. It lies in the frame of the face that it starts on, with the far
+  end held where that shows there. A player who slides along it goes over the edge too.
 - A ship that turns back into blocks over an edge puts them on the face that owns the place. A block that cannot lie on its
   side, such as a chest, drops with what is in it.
 
@@ -380,6 +382,10 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
   its place, turn and speed; it is pulled to the cube; it lands on the next face and falls when that ground goes; a pig rides
   over the edge; a towed ship and its rope come along; a ship tied to the world stays; blocks go to the next face; a raycast
   hits the ship. With Aeronautics, levitite floats and a hot air balloon lifts away from the cube on the diagonal.
+- The game tests of `RopeTestCases`: a rope over the edge by clicks, its cost, saving and loading of both ends, breaking one end,
+  and a winch that pulls it in. They fail without the mixins.
+- A client with software rendering: a rope from both faces and from the corner, one hung by the keys of the player with its
+  preview, and a slide along a rope over the edge and back.
 - A client with software rendering: a player stands on a ship that flies over the edge, then goes back to the up face, looks at the ship
   on the other face and breaks a block of it. Run with Sable, with Create and Aeronautics too, and with Sodium. The
   screenshots were looked at by eye.
@@ -387,6 +393,7 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
 ```bash
 ./gradlew :neoforge:runGameTestServer -Psable -Pcreatemod -Paeronautics
 ./gradlew :neoforge:runClientTest -Pships -Psable -Pcreatemod -Paeronautics
+./gradlew :neoforge:runClientTest -Paddons -Psable -Pcreatemod -Paeronautics -Paerocables
 ```
 
 One older test fails with all three mods, because of the test and not of the cube: `everymixinapplies` loads the mixins of
@@ -401,7 +408,8 @@ Most of these are known from the code, not from a run.
 - Mobs and items on one face do not touch a ship that hangs over from the next. The local player does.
 - Raycasts of the server, such as those of arrows and mobs, do not hit a ship of another face.
 - Ropes sag straight down in the frame of their face, also over an edge.
-- A rope of Aeronautics shows in the wrong place to a player on another face than its ship.
+- A rope of Aeronautics on a ship shows in the wrong place to a player on another face than its ship.
+- A rope cannot go from a ship to a block or a ship of another face.
 - A redstone link on a ship measures its range in storage, so it does not reach over an edge.
 
 ### Not checked
@@ -622,6 +630,8 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   anchor where it shows past the edge (`EdgeCoasters`, `ShownAnchor`). The carts find their way in a network of all tracks, and
   this has the tracks near an edge in the frames of both faces. A cart is a ship, tied to the place of the track where it is.
   At the edge this tie is let go for the step in which the cart, or all of a train, moves to the next region (`ShipCrossing`).
+- **Create: Aero Cables 0.4.0**: a cable lies on a rope of Aeronautics, so it goes where that goes. The connectors hold positions
+  and work without a change. The cable is drawn to where the other connector shows.
 
 ### Checked
 
@@ -647,13 +657,15 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
   - Coasters Simulated: three tracks, of which one goes over the edge. Both of its ends have the same curve, which stays outside
     of the cube. It is still there after saving and loading, and breaking an anchor takes it away. A cart, and a train of three,
     roll over the edge to the last anchor, stay on the track and keep their top up.
+  - Aero Cables: a cable for energy on a rope, saving and loading of both connectors, the energy at the far end, and the cable
+    that goes with its rope.
 - With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
   Drive-By-Wire, which has no mixins.
 - The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
   with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs and Ropeways each alone with Create. Coasters Simulated
-  with Sable, and with Aeronautics too. `everyMixinApplies` fails with Sable, as it does without this work. It does so with
-  More Conveyor too, because that mod loads a class of the client on a server. With Bits 'n' Bobs it fails because of a mixin
-  of Azimuth, for the same reason.
+  with Sable, and with Aeronautics too. Aero Cables with both. `everyMixinApplies` fails with Sable, as it does without this
+  work. It does so with More Conveyor too, because that mod loads a class of the client on a server. With Bits 'n' Bobs it
+  fails because of a mixin of Azimuth, for the same reason.
 - A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
   each is started on the up face and ended from the east face. The screenshots were looked at by eye.
 - In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits 'n'
@@ -668,6 +680,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Pbitsnbobs -Pazimuth -Pstruts
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Propeways
 ./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Pcoasters
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Paeronautics -Paerocables
 ./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
 ```
 
@@ -689,6 +702,7 @@ add-ons draw around blocks (the `Outliner`) show on the face that they are on.
 - The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.
 - Cabins of Ropeways that are ships of Sable, its printer at an edge, and a cabin on two ropes there.
 - The chain lifts of Coasters Simulated, its handles for the curves and its tracks on ships, all at an edge.
+- The cables of Aero Cables for items and data of other mods: only the one for energy was tried.
 - The other machines of these mods at an edge.
 - A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
 - A wire or a beam at a corner of the cube, where three faces meet.

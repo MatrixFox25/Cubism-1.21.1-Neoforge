@@ -8,6 +8,7 @@ import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorConnectio
 import dev.cubism.cube.SeamLayout;
 import dev.cubism.neoforge.test.SeamTests.Edge;
 import dev.cubism.platform.Platform;
+import dev.simulated_team.simulated.index.SimItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -90,6 +91,8 @@ public final class AddonScenes {
 			(e, up, east) -> CogwheelChainTestCases.wheels(e, up, east, 32), () -> new ItemStack(Items.CHAIN, 16)));
 		with(scenes, "ropeways", () -> new Scene("ropeways", RopewayTestCases::blocks, RopewayTestCases::links, RopewayTestCases::ends, RopewayTestCases::cable));
 		with(scenes, "simulatedcoasters", () -> new Scene("simulatedcoasters", CoasterTestCases::blocks, CoasterTestCases::links, CoasterTestCases::ends, CoasterTestCases::trackItem));
+		with(scenes, "simulated", () -> new Scene("simulated", RopeTestCases::ropes, e -> {}, RopeTestCases::ends, () -> SimItems.ROPE_COUPLING.asStack(4)));
+		with(scenes, "aerocables", () -> new Scene("aerocables", AeroCableTestCases::cables, e -> {}, null, () -> ItemStack.EMPTY));
 		return scenes;
 	}
 
@@ -106,6 +109,7 @@ public final class AddonScenes {
 		with(rides, "bits_n_bobs", () -> new Ride("bits_n_bobs", (e, player) -> CogwheelChainTestCases.ride(e, player, e.at(-3, RIDER))));
 		with(rides, "ropeways", () -> new Ride("ropeways", RopewayTestCases::ride));
 		with(rides, "simulatedcoasters", () -> new Ride("simulatedcoasters", CoasterTestCases::ride));
+		with(rides, "simulated", () -> new Ride("simulated", RopeTestCases::ride));
 		return rides;
 	}
 

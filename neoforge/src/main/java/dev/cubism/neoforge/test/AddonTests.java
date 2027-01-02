@@ -44,6 +44,8 @@ public final class AddonTests {
 		with(tests, "bits_n_bobs", () -> CogwheelChainTestCases.all());
 		with(tests, "ropeways", () -> RopewayTestCases.all());
 		with(tests, "simulatedcoasters", () -> CoasterTestCases.all());
+		with(tests, "simulated", () -> RopeTestCases.all());
+		with(tests, "aerocables", () -> AeroCableTestCases.all());
 		return tests;
 	}
 
