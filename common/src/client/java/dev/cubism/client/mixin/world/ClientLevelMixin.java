@@ -8,6 +8,8 @@ import dev.cubism.client.CrossingCarts;
 import dev.cubism.client.render.CubeSky;
 import dev.cubism.seam.SeamInteraction;
 import dev.cubism.cube.SeamLayout;
+import dev.cubism.time.CubeTime;
+import dev.cubism.time.CubeTimeLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -46,6 +48,13 @@ public abstract class ClientLevelMixin {
 	private @Nullable Entity cubism$player() {
 		Entity player = Minecraft.getInstance().player;
 		return player != null && player.level() == (Object) this ? player : null;
+	}
+
+	/** Out of the air it is always day: the lightmap has the brightness of noon there, without the weather of the ground. */
+	@ModifyReturnValue(method = "getSkyDarken", at = @At("RETURN"))
+	private float cubism$sunlight(float brightness) {
+		CubeTime.State time = ((CubeTimeLevel) this).cubism$cubeTime();
+		return time == null ? brightness : Mth.lerp(time.sunlight(), brightness, 1.0F);
 	}
 
 	@WrapOperation(method = "doAnimateTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos$MutableBlockPos;set(III)Lnet/minecraft/core/BlockPos$MutableBlockPos;"))

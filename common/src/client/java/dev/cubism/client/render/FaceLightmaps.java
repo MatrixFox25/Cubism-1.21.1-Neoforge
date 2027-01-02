@@ -16,6 +16,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +37,8 @@ public final class FaceLightmaps {
 	private static final int WEIGHT_STEPS = 31;
 	/** Near an edge an entity this close to the camera takes the light of the camera, which is blended as the terrain is. */
 	private static final double CAMERA_REACH = 48.0;
+	/** The steps from the light of the camera's local time to full sunlight, for what is over the air. They lie after the faces. */
+	private static final int SUN_STEPS = 16;
 	private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("cubism", "face_light_map");
 	/**
 	 * Reads the stacked lightmap in a terrain shader whose vertices have no free bits for the weights that light.glsl reads.
@@ -99,7 +102,7 @@ public final class FaceLightmaps {
 		}
 		DynamicTexture texture = stacked;
 		if (texture == null) {
-			texture = new DynamicTexture(SIZE, SIZE * slot(FACES, 0), false);
+			texture = new DynamicTexture(SIZE, SIZE * sunSlot(SUN_STEPS + 1), false);
 			stacked = texture;
 			Minecraft.getInstance().getTextureManager().register(LOCATION, texture);
 		}
@@ -109,7 +112,7 @@ public final class FaceLightmaps {
 			// The middle of the top of the face: the surface there has the local time of the face.
 			int offset = CubeTime.offsetTicks(layout, clock, layout.offsetX(face) + 0.5, layout.centerY + layout.radius, 0.5);
 			time.sampleAt(clock + offset, () -> {
-				draw.run();
+				time.withSunlight(0.0F, draw);
 				return null;
 			});
 			copy(pixels, rows, slot(face, 0));
@@ -120,6 +123,13 @@ public final class FaceLightmaps {
 					}
 				}
 			}
+		}
+		time.withSunlight(0.0F, draw);
+		copy(pixels, rows, sunSlot(0));
+		time.withSunlight(1.0F, draw);
+		copy(pixels, rows, sunSlot(SUN_STEPS));
+		for (int step = 1; step < SUN_STEPS; step++) {
+			mix(rows, sunSlot(0), sunSlot(SUN_STEPS), (float) step / SUN_STEPS, sunSlot(step));
 		}
 		draw.run();
 		copy(pixels, rows, 0);
@@ -132,6 +142,15 @@ public final class FaceLightmaps {
 		for (int y = 0; y < SIZE; y++) {
 			for (int x = 0; x < SIZE; x++) {
 				to.setPixelRGBA(x, slot * SIZE + y, from.getPixelRGBA(x, y));
+			}
+		}
+	}
+
+	private static void mix(NativeImage rows, int from, int to, float share, int slot) {
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				rows.setPixelRGBA(x, slot * SIZE + y,
+					FastColor.ARGB32.lerp(share, rows.getPixelRGBA(x, from * SIZE + y), rows.getPixelRGBA(x, to * SIZE + y)));
 			}
 		}
 	}
@@ -163,7 +182,17 @@ public final class FaceLightmaps {
 		SeamLayout layout = SeamClient.layout;
 		int bx = Mth.floor(x), bz = Mth.floor(z);
 		// A light that is tagged already keeps its row.
-		if (layout == null || (light & 0xFF00FF00) != 0 || !ready() || !layout.inRegion(bx, bz)) {
+		if (layout == null || (light & 0xFF00FF00) != 0 || !ready()) {
+			return light;
+		}
+		// A ship of Sable is stored far from the cube, so only what is in one of its regions has a height over it.
+		if (layout.regionAt(bx, bz) != -1) {
+			int step = Math.round(CubeTime.sunlight(layout, x, y, z) * SUN_STEPS);
+			if (step > 0) {
+				return light | sunSlot(step) << 24;
+			}
+		}
+		if (!layout.inRegion(bx, bz)) {
 			return light;
 		}
 		int face = layout.faceIndexAt(bx);
@@ -217,6 +246,10 @@ public final class FaceLightmaps {
 	/** Slot 0 is the lightmap of the camera; then for each face its own and the ones across +X, -X, +Z and -Z. */
 	private static int slot(int face, int part) {
 		return 1 + face * 5 + part;
+	}
+
+	private static int sunSlot(int step) {
+		return slot(FACES, 0) + step;
 	}
 
 	/** The face across the +X, -X, +Z or -Z edge of a face in its storage frame, or -1. */
