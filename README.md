@@ -20,6 +20,7 @@ The Factory Must Grow, Electro Energetics and Pantographs & Wires, the beams of 
 Chain Conveyors and More Conveyor and Bits 'n' Bobs, the tubes of Hypertubes, the cable cars of Ropeways, the coasters
 of Coasters Simulated, and the ropes of Aeronautics with the cables of Aero Cables. Xaero's Minimap and World Map,
 Sound Physics Remastered and Simple Voice Chat work across the edges. The Lost Cities builds its cities on every face.
+Immersive Portals loads the faces across the edges, but its portals are untested.
 ScalableLux and Moonrise do not work, and the game refuses to start with them. See [docs/phase10-compat.md](docs/phase10-compat.md) for the mods that were tried.
 Support for other mods, such as Voxy, is missing, and much is untested. See [docs/phase7-9-progress.md](docs/phase7-9-progress.md),
 [PORTING-PLAN.md](PORTING-PLAN.md) for the phases and [PORTING.md](PORTING.md) for the state of each file.

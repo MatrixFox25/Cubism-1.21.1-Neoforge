@@ -122,6 +122,12 @@ subprojects {
 		lostcities {
 			transitive = false
 		}
+		immersiveportals {
+			transitive = false
+		}
+		clothconfig {
+			transitive = false
+		}
 	}
 	rootProject.createAddons.each { mod, artifact ->
 		configurations.create(mod) {
@@ -155,6 +161,8 @@ subprojects {
 		fabricapi "maven.modrinth:forgified-fabric-api:${forgified_fabric_api_version}"
 		barrelroll "maven.modrinth:do-a-barrel-roll:${do_a_barrel_roll_version}"
 		lostcities "maven.modrinth:the-lost-cities:${lostcities_version}"
+		immersiveportals "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+		clothconfig "maven.modrinth:cloth-config:${cloth_config_version}"
 		compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version}"
 		compileOnly "maven.modrinth:iris:${iris_version}"
 		compileOnly "maven.modrinth:chunky:${chunky_version}"
@@ -175,6 +183,7 @@ subprojects {
 		compileOnly "maven.modrinth:sound-physics-remastered:${soundphysics_version}"
 		compileOnly "maven.modrinth:simple-voice-chat:${voicechat_version}"
 		compileOnly "maven.modrinth:the-lost-cities:${lostcities_version}"
+		compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
 	}
 
 	// The jar of Sodium for NeoForge holds its classes in jars of their own.

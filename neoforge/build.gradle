@@ -43,6 +43,9 @@ neoForge {
 			}
 			// -Pedges shows only the scenes of EdgeDriver.
 			systemProperty 'cubism.clienttest.edges', providers.gradleProperty('edges').present.toString()
+			// -Pcrossing measures the frames at an edge, see CrossDriver. -Pcrossing=16 takes a view distance of 16 chunks.
+			systemProperty 'cubism.clienttest.crossing', providers.gradleProperty('crossing').present.toString()
+			systemProperty 'cubism.clienttest.crossing.distance', providers.gradleProperty('crossing').filter { !it.isEmpty() }.getOrElse('8')
 			// -Pships shows only the scenes of ShipDriver. They need -Psable.
 			systemProperty 'cubism.clienttest.ships', providers.gradleProperty('ships').present.toString()
 			// -Pmachines shows only the scenes of MachineDriver. They need -Pcreatemod.
@@ -95,7 +98,8 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 // the mods folder, as players install it. Distant Horizons does not start on the server of the game tests, with or without
 // Cubism, and Sodium, Iris, Entity Culling, BadOptimizations, the maps of Xaero and Sound Physics are only for the client.
 // Aeronautics needs -Psable and -Pcreatemod too: a configuration of Gradle cannot have the name create. Do a Barrel Roll
-// (-Pbarrelroll) needs -Pfabricapi, and Power Grid (-Ppowergrid) needs -Pcreatemod and -Parchitectury.
+// (-Pbarrelroll) needs -Pfabricapi, Immersive Portals (-Pimmersiveportals) needs -Pclothconfig, and Power Grid (-Ppowergrid)
+// needs -Pcreatemod and -Parchitectury.
 // The add-ons of Create in the other build.gradle need -Pcreatemod. Bits 'n' Bobs also needs -Pazimuth and -Pstruts, and does
 // not load with The Factory Must Grow. Pantographs & Wires needs -Pdragonlib and -Pgeckolib, and Coasters Simulated and
 // Drive-By-Wire need -Psable. Aero Cables needs -Psable and -Paeronautics.
@@ -103,7 +107,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 def earlier = [runClientTest: [], runGameTestServer: [], runVerifyWorld: []]
 ['sodium', 'iris', 'distanthorizons', 'lithium', 'chunky', 'lithostitched', 'entityculling', 'badoptimizations', 'alternatecurrent',
 	'servercore', 'sable', 'createmod', 'aeronautics', 'architectury', 'powergrid', 'xaerominimap', 'xaeroworldmap', 'soundphysics',
-	'voicechat', 'fabricapi', 'barrelroll', 'lostcities', *rootProject.createAddons.keySet().toList()].each { mod ->
+	'voicechat', 'fabricapi', 'barrelroll', 'lostcities', 'immersiveportals', 'clothconfig', *rootProject.createAddons.keySet().toList()].each { mod ->
 	def wanted = providers.gradleProperty(mod).present
 	def runs = [runClientTest: 'run-clienttest']
 	if (!(mod in ['sodium', 'iris', 'distanthorizons', 'entityculling', 'badoptimizations', 'xaerominimap', 'xaeroworldmap', 'soundphysics'])) {

@@ -2,5 +2,5 @@
 	"vertex": "cubism:air_blit",
 	"fragment": "cubism:air_blit",
 	"samplers": [{ "name": "InSampler" }],
-	"uniforms": []
+	"uniforms": [{ "name": "Share", "type": "float", "count": 1, "values": [1.0] }]
 }

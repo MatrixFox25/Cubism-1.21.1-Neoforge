@@ -17,7 +17,7 @@ displayURL = "https://github.com/minerguy341/Cubism-1.21.1-Neoforge"
 logoFile = "assets/cubism/icon.png"
 authors = "Coolpick (original mod), minerguy341 (backport)"
 description = '''
-Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: a test build. Works with Sodium, Iris, Lithium, Distant Horizons, Chunky, Create, Sable with Create Aeronautics, Xaero's Minimap and World Map, Sound Physics Remastered, Simple Voice Chat, The Lost Cities and many performance, terrain and structure mods. Of the shader packs, only Complementary Unbound r5.10.1 follows the shape of the cube.
+Unofficial backport of Cubism by Coolpick to Minecraft 1.21.1. Work in progress: a test build. Works with Sodium, Iris, Lithium, Distant Horizons, Chunky, Create, Sable with Create Aeronautics, Xaero's Minimap and World Map, Sound Physics Remastered, Simple Voice Chat, The Lost Cities, Immersive Portals and many performance, terrain and structure mods. Of the shader packs, only Complementary Unbound r5.10.1 follows the shape of the cube.
 '''
 
 [[accessTransformers]]
@@ -258,3 +258,6 @@ config = "cubism.compat.lostcities.mixins.json"
 
 [[mixins]]
 config = "cubism.compat.lostcities.neoforge.mixins.json"
+
+[[mixins]]
+config = "cubism.compat.imm_ptl.mixins.json"
