@@ -1,0 +1,20 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.create_hypertube.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"BezierTextureRendererMixin",
+		"ClientTravelPathRenderMixin",
+		"DetachedCameraControllerMixin",
+		"DetachedPlayerDirControllerMixin",
+		"HyperJunctionBlockEntityMixin",
+		"PathDataMixin",
+		"TubePathOutlineMixin",
+		"TubePlacementMixin",
+		"TubePulseRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

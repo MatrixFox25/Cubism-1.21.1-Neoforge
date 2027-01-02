@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "dev.cubism.neoforge.client.compat.pantographsandwires.mixin",
+	"plugin": "dev.cubism.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"WireGraphClientMixin",
+		"WireRenderDataMixin",
+		"WireSegmentRenderDataMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

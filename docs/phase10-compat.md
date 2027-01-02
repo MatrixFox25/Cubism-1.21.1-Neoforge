@@ -358,7 +358,7 @@ also with Terralith and after a restart. `/locate` found YUNG's fortress in the 
 ## Sable and Create Aeronautics
 
 Sable 2.0.7 works, with Create 6.0.10 and Create Aeronautics 1.3.3. Sable moves the ships of Aeronautics, and all
-of the support is for Sable: Aeronautics asks it for the pull and the air at a place, and needs no mixin of its own.
+of the support is for Sable: Aeronautics asks it for the pull and the air at a place. Only its ropes have mixins.
 
 Before this, the game crashed at the start. Sable replaces some methods that Cubism changes too. `CoreMixinPlugin` leaves
 out two mixins of Cubism when Sable is there, and the integration does their work in the code of Sable.
@@ -376,6 +376,8 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
   steps of a whole block. The region ends 1,000 blocks past the exosphere on the side of the faces, with a wall, and goes on for 1.5
   million blocks on the others. A player who logged out in the old region comes back at the same place beside the planet, with
   what they ride. Blocks and ships that were left in the old region stay there, out of reach.
+- A rope of Aeronautics between two blocks goes over an edge. It lies in the frame of the face that it starts on, with the far
+  end held where that shows there. A player who slides along it goes over the edge too.
 - A ship that turns back into blocks over an edge puts them on the face that owns the place. A block that cannot lie on its
   side, such as a chest, drops with what is in it.
 
@@ -385,6 +387,10 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
   its place, turn and speed; it is pulled to the cube; it lands on the next face and falls when that ground goes; a pig rides
   over the edge; a towed ship and its rope come along; a ship tied to the world stays; blocks go to the next face; a raycast
   hits the ship. With Aeronautics, levitite floats and a hot air balloon lifts away from the cube on the diagonal.
+- The game tests of `RopeTestCases`: a rope over the edge by clicks, its cost, saving and loading of both ends, breaking one end,
+  and a winch that pulls it in. They fail without the mixins.
+- A client with software rendering: a rope from both faces and from the corner, one hung by the keys of the player with its
+  preview, and a slide along a rope over the edge and back.
 - A client with software rendering: a player stands on a ship that flies over the edge, then goes back to the up face, looks at the ship
   on the other face and breaks a block of it. Run with Sable, with Create and Aeronautics too, and with Sodium. The
   screenshots were looked at by eye.
@@ -392,6 +398,7 @@ out two mixins of Cubism when Sable is there, and the integration does their wor
 ```bash
 ./gradlew :neoforge:runGameTestServer -Psable -Pcreatemod -Paeronautics
 ./gradlew :neoforge:runClientTest -Pships -Psable -Pcreatemod -Paeronautics
+./gradlew :neoforge:runClientTest -Paddons -Psable -Pcreatemod -Paeronautics -Paerocables
 ```
 
 One older test fails with all three mods, because of the test and not of the cube: `everymixinapplies` loads the mixins of
@@ -406,7 +413,8 @@ Most of these are known from the code, not from a run.
 - Mobs and items on one face do not touch a ship that hangs over from the next. The local player does.
 - Raycasts of the server, such as those of arrows and mobs, do not hit a ship of another face.
 - Ropes sag straight down in the frame of their face, also over an edge.
-- A rope of Aeronautics shows in the wrong place to a player on another face than its ship.
+- A rope of Aeronautics on a ship shows in the wrong place to a player on another face than its ship.
+- A rope cannot go from a ship to a block or a ship of another face.
 - A redstone link on a ship measures its range in storage, so it does not reach over an edge.
 
 ### Not checked
@@ -533,6 +541,192 @@ Most of these are known from the code, not from a run.
   that no test clicks.
 - Signals, schedules, trains that meet at an edge, and cargo on a train that goes over.
 - Basins, frogports, packagers, drains, saws and gantries at an edge, and what a contraption hits as it hangs over one.
+
+## Create: Power Grid
+
+The wires of Create: Power Grid 0.6.2 go over the edges. The electricity did not mind them: it goes from one end of a wire to the
+other wherever these are. But a wire was too long as soon as its ends were on two faces, and what shows of it is an entity
+with a place. A wire now lives in the frame of one face, with its far end past the wedge of that (`EdgeWires`).
+
+- **Hanging wires** hang from a terminal of one face to one of the next. The length, the cost and the sag are those on the cube.
+- **Wires along blocks** follow the ground around an edge, with more clicks on either face. They can be cut past the edge, and
+  each part is then stored with the face that it starts on.
+- **Cords** go from socket to socket over an edge, and their strands to terminals past it. **String lights** light the blocks
+  of both faces.
+- **Bare wires** shock who touches them on either face.
+- **The player** sees the preview of a wire over the edge, and can point at a wire, cut it and go on with it from both faces.
+- **A click** on a block: Power Grid looks again for what the player looks at, and did nothing when that was another block. On a
+  server that look does not know of the camera that leans near an edge. On a cube it now takes the block that was clicked.
+
+### Checked
+
+- The game tests of `PowerGridTestCases` on a Tiny cube, at the edge from up to east, by clicks of a player without creative
+  mode: wires hang over the edge, a voltage gauge there reads the source, the wires cost what their length costs and come back
+  when an end is broken; wires follow the ground over the edge, are cut there, and lose their start; a cord and its strands;
+  string lights with their light on both faces; a pig that is shocked on the next face. A wire hangs over all edges of the cube,
+  from both sides. With the mixins for Power Grid left out, all eight of these tests fail. The other game tests pass with
+  Power Grid, and without it.
+- The same wire tests with Sable, and with Sable and Aeronautics. In those runs `everyMixinApplies` fails, as it does with Sable
+  and Create but without Power Grid and this change: it loads a class of the client on the server.
+- The way that a wire along blocks takes over the edge is the one it takes over the same ledge on one face. 18 pairs of places
+  were compared. Some of these ways go through the ground, on the ledge as well.
+- A client with software rendering: wires of all kinds from both faces and from the corner; by the keys of the player, a wire is
+  previewed and hung, one is previewed and laid along the ground, and that is cut past the edge. The player points at the
+  hanging wire from both faces. Run with only the mods that Power Grid needs, and with Sodium, Sable and Aeronautics too. The
+  screenshots were looked at by eye.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Parchitectury -Ppowergrid
+./gradlew :neoforge:runClientTest -Pwires -Pcreatemod -Parchitectury -Ppowergrid
+```
+
+### Known limits
+
+- A wire between a ship of Sable and a block of another face is not handled.
+
+### Not checked
+
+- A real GPU, Iris and shader packs with Power Grid, large cubes, and other versions of Power Grid.
+- A dedicated server with a client, and two players.
+- A restart with a wire over an edge: the tests save and load the wires one by one.
+- A wire at a corner of the cube, where three faces meet.
+- The other blocks of Power Grid at an edge, such as its generators and transformers, and its add-ons.
+
+## Add-ons of Create
+
+Other add-ons of Create also have things that reach from one block to another, and these now go over the edges. For most of
+them the distance was the problem: on two faces that are stored far apart, a wire was too long, or it was drawn into space.
+The far end is now taken where it shows on the face of the first one (`AcrossEdges`). The lines and boxes that Create and its
+add-ons draw around blocks (the `Outliner`) show on the face that they are on.
+
+- **Create Crafts & Additions 1.7.2**: a wire between connectors has the length and the cost that it has on the cube, carries
+  energy, and hangs to where the other connector shows.
+- **Create: New Age 1.2.0**: the same for its wires.
+- **Create: The Factory Must Grow 1.2.0**: the same for its cables, with the length of the spool that they take. It replaces a
+  method of the pipes of Create that Cubism also changes. The mixin of Cubism (`FluidPropagatorMixin`) is now applied after that,
+  as it failed beside it.
+- **Create Electro Energetics 1.1.5**: the wires are a network of the whole level, and not part of the blocks. Each lives in the
+  frame of its first end (`WireFrame`). A copy turned to the other face (`TurnedWires`) lets what stands there touch it, so a bare
+  wire hurts on both faces, and a pantograph finds it. The server also sends the wires that come over an edge to who stands
+  beyond it. Flywheel does not draw these wires on a cube, as each is turned to its face.
+- **Create Optical 0.4.2**: a beam goes straight on over an edge, which is upward on the next face. Sensors, receptors, mirrors and
+  splitters there get it in the direction that they see, and who stands in the beam stops it. It ends at the block where it does.
+- **Drive-By-Wire with Sable 0.3.0**: the links hold positions and have no limit, so they work without a change. The lines of
+  them are drawn over the edge.
+- **Create: Vertical Chain Conveyors 1.3.1**: a chain over an edge can also join wheels that stand upright or hang. Two such
+  wheels with the same way in storage lie different ways on two faces, so the math of the mod gets both in one frame
+  (`EdgeWheels`), and what comes out is turned into the frame of each wheel. Chains between flat wheels worked before.
+- **Create: More Conveyor 1.0.1**: it replaces the check of a chain by its own, for chains of other items. A chain over an edge
+  has the length and the cost that it has on the cube there too. Before, even a chain of Create took no items over an edge.
+- **Create: Hypertubes 0.6.1**: a curve is kept in the frame of its first tube, with the far end where it shows there
+  (`EdgeTubes`). Both ends join, the blocks that make it solid stand on both faces, and a straight row of tubes goes on over an
+  edge too. The path of a ride has each point on the face that it goes over. The player crosses an edge on its own client by the
+  same rule as on foot, and the look and the camera of the mod turn with it.
+- **Create: Bits 'n' Bobs 2.3.5**: a chain between cogwheels has the places and the axes of all its cogwheels in the frame of
+  the first one, and each cogwheel has the way to the first one in its own frame (`EdgeCogs`). The speed changes its sign where
+  an axis points the other way on the next face. When the first cogwheel breaks, the rest of the chain starts at the next one,
+  also when that is on another face. A player who hangs on a chain crosses the edge as on foot.
+- **Create: Ropeways 1.1.0**: the way of a rope is worked out from all its wheels at once, so a circuit has them in the frame of
+  the first one (`EdgeRopes`). On which side of a sheave the rope lies, and the front of a cabin, are told on the face that they
+  are on (`CubeRope`). A cabin hangs toward the face that its rope goes over, so it swings about its grip by a quarter turn when
+  it comes over an edge, and who sits in it turns with it. Two bullwheels that lie flat on two faces can share a rope, with a
+  sheave at the edge. Printers and observers find a rope on either face.
+- **Coasters Simulated 0.1.6 with Sable**: each anchor keeps its tracks in the frame of its own face, with the other
+  anchor where it shows past the edge (`EdgeCoasters`, `ShownAnchor`). The carts find their way in a network of all tracks, and
+  this has the tracks near an edge in the frames of both faces. A cart is a ship, tied to the place of the track where it is.
+  At the edge this tie is let go for the step in which the cart, or all of a train, moves to the next region (`ShipCrossing`).
+- **Create: Aero Cables 0.4.0**: a cable lies on a rope of Aeronautics, so it goes where that goes. The connectors hold positions
+  and work without a change. The cable is drawn to where the other connector shows.
+- **Create: Pantographs & Wires 0.2.3**: a wire hangs in the frame of its first end, with the other end where it shows there
+  (`EdgeWires`). The blocks that it goes through are kept where they are stored, so who is on either face gets the wire, a
+  block that is put into it breaks it, and a pantograph finds it from both faces. The mod draws the wires as a part of the
+  terrain, so each part is in a section of the face that it is over (`WireSections`), also where that has no block. The
+  crosshair finds the wires and the cantilevers of the next face.
+
+### Checked
+
+- A game test for each of them, at the edge from up to east of a Tiny cube, by clicks of a player without creative mode where
+  there is something to click:
+  - Crafts & Additions, New Age and The Factory Must Grow: the wire, its cost, energy or voltage at the far end, saving and
+    loading of both ends, and breaking one end. For the first two, also that a wire that is too long does not hold.
+  - Electro Energetics: the wire, its cost and length, the voltage at the far end, breaking one end, the limit of a wire, and a cow
+    on each face that a bare wire hurts.
+  - Optical: a beam through a sensor to a receptor over the edge, which stops with a cow in the way and with its source.
+  - Drive-By-Wire: a lever lights a lamp on the next face.
+  - Vertical Chain Conveyors: a chain between two upright wheels, and between a flat and an upright one, each way. The chain meets
+    both rims and moves with them, the far wheel turns, and a package comes to it where the chain ends.
+  - More Conveyor: the tests of the chains of Create, as it changes these.
+  - Hypertubes: a curve, its cost, its solid blocks on both faces, saving and loading of both ends, breaking one end, and a curve
+    that is too long. A cow rides through a curve over the edge each way, and through a straight row, stays in the tube and
+    flies out the right way.
+  - Bits 'n' Bobs: a chain with its cost and its speed, saving and loading of both ends, breaking either end, a third cogwheel put
+    into a chain on the next face, and a carriage that hangs on the part of a chain that is over the next face.
+  - Ropeways: a loop around a flat bullwheel on each face, its cost, its length, the speed of the other wheel, saving and loading,
+    and breaking a sheave. A cabin with a pig goes over the edge, around the other wheel and back, without a jump and with its
+    front ahead. A cable observer on the next face sees a cabin.
+  - Coasters Simulated: three tracks, of which one goes over the edge. Both of its ends have the same curve, which stays outside
+    of the cube. It is still there after saving and loading, and breaking an anchor takes it away. A cart, and a train of three,
+    roll over the edge to the last anchor, stay on the track and keep their top up.
+  - Aero Cables: a cable for energy on a rope, saving and loading of both connectors, the energy at the far end, and the cable
+    that goes with its rope.
+  - Pantographs & Wires: a wire for power and a catenary, their cost and the sag, saving and loading, a block put into the wire
+    on the next face, breaking one end, and a wire that is too long. An insulator is hung on the part over the next face, and
+    the shears cut the wire there. A wire is also started at a cantilever of the next face, by its arm.
+- With the mixins for a mod left out, its test fails. Those of the limits pass then, as no wire holds, and so does that of
+  Drive-By-Wire, which has no mixins.
+- The first three together, and the next three together with Crafts & Additions and Sable. Hypertubes alone with Create, and
+  with Sable. Vertical Chain Conveyors, More Conveyor, Bits 'n' Bobs, Ropeways and Pantographs & Wires each alone with Create.
+  Coasters Simulated with Sable, and with Aeronautics too. Aero Cables with both. `everyMixinApplies` fails with Sable, as it
+  does without this work. It does so with More Conveyor too, because that mod loads a class of the client on a server. With
+  Bits 'n' Bobs it fails because of a mixin of Azimuth, for the same reason.
+- A client with software rendering: the scene of each from both faces and from the corner. By the keys of the player, a wire of
+  each is started on the up face and ended from the east face. The screenshots were looked at by eye.
+- In that client the player also rode a hypertube from the up to the east face, with the camera of the mod, a chain of Bits 'n'
+  Bobs, a cabin of Ropeways and a cart of Coasters Simulated, from the first person and with the camera behind it.
+
+- Pantographs & Wires in the client too: with Sodium, the shears on a wire of the next face, and where a pantograph finds the
+  wires along the way over the edge, from either face.
+
+```bash
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pelectroenergetics -Poptical -Pdrivebywire -Psable
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pverticalconveyors
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pmoreconveyor
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Phypertube
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Pbitsnbobs -Pazimuth -Pstruts
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Propeways
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Pcoasters
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Psable -Paeronautics -Paerocables
+./gradlew :neoforge:runGameTestServer -Pcreatemod -Ppantographs -Pdragonlib -Pgeckolib
+./gradlew :neoforge:runClientTest -Paddons -Pcreatemod -Pcreateaddition -Pcreatenewage -Ptfmg
+```
+
+### Known limits
+
+- Bits 'n' Bobs: a carriage does not go over an edge, as the mod stops it where a chain goes up or down. The girder struts of the
+  mod do not join over an edge.
+- Hypertubes: the camera behind the rider swings around as the rider comes to the next face.
+- Ropeways: a curve of sheaves lies flat, so it cannot go over an edge, and a girder cannot hold a sheave from the next face.
+- Coasters Simulated: a track over an edge cuts the corner. Its anchors must stand about five blocks high there, or the carts hit
+  the ground.
+- Pantographs & Wires: a wire over an edge cuts the corner too, so its ends must stand high or close to the edge. The wires of
+  a headspan take their heights from the face of its first mast, so a headspan does not fit over an edge. The crosshair finds a
+  turned mast only in its own block, and the text over the hotbar gives the place of the first end as it is stored.
+- Electro Energetics: two wires that touch over an edge do not meet, when one of them is only on the other face.
+
+### Not checked
+
+- The pantographs and the catenary of Electro Energetics at an edge, and trains that take current from them.
+- A train with a pantograph of Pantographs & Wires on its way over an edge, and the support wires and headspans of that mod.
+- The splitters, mirrors and condensers of Optical past an edge.
+- Riding a chain between upright wheels over an edge, and these wheels with Flywheel, which needs a real GPU.
+- The junctions and accelerators of Hypertubes at an edge, its view from inside the tube, and other players who watch a rider.
+- Cabins of Ropeways that are ships of Sable, its printer at an edge, and a cabin on two ropes there.
+- The chain lifts of Coasters Simulated, its handles for the curves and its tracks on ships, all at an edge.
+- The cables of Aero Cables for items and data of other mods: only the one for energy was tried.
+- The other machines of these mods at an edge.
+- A real GPU, Iris and shader packs, large cubes, other versions of these mods, and a dedicated server with a client.
+- A wire or a beam at a corner of the cube, where three faces meet.
 
 ## Maps
 

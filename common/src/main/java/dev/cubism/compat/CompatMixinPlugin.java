@@ -6,6 +6,7 @@ import dev.cubism.platform.Platform;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.injection.selectors.TargetSelector;
 
 /**
  * Applies the mixins of one integration only when its mod is loaded, as their targets do not exist otherwise. The mixin
@@ -13,6 +14,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * A package name cannot hold a hyphen, so an underscore in it stands for an underscore or a hyphen in the id.
  */
 public final class CompatMixinPlugin implements IMixinConfigPlugin {
+	static {
+		TargetSelector.register(MergedHandler.class, "cubism");
+	}
+
 	private boolean modLoaded;
 
 	@Override
